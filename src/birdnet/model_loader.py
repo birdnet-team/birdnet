@@ -104,6 +104,8 @@ from birdnet.geo.models.v3_0.tf import (
   GeoTFDownloaderV3_0,
   check_tf_library_for_v3_0,  # noqa: F401  # importable from here
   check_tf_runtime_compatibility_for_v3_0,
+  supported_tf_unavailable_on,
+  supported_tf_versions_for_v3_0,
 )
 from birdnet.globals import (
   ACOUSTIC_MODEL_VERSION_AUTO,
@@ -353,10 +355,10 @@ def _validate_library(
 # onnxruntime rows must match pyproject.toml (test_runtime_wheel_markers.py).
 _WHEEL_MINORS: dict[str, dict[str, range]] = {
   "tensorflow": {
-    "linux": range(11, 14),
-    "macos-arm64": range(11, 14),
+    "linux": range(11, 15),
+    "macos-arm64": range(11, 15),
     "macos-x86_64": range(11, 13),
-    "windows-amd64": range(11, 14),
+    "windows-amd64": range(11, 15),
   },
   "onnxruntime": {
     "linux": range(11, 15),
@@ -480,7 +482,10 @@ def _validate_optional_backend_runtime(backend: MODEL_BACKENDS) -> None:
 
 
 def _validate_tf_backend_runtime(
-  backend: MODEL_BACKENDS, model_kwargs: dict[str, object]
+  backend: MODEL_BACKENDS,
+  model_kwargs: dict[str, object],
+  model_type: MODEL_TYPES,
+  version: object,
 ) -> None:
   """Fail early when TensorFlow is missing but the requested backend needs it.
 
@@ -500,11 +505,33 @@ def _validate_tf_backend_runtime(
   elif backend != MODEL_BACKEND_PB:
     return
   if not tf_installed():
-    raise ValueError(_tensorflow_missing_message(backend))
+    geo_v3_0_tf = (model_type, version, backend) == (
+      MODEL_TYPE_GEO,
+      GEO_MODEL_VERSION_V3_0,
+      MODEL_BACKEND_TF,
+    )
+    raise ValueError(_tensorflow_missing_message(backend, geo_v3_0_tf=geo_v3_0_tf))
+
+
+def _geo_v3_0_tf_install_advice() -> str:
+  # 'pip install birdnet[tf]' installs a TensorFlow this backend refuses.
+  unavailable_on = supported_tf_unavailable_on()
+  no_wheels = (
+    "" if unavailable_on is None else f", which have no wheels for {unavailable_on}"
+  )
+  return (
+    f"For the geo 3.0 model this backend needs TensorFlow "
+    f"{supported_tf_versions_for_v3_0()}{no_wheels}; 'pip install birdnet[tf]' "
+    f"installs another version, which runs the model with the '{MODEL_BACKEND_PB}' "
+    "backend. "
+  )
 
 
 def _tensorflow_missing_message(
-  backend: str, subject: str | None = None, alternatives: bool = True
+  backend: str,
+  subject: str | None = None,
+  alternatives: bool = True,
+  geo_v3_0_tf: bool = False,
 ) -> str:
   if subject is None:
     if backend == MODEL_BACKEND_TF:
@@ -515,7 +542,9 @@ def _tensorflow_missing_message(
     else:
       subject = f"Parameter 'backend': Backend '{backend}'"
   base = f"{subject} requires TensorFlow, which is not installed. "
-  if _has_wheels("tensorflow"):
+  if _has_wheels("tensorflow") and geo_v3_0_tf:
+    reason = _geo_v3_0_tf_install_advice()
+  elif _has_wheels("tensorflow"):
     reason = (
       "Install it with 'pip install birdnet[tf]' (on Linux 'birdnet[and-cuda]' "
       "for GPU support). "
@@ -540,12 +569,13 @@ def _tensorflow_missing_message(
     "by the geo 3.0 model)"
   )
   options = []
-  if litert_installed():
+  # ai-edge-litert does not run the geo 3.0 model.
+  if not geo_v3_0_tf and litert_installed():
     options.append(
       f"{how} to run the TFLite model on ai-edge-litert, which is installed and "
       f"needs no TensorFlow{litert_example}"
     )
-  elif _has_wheels("ai-edge-litert"):
+  elif not geo_v3_0_tf and _has_wheels("ai-edge-litert"):
     options.append(
       f"install ai-edge-litert ('pip install ai-edge-litert') and {how} to run the "
       f"TFLite model without TensorFlow{litert_example}"
@@ -663,7 +693,7 @@ def load(
 ) -> ModelBase:
   model_type = _validate_model_type(model_type)
   backend = _validate_backend(backend)
-  _validate_tf_backend_runtime(backend, model_kwargs)
+  _validate_tf_backend_runtime(backend, model_kwargs, model_type, version)
   precision = _validate_precision(precision)
 
   if model_type == MODEL_TYPE_ACOUSTIC:
@@ -991,7 +1021,7 @@ def load_custom(
   """
   model_type = _validate_model_type(model_type)
   backend = _validate_backend(backend)
-  _validate_tf_backend_runtime(backend, model_kwargs)
+  _validate_tf_backend_runtime(backend, model_kwargs, model_type, version)
   model = _validate_path(model)
   species_list = _validate_species_list_path(species_list)
   precision = _validate_precision(precision)

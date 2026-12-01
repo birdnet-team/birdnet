@@ -7,10 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- TensorFlow on Python 3.14: `birdnet[tf]` and `birdnet[and-cuda]` install it there, since TensorFlow publishes Python 3.14 wheels from 2.22.0 on (Linux, macOS ARM64, Windows x86_64), so the `pb` backends, the default TFLite interpreter, custom classifiers and Perch V2 run on 3.14 too. The geo 3.0 `tf` backend does not: it needs TensorFlow 2.18 or 2.19, which have wheels for Python 3.12 and older only ([#191](https://github.com/birdnet-team/birdnet/pull/191)).
+
 ### Bugfixes
 
 - An AIFF recording with the suffix `.aif` was refused with `is not a supported audio format` and left out when a folder was given, although libsndfile reads it like `.aiff`: the suffix was missing from the list of formats.
 - The README's swap to `onnxruntime-gpu` broke an install that already had it: both builds share one folder, so `pip uninstall onnxruntime` deleted files of the GPU build too. The docs now remove both first, and the `onnx` backend prints the repair command for such an install ([#188](https://github.com/birdnet-team/birdnet/issues/188), [#189](https://github.com/birdnet-team/birdnet/pull/189)).
+- `birdnet.load("geo", "3.0", "tf")` on a TensorFlow other than 2.18 or 2.19 named that requirement and the `pb` backend only, although those two versions have no wheels for Python 3.13 and newer or for Intel Macs; without TensorFlow the error advised `pip install birdnet[tf]`, which installs a version the backend then refuses. Both errors now say where the required TensorFlow cannot be installed and name the `pb`, `onnx` and `pt` backends ([#191](https://github.com/birdnet-team/birdnet/pull/191)).
+- On an Intel Mac with Python 3.13 `pip install birdnet[tf]` could not be resolved: the extra required TensorFlow 2.16 there, which has no wheels for Python 3.13. The extra now installs no TensorFlow there, as on Python 3.15, and the TensorFlow backends raise the error that names the Python versions with wheels ([#191](https://github.com/birdnet-team/birdnet/pull/191)).
 
 ## [1.6.0] - 2026-11-24
 

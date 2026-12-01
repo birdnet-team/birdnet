@@ -70,8 +70,9 @@ TensorFlow backends
 
   pip install birdnet[tf] --user
 
-TensorFlow ships no wheels for Python 3.14 and 3.15, so on those interpreters the extra
-installs nothing and only the base surface is available.
+On Python 3.14 the extra installs TensorFlow 2.22 or newer, the first release with
+wheels for it. Where TensorFlow ships no wheels (Python 3.15, and macOS x86_64 from
+Python 3.13 on), the extra installs nothing and only the base surface is available.
 
 CUDA Support
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

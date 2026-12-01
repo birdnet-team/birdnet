@@ -155,21 +155,21 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as handle:
             handle.write(f"hash={digest[:16]}\n")
 
-      # One entry per profile (full, or the TF-free set of py3.14 and py3.15),
-      # shared by every OS: the files are platform independent, and the relative
-      # path (BIRDNET_APP_DATA) keeps the archive portable. Saved at the end of the
-      # job, from main only, or from a pull request when no entry exists at all: a
-      # copy per OS and per branch overran the 10 GB limit and evicted main's
-      # entry, so most runs were cold. Rename the profile when a lane's download
-      # set grows: a primary-key hit is never re-saved.
+      # One entry, shared by every OS and Python: the files are platform
+      # independent, and the relative path (BIRDNET_APP_DATA) keeps the archive
+      # portable. Saved at the end of the job, from main only, or from a pull
+      # request when no entry exists at all: a copy per OS and per branch overran
+      # the 10 GB limit and evicted main's entry, so most runs were cold. Rename
+      # the profile when a lane's download set grows: a primary-key hit is never
+      # re-saved.
       - name: Restore downloaded models
         id: models
         uses: actions/cache/restore@v4
         with:
           path: .birdnet-app-data
-          key: birdnet-models-${{ (matrix.python-version == '3.14' || matrix.python-version == '3.15') && 'notf-all' || 'full' }}-${{ steps.model-key.outputs.hash }}
+          key: birdnet-models-full-${{ steps.model-key.outputs.hash }}
           restore-keys: |
-            birdnet-models-${{ (matrix.python-version == '3.14' || matrix.python-version == '3.15') && 'notf-all' || 'full' }}-
+            birdnet-models-full-
           enableCrossOsArchive: true
 
       - name: Install dependencies
@@ -202,6 +202,11 @@ jobs:
         run: |
           python -m tox -e py314
 
+      - name: Run TF-free tests py314
+        if: matrix.python-version == '3.14'
+        run: |
+          python -m tox -e py314-notf
+
       - name: Run tests py315
         if: matrix.python-version == '3.15'
         run: |
@@ -217,7 +222,7 @@ jobs:
         run: |
           python -m tox -e py312-coverage
 
-      # The py3.15 cells download a subset of the notf-all set and must not save it.
+      # The py3.15 cells download the pt models only and must not save that subset.
       - name: Save downloaded models
         if: >-
           steps.models.outputs.cache-hit != 'true'

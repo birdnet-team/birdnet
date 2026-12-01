@@ -4,7 +4,7 @@ Guidance for AI coding agents working in this repository.
 
 ## Project
 
-Python library (`src` layout) for identifying bird species by their sounds (BirdNET). Python 3.11–3.15 (3.14 is the TensorFlow-free surface only: onnx/pt backends, the `tf` backend on ai-edge-litert via `library="litert"`, and friendly errors on the remaining TF paths; 3.15 has no onnxruntime or ai-edge-litert wheels either, so only the `pt` backend runs there).
+Python library (`src` layout) for identifying bird species by their sounds (BirdNET). Python 3.11–3.15 (TensorFlow has wheels up to 3.14, there from 2.22 on, and on macOS x86_64 up to 3.12; 3.15 has no TensorFlow, onnxruntime or ai-edge-litert wheels, so only the `pt` backend runs there, with friendly errors on the other paths).
 
 - `src/birdnet` — the library
 - `src/birdnet_tests` — pytest suite (not shipped)
@@ -14,7 +14,7 @@ Python library (`src` layout) for identifying bird species by their sounds (Bird
 ## Environment setup
 
 - System dependency: libsndfile (`apt-get install libsndfile1` / `brew install libsndfile` / `choco install libsndfile`).
-- Install: `uv pip install -e '.[tests,tf]'` (or plain pip). TensorFlow is optional (`tf` extra; `and-cuda` implies it) and most of the suite needs it — without it only the `no_tf`/`litert` tests run, the rest is skipped by `conftest.py`. Other extras: `pt` (torch); `onnx` is a no-op alias (onnxruntime is a base dependency); the `repro` extra pins exact versions and conflicts with normal dev. On Python 3.14 add `ai-edge-litert` by hand (tox does) or the litert `no_tf` tests skip.
+- Install: `uv pip install -e '.[tests,tf]'` (or plain pip). TensorFlow is optional (`tf` extra; `and-cuda` implies it) and most of the suite needs it — without it only the `no_tf`/`litert` tests run, the rest is skipped by `conftest.py`. Other extras: `pt` (torch); `onnx` is a no-op alias (onnxruntime is a base dependency); the `repro` extra pins exact versions and conflicts with normal dev. On Python 3.14 add `ai-edge-litert` by hand (tox does) or the litert tests skip.
 - Official models auto-download on first load (~4 GB for the full set). The cache location is controlled by the `BIRDNET_APP_DATA` env var — set it to a persistent path in ephemeral environments. The test harness sets `BIRDNET_OFFLINE=1` for every test without `load_model`, so a test that needs a download carries that marker, and a test of the downloader itself takes the `allow_downloads` fixture. `pytest -m "load_model" -n auto` prefetches everything the tests need (in a TensorFlow-free env: `-m "load_model and (no_tf or litert)"`).
 - The custom classifier tests (`model_loader_py/acoustic/custom_exports/`) build BirdNET-Analyzer exports from the official SavedModels on first use: ~3 min and ~0.7 GB, with TensorFlow 2.18 or newer (a TensorFlow-free env reuses what is cached and skips otherwise). They are cached under `BIRDNET_APP_DATA`; `BIRDNET_TEST_EXPORTS_DIR` moves them, which CI uses to keep them out of its model cache.
 
@@ -32,7 +32,7 @@ pytest -m "not load_model and not litert and not gpu and not fork" -n auto
 # single test
 pytest src/birdnet_tests/path/to/test_file.py::test_name
 
-# full matrix (py311-315 + py312-repro + py313-notf), used by CI
+# full matrix (py311-315 + py312-repro + py313-notf + py314-notf), used by CI
 tox
 ```
 
@@ -42,7 +42,7 @@ tox
 - `litert` — must run in a separate pytest process: `ai_edge_litert` cannot be imported after TensorFlow (`pytest -m litert -n auto`).
 - `gpu` — run sequentially (`-n 1`); a gpu test that also forks runs in its own `-n 0` lane.
 - `fork` — forces the fork start method; must run serially and in-process (`-n 0`), never in the parallel phase: forking after TensorFlow is loaded can wedge or segfault the child (see `conftest.py`). Fork support is best-effort — a hung fork test on macOS is likely the known TF limitation, not your change.
-- `no_tf` — the TensorFlow-free surface; the only tests that run on Python 3.14 and 3.15, and (with `litert`) in the TF-free `py313-notf` lane. Anything not marked `no_tf` or `litert` is skipped when TensorFlow is not installed.
+- `no_tf` — the TensorFlow-free surface; the only tests that run on Python 3.15, and (with `litert`) in the TF-free `py313-notf` and `py314-notf` lanes. Anything not marked `no_tf` or `litert` is skipped when TensorFlow is not installed.
 - `tf` — a `litert`-marked test that needs TensorFlow after all (e.g. reaches the `pb` guard); skipped in the TF-free lanes.
 
 The tox lanes partition the suite by marker, which `test_tox_lanes_partition_the_markers.py` pins; a `litert` test that also needs a GPU has no lane, and that file fails while one is collected.
