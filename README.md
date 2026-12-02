@@ -97,20 +97,20 @@ The TensorFlow-based backends (`birdnet[tf]`) are limited to the platforms and P
 
 | Platform | Architecture | ProtoBuf-CPU | ProtoBuf-GPU | TFLite | LiteRT |
 | ----------- | ------------ | ---------------- | ---------------- | ---------------- | ---------------- |
-| **Linux** | x86_64 | 3.11, 3.12, 3.13 | 3.11, 3.12, 3.13 | 3.11, 3.12, 3.13 | 3.11, 3.12, 3.13 |
-| | ARM64 | 3.11, 3.12, 3.13 | / | 3.11, 3.12, 3.13 | 3.11, 3.12, 3.13 |
+| **Linux** | x86_64 | 3.11, 3.12, 3.13, 3.14 | 3.11, 3.12, 3.13, 3.14 | 3.11, 3.12, 3.13, 3.14 | 3.11, 3.12, 3.13 |
+| | ARM64 | 3.11, 3.12, 3.13, 3.14 | / | 3.11, 3.12, 3.13, 3.14 | 3.11, 3.12, 3.13 |
 | **MacOS** | x86_64 | 3.11, 3.12 | / | 3.11, 3.12 | / |
-| | ARM64 | 3.11, 3.12, 3.13 | / | 3.11, 3.12, 3.13 | 3.11, 3.12, 3.13 |
-| **Windows** | x86_64 | 3.11, 3.12, 3.13 | / | 3.11, 3.12, 3.13 | 3.11, 3.12, 3.13 |
+| | ARM64 | 3.11, 3.12, 3.13, 3.14 | / | 3.11, 3.12, 3.13, 3.14 | 3.11, 3.12, 3.13 |
+| **Windows** | x86_64 | 3.11, 3.12, 3.13, 3.14 | / | 3.11, 3.12, 3.13, 3.14 | 3.11, 3.12, 3.13 |
 | | ARM64 | / | / | / | / |
 
 For details see the official [TensorFlow](https://www.tensorflow.org/install/pip#package_location) documentation. The base install (`onnx` backend, `pt` extra) has no such restriction beyond ONNX Runtime's and PyTorch's own wheels (ONNX Runtime's last macOS x86_64 build is 1.23.2, with no Python 3.14 wheel, and ONNX Runtime has no Python 3.15 wheels).
 
 #### Python 3.14 and 3.15
 
-TensorFlow does not yet publish wheels for Python 3.14, so `birdnet[tf]` installs nothing extra there and the table above stops at 3.13. The base install works as everywhere else: the **acoustic 3.0** and **geo 3.0** models via `onnx` (or `pt`), and — after `pip install ai-edge-litert` — the **acoustic 2.4 model**, **custom 2.4 classifiers** and the **geo 2.4 model** via the `tf` backend on LiteRT (`library="litert"`). The TensorFlow-only paths — the `pb` backend, the `tf` backend with the default `tflite` interpreter, and the Perch model — raise a clear error on Python 3.14; to use them, install `birdnet[tf]` on Python 3.11–3.13.
+TensorFlow publishes wheels for Python 3.14 from 2.22 on, so `birdnet[tf]` installs TensorFlow 2.22 or newer there. One path stays behind: the **geo 3.0** model's `tf` backend needs TensorFlow 2.18 or 2.19, which have wheels for Python 3.12 and older only; on Python 3.13 and 3.14 use `pb`, `onnx` or `pt` for it. LiteRT is not part of the base install on 3.14: add it with `pip install ai-edge-litert` to run the **acoustic 2.4 model**, **custom 2.4 classifiers** and the **geo 2.4 model** via the `tf` backend with `library="litert"`, which does not need TensorFlow.
 
-Python 3.15 has no wheels for ONNX Runtime, LiteRT or TensorFlow, so there the base install brings no model runtime. Install `birdnet[pt]` to run the **acoustic 3.0** and **geo 3.0** models via `pt` (not on macOS x86_64, which has no PyTorch wheels). The 2.4 models and custom 2.4 classifiers need Python 3.11–3.14 (LiteRT); the TensorFlow-only paths, including the Perch model, need Python 3.11–3.13.
+Python 3.15 has no wheels for ONNX Runtime, LiteRT or TensorFlow, so there the base install brings no model runtime. Install `birdnet[pt]` to run the **acoustic 3.0** and **geo 3.0** models via `pt` (not on macOS x86_64, which has no PyTorch wheels). The 2.4 models, custom 2.4 classifiers and the TensorFlow-only paths, including the Perch model, need Python 3.11–3.14.
 
 If you encounter issues with audio file reading, please ensure that `libsndfile` is installed on your system.
 

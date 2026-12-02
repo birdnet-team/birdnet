@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import importlib.metadata
+import sys
 
 from birdnet.core.backends import (
   PinnedTFBackend,
   VersionedGeoBackendProtocol,
   _get_major_minor_version,
+  check_is_intel_macos,
 )
 from birdnet.geo.models.v3_0.model import (
   _YEAR_ROUND_WEEK_INPUTS,
@@ -24,6 +26,21 @@ from birdnet.utils.downloads import ModelInfo
 from birdnet.utils.logging_utils import suppress_native_stderr
 
 _SUPPORTED_TF_VERSIONS = ((2, 18), (2, 19))
+# TensorFlow 2.18 and 2.19 have wheels up to Python 3.12, and none for macOS x86_64.
+_SUPPORTED_TF_LAST_PYTHON_MINOR = 12
+
+
+def supported_tf_versions_for_v3_0() -> str:
+  return " or ".join(f"{major}.{minor}" for major, minor in _SUPPORTED_TF_VERSIONS)
+
+
+def supported_tf_unavailable_on() -> str | None:
+  """Where a supported TensorFlow has no wheels, if that is here."""
+  if check_is_intel_macos():
+    return "macOS x86_64"
+  if sys.version_info[:2] > (3, _SUPPORTED_TF_LAST_PYTHON_MINOR):
+    return f"Python {sys.version_info.major}.{sys.version_info.minor}"
+  return None
 
 
 def check_tf_library_for_v3_0(library: LIBRARY_TYPES) -> None:
@@ -57,13 +74,15 @@ def _installed_tf_version() -> str:
 def _check_tf_version_for_v3_0() -> None:
   version = _installed_tf_version()
   if _get_major_minor_version(version) not in _SUPPORTED_TF_VERSIONS:
-    supported = " or ".join(
-      f"{major}.{minor}" for major, minor in _SUPPORTED_TF_VERSIONS
+    unavailable_on = supported_tf_unavailable_on()
+    no_wheels = (
+      "" if unavailable_on is None else f", which have no wheels for {unavailable_on}"
     )
     raise RuntimeError(
-      f"The geo model v3.0 TF backend requires TensorFlow {supported}, "
-      f"but {version!r} is installed. "
-      "Consider using the PB backend instead: load('geo', '3.0', 'pb', ...)."
+      "The geo model v3.0 TF backend requires TensorFlow "
+      f"{supported_tf_versions_for_v3_0()}{no_wheels}, but {version!r} is installed. "
+      "Use another backend instead: load('geo', '3.0', 'pb', ...) on the installed "
+      "TensorFlow, or 'onnx' or 'pt', which need none."
     )
 
 
