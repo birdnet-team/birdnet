@@ -5,6 +5,9 @@ copy of its own that it made from that folder. With a file missing from that cop
 Apple's code calls ``abort()`` on every start, which no Python code can catch.
 Converting the model again makes macOS build a new copy, so `prepare` starts the
 model in a process of its own first and, if that fails, once more in a new folder.
+
+macOS marks the files of its copy as purgeable: when the disk runs low it deletes
+them, wherever the copy lies, and builds the copy again at the next start.
 """
 
 from __future__ import annotations
@@ -577,9 +580,7 @@ def _make_room(root: Path, entry: Path) -> None:
         return
   raise CoreMLError(
     f"Preparing the model for CoreML needs {_MIN_FREE_BYTES // 2**20} MiB of "
-    f"free disk space, {free // 2**20} MiB are left at {entry}. Free some space "
-    "(macOS keeps copies of earlier models in ~/Library/Caches, in folders named "
-    f"com.apple.e5rt.e5bundlecache). {_CPU_ADVICE}"
+    f"free disk space, {free // 2**20} MiB are left at {entry}. {_CPU_ADVICE}"
   )
 
 
