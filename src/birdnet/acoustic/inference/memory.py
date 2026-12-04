@@ -99,10 +99,8 @@ _WORKER_COSTS: dict[str, WorkerCost] = {
   "other": WorkerCost(30 * _MIB, 1.2, 15 * _MIB),
 }
 
-# A Mac's GPU has no memory of its own, so its share counts against the host.
-# Peak footprint of one onnx worker on CoreML with the 3.0 fp32 model (329 MiB),
-# M1, macOS 15.1: 603 MiB at batch size 1, 705 at 8 and 842 at 16. One model was
-# measured, so how a worker splits into runtime and model is a guess.
+# A Mac's GPU shares the host's memory. One onnx worker on CoreML peaked at 603,
+# 705 and 842 MiB at batch size 1, 8 and 16 (3.0 fp32, M1).
 _MAC_GPU_WORKER_COSTS: dict[str, WorkerCost] = {
   "onnx": WorkerCost(240 * _MIB, 1.1, 14 * _MIB),
 }

@@ -41,9 +41,8 @@ from birdnet.utils.logging_utils import get_logger_for_package
 
 _LOGGER = get_logger_for_package(__name__)
 
-# Where the reason of a failed start lies: in a crash of its process, in the model
-# as onnxruntime loads and runs it, elsewhere while it ran (killed, too slow), or
-# in a process that never got to run it.
+# Where the reason of a failed start lies: "elsewhere" is a kill or a timeout,
+# "unstarted" a process that never got to run it.
 _Cause = Literal["crashed", "model", "elsewhere", "unstarted"]
 
 COREML_PROVIDER = "CoreMLExecutionProvider"
@@ -72,9 +71,8 @@ _MAYBE_LOADING_S = 3600
 # Starts in a row that may fail for a reason outside the folder, such as memory
 # that ran out, before the folder is replaced after all.
 _FAILURES_BEFORE_REPLACING = 2
-# How long a model that did not start in a new folder is not tried again: every try
-# can leave 330 MiB in macOS's cache, which birdnet cannot remove. An hour where
-# the reason may have passed, such as memory that ran out.
+# How long a failed start is not tried again: each try can leave 330 MiB in macOS's
+# cache. An hour where the reason may have passed, such as memory that ran out.
 _RETRY_AFTER_S: dict[_Cause, int] = {
   "crashed": 24 * 3600,
   "model": 24 * 3600,

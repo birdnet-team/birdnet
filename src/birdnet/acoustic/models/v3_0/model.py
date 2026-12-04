@@ -389,9 +389,9 @@ class AcousticModelV3_0(AcousticModelBase):
       progress_callback: Optional callback to report progress. Invoked from a
         background worker thread, inheriting a copy of the caller's context
         (contextvars) as captured when the call starts.
-      device: Target device(s) for running the backend. On a Mac with Apple
-        silicon ``"GPU"`` runs the official ``onnx`` ``fp32`` model through
-        CoreML, with 3.0 s segments only.
+      device: Target device(s) for running the backend. Experimental: on a Mac
+        with Apple silicon ``"GPU"`` runs the official ``onnx`` ``fp32`` model
+        through CoreML, with 3.0 s segments only (tested on an M1, macOS 15).
       max_n_files: Upper bound on files to limit resource consumption.
       segment_size_s: Length in seconds of the audio segments passed to the model.
         The official ``tf``, ``onnx`` and ``pt`` exports accept lengths other than
@@ -521,9 +521,9 @@ class AcousticModelV3_0(AcousticModelBase):
       progress_callback: Optional callback to report progress. Invoked from a
         background worker thread, inheriting a copy of the caller's context
         (contextvars) as captured when the call starts.
-      device: Target device(s) for running the backend. On a Mac with Apple
-        silicon ``"GPU"`` runs the official ``onnx`` ``fp32`` model through
-        CoreML, with 3.0 s segments only.
+      device: Target device(s) for running the backend. Experimental: on a Mac
+        with Apple silicon ``"GPU"`` runs the official ``onnx`` ``fp32`` model
+        through CoreML, with 3.0 s segments only (tested on an M1, macOS 15).
       max_n_files: Upper bound on files to limit resource consumption.
       segment_size_s: Length in seconds of the audio segments passed to the model.
         The official ``tf``, ``onnx`` and ``pt`` exports accept lengths other than
@@ -627,9 +627,9 @@ class AcousticModelV3_0(AcousticModelBase):
       progress_callback: Optional callback to report progress. Invoked from a
         background worker thread, inheriting a copy of the caller's context
         (contextvars) as captured when the call starts.
-      device: Target device(s) for running the backend. On a Mac with Apple
-        silicon ``"GPU"`` runs the official ``onnx`` ``fp32`` model through
-        CoreML, with 3.0 s segments only.
+      device: Target device(s) for running the backend. Experimental: on a Mac
+        with Apple silicon ``"GPU"`` runs the official ``onnx`` ``fp32`` model
+        through CoreML, with 3.0 s segments only (tested on an M1, macOS 15).
       segment_size_s: Length in seconds of the audio segments passed to the model.
         The official ``tf``, ``onnx`` and ``pt`` exports accept lengths other than
         the default 3.0 s. ``pb`` and the custom classifier exports take only 3.0 s
@@ -709,9 +709,9 @@ class AcousticModelV3_0(AcousticModelBase):
       progress_callback: Optional callback to report progress. Invoked from a
         background worker thread, inheriting a copy of the caller's context
         (contextvars) as captured when the call starts.
-      device: Target device(s) for running the backend. On a Mac with Apple
-        silicon ``"GPU"`` runs the official ``onnx`` ``fp32`` model through
-        CoreML, with 3.0 s segments only.
+      device: Target device(s) for running the backend. Experimental: on a Mac
+        with Apple silicon ``"GPU"`` runs the official ``onnx`` ``fp32`` model
+        through CoreML, with 3.0 s segments only (tested on an M1, macOS 15).
       segment_size_s: Length in seconds of the audio segments passed to the model.
         The official ``tf``, ``onnx`` and ``pt`` exports accept lengths other than
         the default 3.0 s. ``pb`` and the custom classifier exports take only 3.0 s
@@ -831,9 +831,9 @@ class AcousticModelV3_0(AcousticModelBase):
       max_audio_duration_min: Longest single input, in minutes, the segment
         indices are sized for; ``None`` sizes them for any length. An input with
         more segments than they can hold raises an error.
-      device: Target device(s) for running the backend. On a Mac with Apple
-        silicon ``"GPU"`` runs the official ``onnx`` ``fp32`` model through
-        CoreML, with 3.0 s segments only.
+      device: Target device(s) for running the backend. Experimental: on a Mac
+        with Apple silicon ``"GPU"`` runs the official ``onnx`` ``fp32`` model
+        through CoreML, with 3.0 s segments only (tested on an M1, macOS 15).
       show_stats: Level of statistics logging to emit.
       progress_callback: Optional callback to report progress. Invoked from a
         background worker thread, inheriting a copy of the caller's context
@@ -944,9 +944,9 @@ class AcousticModelV3_0(AcousticModelBase):
       max_audio_duration_min: Longest single input, in minutes, the segment
         indices are sized for; ``None`` sizes them for any length. An input with
         more segments than they can hold raises an error.
-      device: Target device(s) for running the backend. On a Mac with Apple
-        silicon ``"GPU"`` runs the official ``onnx`` ``fp32`` model through
-        CoreML, with 3.0 s segments only.
+      device: Target device(s) for running the backend. Experimental: on a Mac
+        with Apple silicon ``"GPU"`` runs the official ``onnx`` ``fp32`` model
+        through CoreML, with 3.0 s segments only (tested on an M1, macOS 15).
       show_stats: Level of statistics logging to emit.
       progress_callback: Optional callback to report progress. Invoked from a
         background worker thread, inheriting a copy of the caller's context
