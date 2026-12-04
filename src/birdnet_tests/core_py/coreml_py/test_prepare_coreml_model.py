@@ -910,7 +910,10 @@ def test_low_disk_space_spares_a_model_used_this_hour(
   _disk_that_holds(monkeypatch, tmp_path / "coreml", free_without_folders_mib=2100)
   with pytest.raises(CoreMLError, match="1410 MiB are left") as raised:
     prepare_here(batch_size=2)
-  assert "e5bundlecache" in str(raised.value)
+  message = str(raised.value)
+  assert "device='CPU'" in message, message
+  # macOS has emptied its own cache long before the disk is this full.
+  assert "Library/Caches" not in message, message
   assert recent.is_dir()
 
 

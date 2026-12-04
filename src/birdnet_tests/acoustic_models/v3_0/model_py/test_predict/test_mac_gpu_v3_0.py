@@ -121,6 +121,30 @@ def test_two_workers_share_the_gpu() -> None:
   )
 
 
+def test_a_copy_that_macos_emptied_is_built_again_in_the_same_folder(
+  stores: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+  """As macOS leaves its copy when the disk runs low: no file but `model.milhash`."""
+  model = load_v3_0("onnx")
+  _predict(model, TEST_FILE_SHORT, device="GPU")
+  home = stores / "home"
+  purgeable = [p for p in home.rglob("*") if p.is_file() and p.name != "model.milhash"]
+  if not purgeable:
+    pytest.skip("macOS kept no copy of the model on this machine")
+  for file in purgeable:
+    file.unlink()
+  folders = sorted((stores / "data" / "coreml-v1").glob("*/[0-9]*"))
+
+  monkeypatch.setattr(logging.getLogger("birdnet"), "propagate", True)
+  with caplog.at_level(logging.WARNING, logger="birdnet"):
+    result = _predict(model, TEST_FILE_SHORT, device="GPU")
+
+  assert not any("preparing it again" in r.getMessage() for r in caplog.records)
+  assert sorted((stores / "data" / "coreml-v1").glob("*/[0-9]*")) == folders
+  assert any(p.is_file() and p.name != "model.milhash" for p in home.rglob("*"))
+  assert_prediction_result_is_close(result, onnx_fp32_prediction(), **_SCORE_BOUNDS)
+
+
 def test_a_damaged_copy_of_macos_is_mended_at_the_next_start(
   stores: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
