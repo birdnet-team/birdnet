@@ -3,16 +3,20 @@
 On a GPU every change of the input shape is expensive, so a batch shorter than
 the largest one so far is filled up to it with copies of its last segment, and
 the padding rows are dropped. On one CPU thread a batch gains nothing and costs
-cache, so its rows run one by one; with several threads it runs as it is.
-Pinned on a session stand-in.
+cache, so its rows run one by one; with several threads it runs as it is. A
+CoreML session takes one batch size alone, so there every batch is filled up to
+it. Pinned on a session stand-in.
 """
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
 from birdnet.acoustic.models.v3_0.onnx import AcousticOnnxBackendFP32V3_0
+from birdnet.core import backends
+from birdnet.core.coreml import CoreMLModel
 
 pytestmark = pytest.mark.no_tf
 
@@ -28,6 +32,15 @@ class _Session:
     self.batches.append(batch.copy())
     # One row per input row, so a row of padding is told from a real one.
     return [batch[:, :2] * 2]
+
+  def get_inputs(self) -> list[SimpleNamespace]:
+    return [SimpleNamespace(name="input")]
+
+  def get_outputs(self) -> list[SimpleNamespace]:
+    return [
+      SimpleNamespace(name="predictions", shape=["batch_size", "n_species"]),
+      SimpleNamespace(name="embeddings", shape=["batch_size", 1280]),
+    ]
 
 
 def _backend(
@@ -128,6 +141,89 @@ def test_unload_forgets_the_largest_batch() -> None:
   backend.predict(_SHORT)
 
   assert session.shapes == [(4, 3), (2, 3)]
+
+
+_PREPARED = CoreMLModel(Path("cache"), 4, 3, 6, 10)
+
+
+def _loaded_with_coreml(
+  monkeypatch: pytest.MonkeyPatch, device: str
+) -> tuple[AcousticOnnxBackendFP32V3_0, _Session, list[tuple]]:
+  session = _Session()
+  loads: list[tuple] = []
+
+  def load_onnx_model(*args: object) -> _Session:
+    loads.append(args)
+    return session
+
+  monkeypatch.setattr(backends, "load_onnx_model", load_onnx_model)
+  backend = AcousticOnnxBackendFP32V3_0(
+    model_path=Path("does-not-exist.onnx"),
+    device_name=device,
+    half_precision=False,
+    cpu_threads=3,
+    coreml=_PREPARED,
+  )
+  backend.load()
+  return backend, session, loads
+
+
+def test_coreml_runs_a_first_short_batch_at_its_one_size(
+  monkeypatch: pytest.MonkeyPatch,
+) -> None:
+  backend, session, loads = _loaded_with_coreml(monkeypatch, "GPU")
+
+  result = backend.predict(_SHORT)
+
+  assert loads == [(Path("does-not-exist.onnx"), "GPU", 3, _PREPARED)]
+  assert session.shapes == [(4, 3)]
+  np.testing.assert_array_equal(result, _SHORT[:, :2] * 2)
+  np.testing.assert_array_equal(session.batches[0][2:], [_SHORT[-1], _SHORT[-1]])
+
+
+def test_coreml_runs_embeddings_at_its_one_size_too(
+  monkeypatch: pytest.MonkeyPatch,
+) -> None:
+  backend, session, _loads = _loaded_with_coreml(monkeypatch, "GPU:0")
+
+  result = backend.encode(_SHORT[:1])
+
+  assert session.shapes == [(4, 3)]
+  assert result.shape == (1, 2)
+
+
+def test_coreml_counts_the_species_with_a_batch_of_its_one_size(
+  monkeypatch: pytest.MonkeyPatch,
+) -> None:
+  backend, session, _loads = _loaded_with_coreml(monkeypatch, "GPU")
+
+  assert backend.n_species == 2
+  assert [shape[0] for shape in session.shapes] == [4]
+
+
+def test_coreml_keeps_its_one_size_after_a_reload(
+  monkeypatch: pytest.MonkeyPatch,
+) -> None:
+  backend, session, _loads = _loaded_with_coreml(monkeypatch, "GPU")
+  backend.predict(_FULL)
+
+  backend.unload()
+  backend.load()
+  backend.predict(_SHORT)
+
+  assert session.shapes == [(4, 3), (4, 3)]
+
+
+def test_a_cpu_worker_next_to_coreml_runs_a_batch_as_it_is(
+  monkeypatch: pytest.MonkeyPatch,
+) -> None:
+  backend, session, loads = _loaded_with_coreml(monkeypatch, "CPU")
+
+  result = backend.predict(_SHORT)
+
+  assert loads == [(Path("does-not-exist.onnx"), "CPU", 3, None)]
+  assert session.shapes == [(2, 3)]
+  np.testing.assert_array_equal(result, _SHORT[:, :2] * 2)
 
 
 def test_several_cpu_threads_run_a_batch_as_it_is() -> None:

@@ -76,7 +76,10 @@ def _reclaim_if_abandoned(lock_dir: Path) -> bool:
 
 @contextmanager
 def directory_lock(
-  lock_dir: Path, description: str, timeout_s: float = 300.0
+  lock_dir: Path,
+  description: str,
+  timeout_s: float = 300.0,
+  stale_after_s: float | None = None,
 ) -> Generator[None, None, None]:
   """Serialize one-time setup across processes by creating a directory.
 
@@ -87,9 +90,15 @@ def directory_lock(
   A holder in a long step keeps a beat going with `lock_heartbeat`;
   `timeout_s` then bounds the time since the beat last changed, not the wait
   as a whole.
+
+  With `stale_after_s`, which is for locks whose every holder keeps a beat, a lock
+  whose beat has not changed for that long is taken over. The pid alone cannot
+  tell: it may belong to another process by now, or to a zombie.
   """
   deadline = time.monotonic() + timeout_s
   last_beat: int | None = None
+  last_holder: tuple[int, int | None] | None = None
+  unchanged_since = time.monotonic()
   while True:
     try:
       lock_dir.mkdir(parents=True, exist_ok=False)
@@ -98,6 +107,14 @@ def directory_lock(
       if _reclaim_if_abandoned(lock_dir):
         continue
       beat = _last_heartbeat(lock_dir)
+      if stale_after_s is not None:
+        holder = _lock_identity(lock_dir), beat
+        if holder != last_holder:
+          last_holder = holder
+          unchanged_since = time.monotonic()
+        elif time.monotonic() - unchanged_since >= stale_after_s:
+          if _take_away(lock_dir, holder):
+            continue
       if beat is not None and beat != last_beat:
         # Timed on this process's clock from the moment the beat was seen to
         # change: the mtime itself is the file server's clock on a network
@@ -133,6 +150,8 @@ def _release_lock(lock_dir: Path) -> None:
   reclaim it. If the directory cannot be removed, the pid is blanked instead,
   which lets waiters adopt the lock after the grace period.
   """
+  if _lock_is_someone_elses(lock_dir):
+    return
   for _ in range(_LOCK_RELEASE_ATTEMPTS):
     shutil.rmtree(lock_dir, ignore_errors=True)
     # Gone, or a waiter's by now: removing it again would take theirs.
@@ -154,6 +173,44 @@ def _lock_is_held_by_me(lock_dir: Path) -> bool:
     return int(owner.strip()) == os.getpid()
   except (OSError, ValueError):
     return False
+
+
+def _lock_is_someone_elses(lock_dir: Path) -> bool:
+  """Whether another process took the lock over from this one."""
+  try:
+    owner = (lock_dir / _LOCK_OWNER_NAME).read_text(encoding="utf-8")
+    return int(owner.strip()) != os.getpid()
+  except (OSError, ValueError):
+    return False
+
+
+def _lock_identity(lock_dir: Path) -> int:
+  """Tells a lock from a later one at the same path; 0 if it is gone."""
+  try:
+    return lock_dir.stat().st_ino
+  except OSError:
+    return 0
+
+
+def _take_away(lock_dir: Path, holder: tuple[int, int | None]) -> bool:
+  """Remove a lock that still looks as `holder` did. Returns whether it is gone.
+
+  Renamed first: of several waiters only one can, and what it got is checked
+  again, since another may have taken the lock over a moment before.
+  """
+  aside = lock_dir.with_name(f"{lock_dir.name}.{os.getpid()}-{threading.get_ident()}")
+  if (_lock_identity(lock_dir), _last_heartbeat(lock_dir)) != holder:
+    return False
+  try:
+    lock_dir.rename(aside)
+  except OSError:
+    return False
+  if _lock_identity(aside) != holder[0]:
+    with suppress(OSError):
+      aside.rename(lock_dir)
+    return False
+  shutil.rmtree(aside, ignore_errors=True)
+  return True
 
 
 _LOCK_HEARTBEAT_NAME = "heartbeat"
