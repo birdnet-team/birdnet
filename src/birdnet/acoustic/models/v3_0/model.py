@@ -353,7 +353,7 @@ class AcousticModelV3_0(AcousticModelBase):
     *,
     n_producers: int = 1,
     n_workers: int | None = None,
-    batch_size: int = 1,
+    batch_size: int | None = None,
     prefetch_ratio: int = 1,
     overlap_duration_s: float = 0,
     speed: float = 1.0,
@@ -373,7 +373,8 @@ class AcousticModelV3_0(AcousticModelBase):
     Args:
       n_producers: Processes tasked with producing audio batches.
       n_workers: Optional worker count for backend processing.
-      batch_size: Number of records evaluated per inference call.
+      batch_size: Number of records evaluated per inference call. Defaults to 1,
+        and to 8 on a Mac's GPU.
       prefetch_ratio: How many batches to decode ahead of processing.
       overlap_duration_s: Seconds of overlap between sliding windows.
       speed: Resampling multiplier to accommodate different recording speeds.
@@ -388,7 +389,9 @@ class AcousticModelV3_0(AcousticModelBase):
       progress_callback: Optional callback to report progress. Invoked from a
         background worker thread, inheriting a copy of the caller's context
         (contextvars) as captured when the call starts.
-      device: Target device(s) for running the backend.
+      device: Target device(s) for running the backend. Experimental: on a Mac
+        with Apple silicon ``"GPU"`` runs the official ``onnx`` ``fp32`` model
+        through CoreML, with 3.0 s segments only (tested on an M1, macOS 15).
       max_n_files: Upper bound on files to limit resource consumption.
       segment_size_s: Length in seconds of the audio segments passed to the model.
         The official ``tf``, ``onnx`` and ``pt`` exports accept lengths other than
@@ -446,7 +449,7 @@ class AcousticModelV3_0(AcousticModelBase):
     top_k: int | None = 5,
     n_producers: int = 1,
     n_workers: int | None = None,
-    batch_size: int = 1,
+    batch_size: int | None = None,
     prefetch_ratio: int = 1,
     overlap_duration_s: float = 0,
     speed: float = 1.0,
@@ -488,7 +491,8 @@ class AcousticModelV3_0(AcousticModelBase):
       top_k: Number of highest-confidence results to return per segment.
       n_producers: Processes tasked with producing audio batches.
       n_workers: Optional worker count for backend processing.
-      batch_size: Number of records evaluated per inference call.
+      batch_size: Number of records evaluated per inference call. Defaults to 1,
+        and to 8 on a Mac's GPU.
       prefetch_ratio: How many batches to decode ahead of processing.
       overlap_duration_s: Seconds of overlap between sliding windows.
       speed: Resampling multiplier to accommodate different recording speeds.
@@ -517,7 +521,9 @@ class AcousticModelV3_0(AcousticModelBase):
       progress_callback: Optional callback to report progress. Invoked from a
         background worker thread, inheriting a copy of the caller's context
         (contextvars) as captured when the call starts.
-      device: Target device(s) for running the backend.
+      device: Target device(s) for running the backend. Experimental: on a Mac
+        with Apple silicon ``"GPU"`` runs the official ``onnx`` ``fp32`` model
+        through CoreML, with 3.0 s segments only (tested on an M1, macOS 15).
       max_n_files: Upper bound on files to limit resource consumption.
       segment_size_s: Length in seconds of the audio segments passed to the model.
         The official ``tf``, ``onnx`` and ``pt`` exports accept lengths other than
@@ -585,7 +591,7 @@ class AcousticModelV3_0(AcousticModelBase):
     *,
     n_producers: int = 1,
     n_workers: int | None = None,
-    batch_size: int = 1,
+    batch_size: int | None = None,
     prefetch_ratio: int = 1,
     overlap_duration_s: float = 0,
     speed: float = 1.0,
@@ -605,7 +611,8 @@ class AcousticModelV3_0(AcousticModelBase):
       inp: Path(s) or string(s) pointing to audio files to encode.
       n_producers: Processes tasked with producing audio batches.
       n_workers: Optional worker count for backend processing.
-      batch_size: Number of records evaluated per inference call.
+      batch_size: Number of records evaluated per inference call. Defaults to 1,
+        and to 8 on a Mac's GPU.
       prefetch_ratio: How many batches to decode ahead of processing.
       overlap_duration_s: Seconds of overlap between sliding windows.
       speed: Resampling multiplier to accommodate different recording speeds.
@@ -620,7 +627,9 @@ class AcousticModelV3_0(AcousticModelBase):
       progress_callback: Optional callback to report progress. Invoked from a
         background worker thread, inheriting a copy of the caller's context
         (contextvars) as captured when the call starts.
-      device: Target device(s) for running the backend.
+      device: Target device(s) for running the backend. Experimental: on a Mac
+        with Apple silicon ``"GPU"`` runs the official ``onnx`` ``fp32`` model
+        through CoreML, with 3.0 s segments only (tested on an M1, macOS 15).
       segment_size_s: Length in seconds of the audio segments passed to the model.
         The official ``tf``, ``onnx`` and ``pt`` exports accept lengths other than
         the default 3.0 s. ``pb`` and the custom classifier exports take only 3.0 s
@@ -665,7 +674,7 @@ class AcousticModelV3_0(AcousticModelBase):
     *,
     n_producers: int = 1,
     n_workers: int | None = None,
-    batch_size: int = 1,
+    batch_size: int | None = None,
     prefetch_ratio: int = 1,
     overlap_duration_s: float = 0,
     speed: float = 1.0,
@@ -684,7 +693,8 @@ class AcousticModelV3_0(AcousticModelBase):
       inp: Tuple(s) of (audio ndarray, sampling rate).
       n_producers: Processes generating batches from the arrays.
       n_workers: Optional worker count for backend processing.
-      batch_size: Number of records evaluated per inference call.
+      batch_size: Number of records evaluated per inference call. Defaults to 1,
+        and to 8 on a Mac's GPU.
       prefetch_ratio: How many batches to decode ahead of processing.
       overlap_duration_s: Seconds of overlap between sliding windows.
       speed: Resampling multiplier to accommodate different recording speeds.
@@ -699,7 +709,9 @@ class AcousticModelV3_0(AcousticModelBase):
       progress_callback: Optional callback to report progress. Invoked from a
         background worker thread, inheriting a copy of the caller's context
         (contextvars) as captured when the call starts.
-      device: Target device(s) for running the backend.
+      device: Target device(s) for running the backend. Experimental: on a Mac
+        with Apple silicon ``"GPU"`` runs the official ``onnx`` ``fp32`` model
+        through CoreML, with 3.0 s segments only (tested on an M1, macOS 15).
       segment_size_s: Length in seconds of the audio segments passed to the model.
         The official ``tf``, ``onnx`` and ``pt`` exports accept lengths other than
         the default 3.0 s. ``pb`` and the custom classifier exports take only 3.0 s
@@ -738,7 +750,7 @@ class AcousticModelV3_0(AcousticModelBase):
     top_k: int | None = 5,
     n_producers: int = 1,
     n_workers: int | None = None,
-    batch_size: int = 1,
+    batch_size: int | None = None,
     prefetch_ratio: int = 1,
     overlap_duration_s: float = 0,
     bandpass_fmin: int = 0,
@@ -782,7 +794,8 @@ class AcousticModelV3_0(AcousticModelBase):
         as there are physical CPU cores, or fewer when the memory available to
         this process (a cgroup limit included) would not hold that many: each
         worker holds its own copy of the model, so peak memory grows with the
-        count. With a list of devices ``None`` starts one worker for each entry.
+        count. With a list of devices ``None`` starts one worker for each entry,
+        and with a Mac's GPU one worker.
         The decision and its estimate are logged at INFO. Pass a fixed integer
         to meet a scheduler or container process limit, to override the
         estimate, or for a GPU, whose memory the estimate does not know: every
@@ -792,7 +805,8 @@ class AcousticModelV3_0(AcousticModelBase):
         rather than hanging the call (see issue #73). Lowering ``n_workers`` or
         ``batch_size`` reduces peak memory and with it how likely such a kill is,
         but cannot rule it out.
-      batch_size: Number of records evaluated per inference call.
+      batch_size: Number of records evaluated per inference call. Defaults to 1,
+        and to 8 on a Mac's GPU.
       prefetch_ratio: How many batches to decode ahead of processing.
       overlap_duration_s: Seconds of overlap between sliding windows.
       bandpass_fmin: Lower bound for the bandpass filter in Hz.
@@ -817,7 +831,9 @@ class AcousticModelV3_0(AcousticModelBase):
       max_audio_duration_min: Longest single input, in minutes, the segment
         indices are sized for; ``None`` sizes them for any length. An input with
         more segments than they can hold raises an error.
-      device: Target device(s) for running the backend.
+      device: Target device(s) for running the backend. Experimental: on a Mac
+        with Apple silicon ``"GPU"`` runs the official ``onnx`` ``fp32`` model
+        through CoreML, with 3.0 s segments only (tested on an M1, macOS 15).
       show_stats: Level of statistics logging to emit.
       progress_callback: Optional callback to report progress. Invoked from a
         background worker thread, inheriting a copy of the caller's context
@@ -876,7 +892,7 @@ class AcousticModelV3_0(AcousticModelBase):
     top_k: int | None = 5,
     n_producers: int = 1,
     n_workers: int | None = None,
-    batch_size: int = 1,
+    batch_size: int | None = None,
     prefetch_ratio: int = 1,
     overlap_duration_s: float = 0,
     bandpass_fmin: int = 0,
@@ -902,7 +918,8 @@ class AcousticModelV3_0(AcousticModelBase):
       top_k: Number of highest-confidence results to return per segment.
       n_producers: Processes generating batches from the arrays.
       n_workers: Optional worker count for backend processing.
-      batch_size: Number of records evaluated per inference call.
+      batch_size: Number of records evaluated per inference call. Defaults to 1,
+        and to 8 on a Mac's GPU.
       prefetch_ratio: How many batches to decode ahead of processing.
       overlap_duration_s: Seconds of overlap between sliding windows.
       bandpass_fmin: Lower bound for the bandpass filter in Hz.
@@ -927,7 +944,9 @@ class AcousticModelV3_0(AcousticModelBase):
       max_audio_duration_min: Longest single input, in minutes, the segment
         indices are sized for; ``None`` sizes them for any length. An input with
         more segments than they can hold raises an error.
-      device: Target device(s) for running the backend.
+      device: Target device(s) for running the backend. Experimental: on a Mac
+        with Apple silicon ``"GPU"`` runs the official ``onnx`` ``fp32`` model
+        through CoreML, with 3.0 s segments only (tested on an M1, macOS 15).
       show_stats: Level of statistics logging to emit.
       progress_callback: Optional callback to report progress. Invoked from a
         background worker thread, inheriting a copy of the caller's context

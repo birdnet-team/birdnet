@@ -20,6 +20,13 @@ _NO_GPU = ["AzureExecutionProvider", "CPUExecutionProvider"]
 _CUDA = ["CUDAExecutionProvider", "CPUExecutionProvider"]
 _DML = ["DmlExecutionProvider", "CPUExecutionProvider"]
 _NO_GPU_MESSAGE = "No ONNX Runtime GPU execution provider found"
+_COREML = ["CoreMLExecutionProvider", "CPUExecutionProvider"]
+
+
+@pytest.fixture(autouse=True)
+def not_a_mac(monkeypatch: pytest.MonkeyPatch) -> None:
+  """A Mac has an answer of its own where no GPU provider is found."""
+  monkeypatch.setattr(backends, "mac_machine", lambda: None)
 
 
 def _fake_available(monkeypatch: pytest.MonkeyPatch, providers: list[str]) -> None:
@@ -138,6 +145,40 @@ def test_gpu_gets_dml_where_cuda_is_absent(
     ["DmlExecutionProvider", "CPUExecutionProvider"],
     [{"device_id": device_id}, {}],
   )
+
+
+@pytest.mark.parametrize("machine", ["arm64", "x86_64"])
+@pytest.mark.parametrize("available", [_NO_GPU, _COREML])
+def test_gpu_on_a_mac_names_what_runs_there(
+  monkeypatch: pytest.MonkeyPatch, machine: str, available: list[str]
+) -> None:
+  ensure_onnxruntime_or_skip()
+  _fake_available(monkeypatch, available)
+  monkeypatch.setattr(backends, "mac_machine", lambda: machine)
+  monkeypatch.setattr(
+    backends,
+    "_onnxruntime_builds",
+    lambda: [("onnxruntime", "1.32.0"), ("onnxruntime-gpu", "1.26.0")],
+  )
+
+  with pytest.raises(ValueError) as exc_info:
+    _get_onnx_session_providers("GPU")
+
+  assert str(exc_info.value) == (
+    "No ONNX Runtime GPU execution provider for this model. On a Mac with Apple "
+    "silicon the 'onnx' backend runs the acoustic 3.0 model in 'fp32' on the GPU, "
+    "through CoreML. Pass device='CPU' to run on the CPU."
+  )
+
+
+def test_the_cpu_of_a_mac_gets_the_cpu_provider(
+  monkeypatch: pytest.MonkeyPatch,
+) -> None:
+  ensure_onnxruntime_or_skip()
+  _fake_available(monkeypatch, _COREML)
+  monkeypatch.setattr(backends, "mac_machine", lambda: "arm64")
+
+  assert _get_onnx_session_providers("CPU") == (["CPUExecutionProvider"], [{}])
 
 
 def test_cuda_is_chosen_over_dml(monkeypatch: pytest.MonkeyPatch) -> None:

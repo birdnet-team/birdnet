@@ -499,7 +499,8 @@ class AcousticModelV2_4(AcousticModelBase):
         as there are physical CPU cores, or fewer when the memory available to
         this process (a cgroup limit included) would not hold that many: each
         worker holds its own copy of the model, so peak memory grows with the
-        count. With a list of devices ``None`` starts one worker for each entry.
+        count. With a list of devices ``None`` starts one worker for each entry,
+        and with a Mac's GPU one worker.
         The decision and its estimate are logged at INFO. Pass a fixed integer
         to meet a scheduler or container process limit, to override the
         estimate, or for a GPU, whose memory the estimate does not know: every

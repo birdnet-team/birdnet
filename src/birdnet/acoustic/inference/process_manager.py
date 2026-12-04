@@ -50,6 +50,7 @@ from birdnet.acoustic.inference.core.tensor import AcousticTensorBase
 from birdnet.acoustic.inference.file_writer import QueueFileWriter
 from birdnet.acoustic.inference.resources import PipelineResources
 from birdnet.acoustic.inference.strategy import InferenceStrategyBase
+from birdnet.core.backends import COREML_ARG
 from birdnet.core.base import get_session_id_hash
 from birdnet.core.child_env import one_blas_thread_in_children
 from birdnet.core.start_method import MAIN_GUARD_HINT
@@ -618,6 +619,14 @@ class ProcessManager:
           f"killer when memory ran out) or crashed in native code. Reducing "
           f"'n_workers' or 'batch_size' lowers the memory needed per run."
         )
+        if COREML_ARG in self._cfg.model_conf.backend_kwargs and process in (
+          self._worker_processes or []
+        ):
+          message += (
+            " A worker on a Mac's GPU also ends this way when the copy macOS keeps "
+            "of the model is damaged: a new session checks for that and prepares "
+            "the model again. If it goes on, pass device='CPU'."
+          )
       self._logger.error(message)
       error = ChildProcessError(message)
       self._child_death_error = error

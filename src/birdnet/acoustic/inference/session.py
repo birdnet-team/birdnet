@@ -5,6 +5,7 @@ import sys
 from abc import ABC
 from collections.abc import Callable, Collection, Iterable
 from contextlib import AbstractContextManager
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, Generic, Literal, Self, cast
 
@@ -50,7 +51,7 @@ from birdnet.acoustic.inference.core.prediction.prediction_tensor import (
 from birdnet.acoustic.inference.encoding_strategy import (
   EncodingStrategy,
 )
-from birdnet.acoustic.inference.memory import default_n_workers
+from birdnet.acoustic.inference.memory import default_batch_size, default_n_workers
 from birdnet.acoustic.inference.prediction_strategy import (
   PredictionStrategy,
 )
@@ -63,9 +64,15 @@ from birdnet.acoustic.inference.resources import (
   ResourceManager,
 )
 from birdnet.acoustic.inference.strategy import InferenceStrategyBase
-from birdnet.core.backends import VersionedAcousticBackendProtocol
+from birdnet.core import coreml
+from birdnet.core.backends import (
+  COREML_ARG,
+  OnnxBackend,
+  VersionedAcousticBackendProtocol,
+  uses_mac_gpu,
+)
 from birdnet.core.base import SessionBase
-from birdnet.core.start_method import raise_if_importing_main
+from birdnet.core.start_method import raise_if_importing_main, resolve_start_method
 from birdnet.globals import ACOUSTIC_MODEL_VERSIONS
 from birdnet.utils.segments import duration_as_samples
 
@@ -86,6 +93,23 @@ def _page_file_hint(failure_text: str) -> str:
     " WinError 1455 means the page file is too small for this run: enlarge it "
     "or let Windows manage its size, or lower 'n_workers'."
   )
+
+
+def _prepared_for_mac_gpu(conf: InferenceConfig) -> InferenceConfig:
+  """`conf` with the model prepared for CoreML, where a worker runs on a Mac's GPU.
+
+  The workers load the model as `coreml.prepare` found it to start.
+  """
+  model_conf, processing_conf = conf.model_conf, conf.processing_conf
+  if not uses_mac_gpu(processing_conf.device) or not issubclass(
+    model_conf.backend_type, OnnxBackend
+  ):
+    return conf
+  prepared = coreml.prepare(
+    model_conf.path, processing_conf.batch_size, model_conf.segment_size_samples
+  )
+  backend_kwargs = {**model_conf.backend_kwargs, COREML_ARG: prepared}
+  return replace(conf, model_conf=replace(model_conf, backend_kwargs=backend_kwargs))
 
 
 def _windows_error_text(code: int) -> str:
@@ -130,7 +154,7 @@ class AcousticSessionBase(
     model_backend_custom_kwargs: dict[str, Any],
     n_producers: int,
     n_workers: int | None,
-    batch_size: int,
+    batch_size: int | None,
     prefetch_ratio: int,
     overlap_duration_s: float,
     speed: float,
@@ -155,7 +179,8 @@ class AcousticSessionBase(
       raise TypeError("on_file_complete must be callable")
 
     n_producers = ProcessingConfig.validate_n_producers(n_producers)
-    batch_size = ProcessingConfig.validate_batch_size(batch_size)
+    if batch_size is not None:
+      batch_size = ProcessingConfig.validate_batch_size(batch_size)
     prefetch_ratio = ProcessingConfig.validate_prefetch_ratio(prefetch_ratio)
     overlap_duration_s = ProcessingConfig.validate_overlap_duration(
       overlap_duration_s, model_segment_size_s
@@ -186,6 +211,17 @@ class AcousticSessionBase(
     max_n_files = ProcessingConfig.validate_max_n_files(max_n_files)
     device = ProcessingConfig.validate_device_names(device)
     ProcessingConfig.validate_device_for_backend(device, model_backend_type)
+    start_method = resolve_start_method()
+    ProcessingConfig.validate_mac_gpu(
+      device,
+      model_backend_type,
+      model_segment_size_s,
+      model_sample_rate,
+      model_is_custom,
+      start_method,
+    )
+    if batch_size is None:
+      batch_size = default_batch_size(model_backend_type, device)
 
     # Last, after every other check: it reads the host and logs its decision.
     if n_workers is None:
@@ -237,11 +273,14 @@ class AcousticSessionBase(
         progress_callback=progress_callback,
         file_completion_callback=on_file_complete,
       ),
+      start_method=start_method,
     )
 
   def __enter__(self) -> Self:
     assert not self._is_initialized
     raise_if_importing_main(self._conf.start_method)
+    # Before anything is set up: it can fail, and leaves nothing to tear down.
+    self._conf = _prepared_for_mac_gpu(self._conf)
     self._resource_manager = ResourceManager(self._conf)
     res = self._resource_manager.create_resources(
       self._session_id, self._strategy.get_benchmark_dir_name()
@@ -528,7 +567,7 @@ class AcousticEncodingSession(
     *,
     n_producers: int,
     n_workers: int | None,
-    batch_size: int,
+    batch_size: int | None,
     prefetch_ratio: int,
     overlap_duration_s: float,
     speed: float,
@@ -613,7 +652,7 @@ class AcousticPredictionSession(
     top_k: int | None,
     n_producers: int,
     n_workers: int | None,
-    batch_size: int = 1,
+    batch_size: int | None = None,
     prefetch_ratio: int = 1,
     overlap_duration_s: float,
     speed: float,

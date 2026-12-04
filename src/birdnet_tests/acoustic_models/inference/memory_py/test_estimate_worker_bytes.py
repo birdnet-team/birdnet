@@ -83,6 +83,34 @@ def test_the_estimate_is_at_most_five_percent_under_a_measured_worker(
   assert estimate >= 0.95 * measured_mib * _MIB
 
 
+@pytest.mark.parametrize(
+  ("backend", "batch_size", "measured_mib"),
+  [
+    # Peak footprint of one worker with the 3.0 model (see _MAC_GPU_WORKER_COSTS).
+    (_Onnx, 1, 603),
+    (_Onnx, 8, 705),
+    (_Onnx, 16, 842),
+  ],
+)
+def test_the_estimate_for_a_macs_gpu_is_within_five_percent_of_a_measured_worker(
+  backend: type, batch_size: int, measured_mib: int
+) -> None:
+  estimate = estimate_worker_bytes(
+    backend,  # type: ignore[arg-type]
+    {},
+    329 * _MIB,
+    batch_size,
+    on_mac_gpu=True,
+  )
+  assert 0.95 * measured_mib * _MIB <= estimate <= 1.05 * measured_mib * _MIB
+
+
+def test_a_backend_not_measured_on_a_macs_gpu_keeps_its_row() -> None:
+  assert estimate_worker_bytes(
+    _PB, {}, 100 * _MIB, 2, on_mac_gpu=True
+  ) == estimate_worker_bytes(_PB, {}, 100 * _MIB, 2)
+
+
 def test_estimate_is_runtime_plus_model_plus_batch() -> None:
   cost = WorkerCost(100 * _MIB, 1.5, 10 * _MIB)
   assert cost.estimate(model_bytes=200 * _MIB, batch_size=4) == 440 * _MIB

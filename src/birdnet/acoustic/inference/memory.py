@@ -15,7 +15,7 @@ with ``runtime``, ``model_factor`` and ``per_segment`` per backend from
 ``_WORKER_COSTS``. ``n_workers=None`` becomes the largest count whose peak fits
 90 % of the memory available to this process after the reserve for the parent
 and the producers, capped at the physical core count and never below one; an
-explicit ``n_workers`` is taken as given.
+explicit ``n_workers`` is taken as given. A Mac's GPU gets one worker.
 """
 
 from __future__ import annotations
@@ -32,7 +32,9 @@ from birdnet.core.backends import (
   PBBackend,
   TFBackend,
   TorchBackend,
+  VersionedAcousticBackendProtocol,
   VersionedBackendProtocol,
+  uses_mac_gpu,
 )
 from birdnet.globals import LIBRARY_LITERT
 from birdnet.utils.logging_utils import get_logger_for_package
@@ -96,6 +98,16 @@ _WORKER_COSTS: dict[str, WorkerCost] = {
   "pt": WorkerCost(300 * _MIB, 1.2, 15 * _MIB),
   "other": WorkerCost(30 * _MIB, 1.2, 15 * _MIB),
 }
+
+# A Mac's GPU shares the host's memory. One onnx worker on CoreML peaked at 603,
+# 705 and 842 MiB at batch size 1, 8 and 16 (3.0 fp32, M1).
+_MAC_GPU_WORKER_COSTS: dict[str, WorkerCost] = {
+  "onnx": WorkerCost(240 * _MIB, 1.1, 14 * _MIB),
+}
+
+# 3.0 fp32 onnx on CoreML on an M1 ran 96, 138 and 129 times real time at batch
+# size 1, 8 and 16.
+_MAC_GPU_BATCH_SIZE = 8
 
 
 def _read_int(path: Path) -> int | None:
@@ -221,14 +233,28 @@ def cost_key(
   return "other"
 
 
+def default_batch_size(
+  backend_type: type[VersionedAcousticBackendProtocol], device: str | list[str]
+) -> int:
+  """The batch size for ``batch_size=None``."""
+  if not uses_mac_gpu(device):
+    return 1
+  limit = backend_type.max_batch_size()
+  return _MAC_GPU_BATCH_SIZE if limit is None else min(limit, _MAC_GPU_BATCH_SIZE)
+
+
 def estimate_worker_bytes(
   backend_type: type[VersionedBackendProtocol],
   backend_kwargs: dict[str, Any],
   model_bytes: int,
   batch_size: int,
+  on_mac_gpu: bool = False,
 ) -> int:
   """Peak private memory of one worker: runtime import, model, one batch."""
-  cost = _WORKER_COSTS[cost_key(backend_type, backend_kwargs)]
+  key = cost_key(backend_type, backend_kwargs)
+  cost = _WORKER_COSTS[key]
+  if on_mac_gpu:
+    cost = _MAC_GPU_WORKER_COSTS.get(key, cost)
   return cost.estimate(model_bytes, batch_size)
 
 
@@ -281,6 +307,16 @@ def default_n_workers(
   n_cores = physical_cores()
   available, source = available_memory()
   model = model_bytes(model_path)
+  if uses_mac_gpu(device):
+    # A second onnx worker ran 12 % faster on an M1, for twice the memory.
+    worker = estimate_worker_bytes(
+      backend_type, backend_kwargs, model, batch_size, on_mac_gpu=True
+    )
+    _LOGGER.info(
+      f"n_workers defaulted to 1 (one for the Mac's GPU): it needs about "
+      f"{worker // _MIB} MiB, {available // _MIB} MiB available ({source})."
+    )
+    return 1
   worker = estimate_worker_bytes(backend_type, backend_kwargs, model, batch_size)
   slot = batch_size * segment_samples * 4
   n_workers = fit_n_workers(
