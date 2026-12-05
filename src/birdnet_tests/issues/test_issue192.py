@@ -29,6 +29,7 @@ def test_slow_down_by_7_at_48_khz_returns_every_segment(tmp_path: Path) -> None:
     result = session.run_arrays((audio, _SR))
 
   assert result.species_probs.shape[1] == 35
+  assert not result.species_masked.any()
 
 
 def test_last_segment_ends_at_the_file_length(tmp_path: Path) -> None:
