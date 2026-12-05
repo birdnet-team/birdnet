@@ -1,6 +1,7 @@
 import pytest
 
 from birdnet.acoustic.inference.core.producer import get_segments_with_overlap_samples
+from birdnet.utils.segments import get_hop_duration_s, get_n_segments_speed
 
 pytestmark = pytest.mark.no_tf
 
@@ -181,7 +182,8 @@ def test_odd_samples() -> None:
 
 
 def test_floating_speed_round_down_seg_len() -> None:
-  # will result in 7000.15 samples per segment -> 7500 after rounding
+  # 7500.15 samples per segment; each cut is i * 7500.15 rounded, so the
+  # fractions add up instead of being dropped once per segment
   result = list(get_segments_with_overlap_samples(40_000, 15_000, 0, speed=0.50001))
 
   assert result[0][0] == 0
@@ -190,25 +192,26 @@ def test_floating_speed_round_down_seg_len() -> None:
     (0, 7_500, 15_000),
     (7_500, 15_000, 15_000),
     (15_000, 22_500, 15_000),
-    (22_500, 30_000, 15_000),
-    (30_000, 37_500, 15_000),
-    (37_500, 40_000, 4_998),
+    (22_500, 30_001, 15_000),
+    (30_001, 37_501, 15_000),
+    (37_501, 40_000, 4_998),
   ]
 
 
 def test_floating_speed_round_up_seg_len() -> None:
-  # will result in 7500.6 samples per segment -> 7501 after rounding
+  # 7500.6 samples per segment; each cut is i * 7500.6 rounded, so the cuts
+  # do not run ahead by the rounding of every segment before them
   result = list(get_segments_with_overlap_samples(40_000, 15_000, 0, speed=0.50004))
 
   assert result[0][0] == 0
   assert result[-1][1] == 40000
   assert result == [
     (0, 7501, 15000),
-    (7501, 15002, 15000),
-    (15002, 22503, 15000),
-    (22503, 30004, 15000),
-    (30004, 37505, 15000),
-    (37505, 40000, 4994),
+    (7501, 15001, 15000),
+    (15001, 22502, 15000),
+    (22502, 30002, 15000),
+    (30002, 37503, 15000),
+    (37503, 40000, 4994),
   ]
 
 
@@ -268,3 +271,42 @@ def test_max_speedup() -> None:
   assert result == [
     (0, 40000, 1),
   ]
+
+
+def test_slow_down_by_7_at_48_khz() -> None:
+  # 144000 / 7 = 20571.43 samples of the file per segment
+  sr = 48_000
+  result = list(get_segments_with_overlap_samples(sr * 60, sr * 3, 0, speed=1 / 7))
+
+  assert len(result) == 140
+  assert result[1] == (20_571, 41_143, 144_000)
+  assert result[-1] == (2_859_429, 2_880_000, 144_000)
+
+
+@pytest.mark.parametrize(
+  ("sr", "speed", "overlap_s"),
+  [
+    (48_000, 1 / 7, 0.0),
+    (48_000, 1 / 7, 1.0),
+    (44_100, 1 / 4, 1.5),
+    (250_000, 1 / 9, 0.0),
+    (256_000, 1 / 9, 0.0),
+    (384_000, 1 / 7, 0.0),
+  ],
+)
+@pytest.mark.parametrize("duration_s", [10, 15, 60, 600])
+def test_slow_down_matches_the_reported_segments(
+  sr: int, speed: float, overlap_s: float, duration_s: int
+) -> None:
+  n_samples = sr * duration_s
+  result = list(
+    get_segments_with_overlap_samples(
+      n_samples, sr * 3, round(overlap_s * sr), speed=speed
+    )
+  )
+
+  assert len(result) == get_n_segments_speed(duration_s, 3, overlap_s, speed)
+  hop_samples = get_hop_duration_s(3, overlap_s, speed) * sr
+  starts = [start for start, _, _ in result]
+  assert starts == [round(i * hop_samples) for i in range(len(result))]
+  assert result[-1][1] == n_samples
