@@ -297,9 +297,9 @@ class FilteringConfig:
     supported_fmax: int,
   ) -> tuple[int, int]:
     if bandpass_fmin is None:
-      raise ValueError("bandpass minimum frequence must be specified")
+      raise ValueError("bandpass minimum frequency must be specified")
     if bandpass_fmax is None:
-      raise ValueError("bandpass maximum frequence must be specified")
+      raise ValueError("bandpass maximum frequency must be specified")
 
     if not isinstance(bandpass_fmin, int) or not isinstance(bandpass_fmax, int):
       raise TypeError("bandpass frequencies must be integers")

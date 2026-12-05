@@ -73,4 +73,4 @@ def _flushed_size(path: Path, buffer_size_kb: int) -> str:
     if block >= buffer_size_kb * 1024:
       flushed += block
       block = 0
-  return f"CSV={flushed / 1024**2:.0f} MB"
+  return f"CSV={flushed / 1024**2:.0f} MiB"
