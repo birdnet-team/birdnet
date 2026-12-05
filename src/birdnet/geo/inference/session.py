@@ -161,6 +161,7 @@ class GeoPredictionSession(GeoSessionBase):
     min_confidence = PredictionConfig.validate_min_confidence(min_confidence)
 
     device = ProcessingConfig.validate_device(device)
+    ProcessingConfig.validate_device_for_backend(device, model_backend_type)
 
     super().__init__(
       conf=InferenceConfig(
