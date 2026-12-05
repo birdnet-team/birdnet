@@ -159,10 +159,10 @@ class AcousticResultBase(ResultBase):
 
   @property
   def _time_dtype(self) -> np.dtype:
-    # Force at least float32 for timing columns. The bulk _input_durations
-    # array is stored in a magnitude-based dtype (float16 for files <= 2**11 s),
-    # which is too coarse for accumulated i*hop products and would also produce
-    # Arrow halffloat that some implementations (e.g. R) cannot read.
+    # Force at least float32 for timing columns. _input_durations can still be
+    # float16 in a result loaded from disk or built directly, which is too
+    # coarse for accumulated i*hop products and would also produce Arrow
+    # halffloat that some implementations (e.g. R) cannot read.
     return np.result_type(self._input_durations.dtype, np.float32)
 
   def _get_extra_save_data(self) -> dict[str, np.ndarray]:
