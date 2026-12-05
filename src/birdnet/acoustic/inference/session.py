@@ -277,7 +277,12 @@ class AcousticSessionBase(
     )
 
   def __enter__(self) -> Self:
-    assert not self._is_initialized
+    if self._is_initialized:
+      raise RuntimeError(
+        "This session is already open: 'with session:' cannot be nested. Use the "
+        "open session, or create another one with predict_session(..) or "
+        "encode_session(..)."
+      )
     raise_if_importing_main(self._conf.start_method)
     # Before anything is set up: it can fail, and leaves nothing to tear down.
     self._conf = _prepared_for_mac_gpu(self._conf)
@@ -331,7 +336,11 @@ class AcousticSessionBase(
     return self._run(data)
 
   def _run(self, inputs: list[Path] | list[tuple[np.ndarray, int]]) -> ResultType:
-    assert self._is_initialized
+    if not self._is_initialized:
+      raise RuntimeError(
+        "This session is not open: call run() and run_arrays() inside a "
+        "'with session:' block."
+      )
     assert self._process_manager is not None
     assert self._logger is not None
 
