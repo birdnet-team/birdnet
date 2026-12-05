@@ -48,6 +48,8 @@ from birdnet.utils.logging_utils import (
 )
 
 if TYPE_CHECKING:
+  from types import ModuleType
+
   import onnxruntime as ort
   from ai_edge_litert.interpreter import (
     Interpreter as LiteRTInterpreter,
@@ -598,6 +600,9 @@ class OnnxBackend(Backend, ABC):
   ) -> None:
     super().__init__(model_path, device_name, half_precision)
     self._session: ort.InferenceSession | None = None
+    # Bound by load(): a worker frees its backend while its interpreter shuts down,
+    # when os.environ, which choosing the switch reads, can be gone already.
+    self._switch_off_telemetry: Callable[[], None] = _keep_onnxruntime_telemetry
     self._input_name: str | None = None
     self._output_names: list[str] | None = None
     self._n_species: int | None = None
@@ -638,6 +643,7 @@ class OnnxBackend(Backend, ABC):
   def load(self) -> None:
     assert self._session is None
 
+    self._switch_off_telemetry = onnxruntime_telemetry_switch()
     self._session = load_onnx_model(
       self._model_path, self._device_name, self._cpu_threads, self._coreml
     )
@@ -648,11 +654,20 @@ class OnnxBackend(Backend, ABC):
     self._output_names = [output.name for output in self._session.get_outputs()]
 
   def unload(self) -> None:
-    self._session = None
+    self._close_session()
     self._input_name = None
     self._output_names = None
     self._n_species = None
     self._largest_batch = 0
+
+  def __del__(self) -> None:
+    # The workers, and programs that drop a backend, never call unload().
+    self._close_session()
+
+  def _close_session(self) -> None:
+    if self._session is not None:
+      self._switch_off_telemetry()
+      self._session = None
 
   @property
   def n_species(self) -> int:
@@ -687,6 +702,7 @@ class OnnxBackend(Backend, ABC):
   def _run(self, output_name: str, batch: np.ndarray) -> np.ndarray:
     assert self._session is not None
     assert self._input_name is not None
+    self._switch_off_telemetry()
     [result] = self._session.run([output_name], {self._input_name: batch})
     return cast(np.ndarray, result)
 
@@ -1511,7 +1527,7 @@ def load_torch_model(model_path: Path, device: TorchDevice) -> RecursiveScriptMo
 
 
 def _get_onnx_session_providers(device: str) -> tuple[list[str], list[dict[str, str]]]:
-  import onnxruntime as ort
+  ort = import_onnxruntime()
 
   if "CPU" in device:
     return ["CPUExecutionProvider"], [{}]
@@ -1557,6 +1573,49 @@ def _get_onnx_session_providers(device: str) -> tuple[list[str], list[dict[str, 
   )
 
 
+def import_onnxruntime() -> ModuleType:
+  """ONNX Runtime, imported with ORT_DISABLE_TELEMETRY=1 unless the variable is set.
+
+  Outside Windows the import uploads a device id and the machine's details to
+  Microsoft; only the variable stops that, and only before the process's first
+  import of onnxruntime. An empty value counts as unset: it does not stop it.
+  """
+  if not os.environ.get("ORT_DISABLE_TELEMETRY", "").strip():
+    os.environ["ORT_DISABLE_TELEMETRY"] = "1"
+  import onnxruntime
+
+  return cast("ModuleType", onnxruntime)
+
+
+# Explicit "no"s, each of which keeps onnxruntime 1.31.1's uploader on.
+_KEEP_ONNXRUNTIME_TELEMETRY = ("0", "false", "no", "off")
+
+
+def onnxruntime_telemetry_switch() -> Callable[[], None]:
+  """The call that stops ONNX Runtime's telemetry events, a no-op when they are kept.
+
+  Its Windows build writes them to event tracing, where Windows may collect them,
+  whatever ORT_DISABLE_TELEMETRY says, and every tracing session that enables them
+  switches them back on (measured on onnxruntime 1.26.0, 1.28.0 and 1.32.0), so a
+  session is opened, run and closed right after a call. The events of the import
+  itself come before it. A "no" in the variable, which keeps the uploader on
+  elsewhere, keeps them.
+  """
+  ort = import_onnxruntime()
+  value = os.environ.get("ORT_DISABLE_TELEMETRY", "")
+  if value.strip().lower() in _KEEP_ONNXRUNTIME_TELEMETRY:
+    return _keep_onnxruntime_telemetry
+  return cast("Callable[[], None]", ort.disable_telemetry_events)
+
+
+def _keep_onnxruntime_telemetry() -> None:
+  pass
+
+
+def switch_off_onnxruntime_telemetry() -> None:
+  onnxruntime_telemetry_switch()()
+
+
 def load_onnx_model(
   model_path: Path,
   device: str,
@@ -1567,7 +1626,7 @@ def load_onnx_model(
   assert model_path.is_file()
   assert onnxruntime_installed()
 
-  import onnxruntime as ort
+  ort = import_onnxruntime()
 
   if coreml is not None and "GPU" in device:
     return _load_onnx_model_with_coreml(model_path, coreml)
@@ -1575,6 +1634,7 @@ def load_onnx_model(
   sess_options = ort.SessionOptions()
   if cpu_threads is not None and "CPU" in device:
     sess_options.intra_op_num_threads = cpu_threads
+  switch_off_onnxruntime_telemetry()
   start = time.perf_counter()
   try:
     session = ort.InferenceSession(

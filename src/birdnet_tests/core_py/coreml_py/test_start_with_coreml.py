@@ -160,6 +160,25 @@ def test_a_session_is_profiled_only_where_a_start_is_tried(
   assert options.profile_file_prefix == str(tmp_path / "profile")  # type: ignore[attr-defined]
 
 
+def test_a_session_is_opened_right_after_onnxruntimes_telemetry_is_switched_off(
+  tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+  ensure_onnxruntime_or_skip()
+  import onnxruntime as ort
+
+  calls: list[str] = []
+  monkeypatch.setattr(
+    coreml, "switch_off_onnxruntime_telemetry", lambda: calls.append("switch")
+  )
+  monkeypatch.setattr(
+    ort, "InferenceSession", lambda _path, **_kw: calls.append("open")
+  )
+
+  coreml.open_session(tmp_path / "tiny.onnx", tmp_path, 4, 64)
+
+  assert calls == ["switch", "open"]
+
+
 def test_the_provider_gets_its_options(tmp_path: Path) -> None:
   assert coreml.coreml_provider_options(tmp_path) == {
     "ModelFormat": "MLProgram",

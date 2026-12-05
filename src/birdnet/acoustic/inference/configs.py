@@ -19,6 +19,7 @@ from birdnet.core.backends import (
   TFBackend,
   VersionedAcousticBackendProtocol,
   VersionedBackendProtocol,
+  import_onnxruntime,
   on_apple_silicon,
   uses_mac_gpu,
 )
@@ -250,7 +251,7 @@ class ProcessingConfig:
         f"device '{gpu}' on a Mac needs the 'spawn' start method, which is "
         f"birdnet's default; the method in use is '{start_method}'. {on_cpu}"
       )
-    import onnxruntime as ort
+    ort = import_onnxruntime()
 
     if COREML_PROVIDER not in ort.get_available_providers():
       raise ValueError(

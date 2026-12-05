@@ -30,7 +30,9 @@ from typing import Any, Literal, NamedTuple
 from birdnet.core.backends import (
   SubprocessDiedError,
   SubprocessTimeout,
+  import_onnxruntime,
   run_in_subprocess,
+  switch_off_onnxruntime_telemetry,
 )
 from birdnet.core.start_method import raise_if_importing_main, resolve_start_method
 from birdnet.utils.downloads import sha256_file
@@ -143,7 +145,7 @@ def open_session(
   open their sessions here, so a worker makes the start that worked; `start_once`
   has a profile written on top.
   """
-  import onnxruntime as ort
+  ort = import_onnxruntime()
 
   options = ort.SessionOptions()
   options.add_free_dimension_override_by_name("batch_size", batch_size)
@@ -154,6 +156,7 @@ def open_session(
   if profile_prefix is not None:
     options.enable_profiling = True
     options.profile_file_prefix = str(profile_prefix)
+  switch_off_onnxruntime_telemetry()
   return ort.InferenceSession(
     str(model_path.absolute()),
     sess_options=options,
@@ -437,7 +440,7 @@ def _key(model_path: Path, batch_size: int, samples: int) -> str:
   onnxruntime names its files after the model's path alone, so a folder made for
   one batch size is reused for another and then fails.
   """
-  import onnxruntime as ort
+  ort = import_onnxruntime()
 
   model = sha256_file(model_path)
   environment = json.dumps(

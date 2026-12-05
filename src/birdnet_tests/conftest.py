@@ -12,6 +12,10 @@ from birdnet.core.backends import tf_installed
 from birdnet.globals import ENV_VAR_OFFLINE
 from birdnet.utils.logging_utils import get_package_logger
 
+# Tests import onnxruntime themselves, ahead of the library's `import_onnxruntime`.
+if not os.environ.get("ORT_DISABLE_TELEMETRY", "").strip():
+  os.environ["ORT_DISABLE_TELEMETRY"] = "1"
+
 # The v3.0 models are ~520 MiB and Zenodo serves them at roughly 2 MiB/s, so a single
 # download takes ~5-6 min. That sat right on the old global 300s timeout, which cut
 # the downloads off just short of completion instead of letting them finish.

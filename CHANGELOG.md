@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - On a Mac `device="GPU"` starts one worker by default, since a second one ran 12 % faster on an M1 for twice the memory, and the 3.0 methods run 8 segments per batch there when `batch_size` is not given; their `batch_size` now defaults to `None`, which is 1 anywhere else ([#101](https://github.com/birdnet-team/birdnet/issues/101), [#193](https://github.com/birdnet-team/birdnet/pull/193)).
+- birdnet sets `ORT_DISABLE_TELEMETRY=1` before it first imports ONNX Runtime, unless the variable has a value, so ONNX Runtime on Linux, and by its documentation on macOS, no longer uploads a device id, the machine's details and the path Python was started with to Microsoft; `0` keeps that. A program that imports `onnxruntime` before birdnet does has to set the variable itself ([#196](https://github.com/birdnet-team/birdnet/pull/196)).
+- On Windows, where ONNX Runtime ignores that variable, the `onnx` backend switches ONNX Runtime's telemetry events off for the whole process before it opens, runs or closes a session, unless the variable is `0`, `false`, `no` or `off`. These events named the model's file and graph, the devices and the run times, and went to event tracing, where Windows may collect them; the events of the import itself (ONNX Runtime's version, the GPU and NPU drivers, from 1.32 on also the CPU model, core count and memory) are still written ([#196](https://github.com/birdnet-team/birdnet/pull/196)).
 
 ### Bugfixes
 
