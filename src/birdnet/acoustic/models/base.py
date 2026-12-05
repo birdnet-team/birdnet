@@ -1,3 +1,4 @@
+import math
 import numbers
 from abc import ABC, abstractmethod
 from pathlib import Path
@@ -86,12 +87,13 @@ def validate_segment_size_for_backend(
   sample_rate: int,
   backend_type: type[VersionedAcousticBackendProtocol],
 ) -> None:
-  """Reject a segment length the backend's export cannot process.
-
-  Anything but a number is left to the session's own validation.
-  """
+  """Reject a segment length that is not positive, or that the export cannot process."""
+  if not isinstance(segment_size_s, numbers.Real):
+    raise TypeError("segment_size_s must be a number")
+  if not 0 < float(segment_size_s) < math.inf:
+    raise ValueError("segment_size_s must be a positive, finite number")
   fixed_samples = backend_type.fixed_input_samples()
-  if fixed_samples is None or not isinstance(segment_size_s, numbers.Real):
+  if fixed_samples is None:
     return
   # The model's input width, rounded as ModelConfig.segment_size_samples does.
   if duration_as_samples(cast(float, segment_size_s), sample_rate) != fixed_samples:
