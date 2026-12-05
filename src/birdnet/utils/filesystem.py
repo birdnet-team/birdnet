@@ -225,7 +225,8 @@ def _last_heartbeat(lock_dir: Path) -> int | None:
 
 @contextmanager
 def lock_heartbeat(lock_dir: Path, interval_s: float) -> Generator[None, None, None]:
-  """Touch a file inside the held `lock_dir` every `interval_s`, from a thread.
+  """Touch a file inside the held `lock_dir` at once, then every `interval_s` from
+  a thread.
 
   The beat proves that the holder's process is alive and still inside the step,
   not that it is making progress: a holder hung in a call that never returns
@@ -235,12 +236,16 @@ def lock_heartbeat(lock_dir: Path, interval_s: float) -> Generator[None, None, N
   stop = threading.Event()
   beat = lock_dir / _LOCK_HEARTBEAT_NAME
 
-  def run() -> None:
-    while not stop.is_set():
-      with suppress(OSError):
-        beat.touch()
-      stop.wait(interval_s)
+  def touch() -> None:
+    with suppress(OSError):
+      beat.touch()
 
+  def run() -> None:
+    while not stop.wait(interval_s):
+      touch()
+
+  # Not left to the thread: a short step can end before it has run.
+  touch()
   thread = threading.Thread(target=run, name="birdnet-lock-heartbeat", daemon=True)
   thread.start()
   try:
