@@ -139,6 +139,46 @@ class GeoSessionBase(SessionBase, ABC):
 
 
 class GeoPredictionSession(GeoSessionBase):
+  """A geo model kept loaded for any number of predictions.
+
+  Obtain it from the ``predict_session(..)`` method of a geo model
+  (:class:`birdnet.GeoModelV2_4` or :class:`birdnet.GeoModelV3_0`); its constructor is
+  internal. Its settings, ``min_confidence``, ``half_precision`` and ``device``, are
+  fixed when it is created, while the location, the week and
+  ``year_round_aggregation`` change from run to run. Everything happens in the calling
+  process: the session starts no process, and :meth:`run` blocks until its result is
+  ready.
+
+  The life of a session:
+
+  - Creating it validates its settings and raises on an invalid one, such as a device
+    other than ``"CPU"`` for the ``tf`` backend; the model is not loaded yet.
+  - Entering ``with session:`` loads the model into the calling process; a GPU that
+    another backend cannot use raises :exc:`ValueError` here. Entering a session that
+    is already open raises :exc:`RuntimeError`.
+  - Inside the block, :meth:`run` can be called any number of times; each call runs
+    one inference and returns a new result. Outside the block it raises
+    :exc:`RuntimeError`.
+  - Leaving the block unloads the model. The session can be entered again later,
+    which loads it again.
+
+  The ``pb`` backend sets the environment variable ``CUDA_VISIBLE_DEVICES`` of the
+  calling process when it loads, to an empty value on the CPU and to the GPU's index on
+  a GPU, and leaves it set, so processes started later with ``spawn`` or ``fork``
+  inherit it.
+
+  Example:
+    The species expected at one place in week 16 but not in week 40::
+
+      import birdnet
+
+      model = birdnet.load("geo", "3.0", "onnx")
+      with model.predict_session(min_confidence=0.1) as session:
+        spring = session.run(42.5, -76.45, week=16)
+        autumn = session.run(42.5, -76.45, week=40)
+      print(sorted(spring.to_set() - autumn.to_set()))
+  """
+
   def __init__(
     self,
     species_list: OrderedSet[str],
@@ -191,6 +231,39 @@ class GeoPredictionSession(GeoSessionBase):
     week: int | None = None,
     year_round_aggregation: GEO_YEAR_ROUND_AGGREGATIONS = GEO_YEAR_ROUND_AGGREGATION_MAX,  # noqa: E501
   ) -> GeoPredictionResult:
+    """Predict the species to expect at a location in a week, or over the whole year.
+
+    Runs one inference with the loaded model, in the calling process, and blocks until
+    the result is ready. Call it inside the session's ``with`` block.
+
+    Args:
+      latitude: Latitude in decimal degrees, from -90 (south) to 90 (north).
+      longitude: Longitude in decimal degrees, from -180 (west) to 180 (east).
+      week: Week of the year, an integer from 1 to 48. The BirdNET-Analyzer
+        documentation counts the weeks four to a month, so they are not calendar
+        weeks: the third week of May is week 19. ``None`` predicts for the whole
+        year, and the result's ``week`` is then ``-1``.
+      year_round_aggregation: How a prediction for the whole year combines the
+        weeks: ``"max"`` keeps the highest of a class's 48 weekly scores,
+        ``"average"`` their mean. Only the 3.0 model runs the 48 weeks; the 2.4 model
+        has an input for the whole year, runs once and ignores this option. It is
+        checked even when ``week`` is given, where it has no effect.
+
+    Returns:
+      The score of every class of the model, with those below the session's
+      ``min_confidence`` masked. The results of one session share their read-only
+      ``species_list`` and ``species_ids`` arrays.
+
+    Raises:
+      ValueError: ``latitude``, ``longitude`` or ``week`` is out of range, or
+        ``year_round_aggregation`` is neither ``"max"`` nor ``"average"``.
+      TypeError: ``latitude`` or ``longitude`` is not a real number, or ``week`` is
+        neither an integer nor ``None``.
+      RuntimeError: The session is not open, that is, this is called outside its
+        ``with`` block. Also when the ``pb`` backend cannot run the model on the GPU
+        because TensorFlow's oneDNN optimizations are on; the message names the ways
+        out.
+    """
     latitude = RunConfig.validate_latitude(latitude)
     longitude = RunConfig.validate_longitude(longitude)
     week = RunConfig.validate_week(week)

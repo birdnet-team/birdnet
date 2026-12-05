@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - On a Mac `device="GPU"` starts one worker by default, since a second one ran 12 % faster on an M1 for twice the memory, and the 3.0 methods run 8 segments per batch there when `batch_size` is not given; their `batch_size` now defaults to `None`, which is 1 anywhere else ([#101](https://github.com/birdnet-team/birdnet/issues/101), [#193](https://github.com/birdnet-team/birdnet/pull/193)).
+- `predict(..)`, `predict_arrays(..)`, `encode(..)` and `encode_arrays(..)` of the acoustic models are annotated with the result class they return, such as `AcousticFilePredictionResult`, in place of its base class, so a type checker accepts the members only that class has, such as `get_unprocessed_files()` ([#204](https://github.com/birdnet-team/birdnet/pull/204)).
 
 ### Bugfixes
 
