@@ -8,7 +8,7 @@ body:
       value: |
         Thanks for taking the time to file a report. [Report a problem](https://birdnet-team.github.io/birdnet/help/report-a-problem.html) describes what this form asks for.
 
-        **Check the known causes first.** Search the [troubleshooting page](https://birdnet-team.github.io/birdnet/help/troubleshooting.html) for a distinctive part of the error message, and read the [known limitations](https://birdnet-team.github.io/birdnet/help/known-limitations.html) and, after an upgrade, [Upgrading](https://birdnet-team.github.io/birdnet/get-started/upgrading.html). Then rule out the four things that look like bugs but usually are not:
+        **Check the known causes first.** Search the [troubleshooting page](https://birdnet-team.github.io/birdnet/help/troubleshooting.html) for a distinctive part of the error message and, after an upgrade, read [Upgrading](https://birdnet-team.github.io/birdnet/get-started/upgrading.html). Then rule out the four things that look like bugs but usually are not:
 
         - **A download that the network broke off.** Official models download on first use, about
           3 GB for the full set, from Zenodo, GitHub and tuc.cloud. birdnet retries a broken
