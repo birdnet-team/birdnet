@@ -268,12 +268,12 @@ birdnet documentation
          <p>The error messages you can meet, grouped by when they occur, each with its
            exception class, its cause and what to do.</p>
        </a>
-       <a class="bn-feature" href="help/known-limitations.html">
+       <a class="bn-feature" href="help/faq.html">
          <span class="bn-tile"><svg class="bn-icon" aria-hidden="true">
-           <use href="#bi-bug"/></svg></span>
-         <h3>Known limitations</h3>
-         <p>The open problems of this version that make runs fail or hang or results
-           wrong, each with its condition, effect and workaround.</p>
+           <use href="#bi-chat-square-text"/></svg></span>
+         <h3>Questions and answers</h3>
+         <p>Short answers to recurring questions about processes, audio, scores,
+           location filters and the model cache.</p>
        </a>
      </div>
    </div>

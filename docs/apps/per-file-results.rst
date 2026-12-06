@@ -66,8 +66,7 @@ When and where it runs
   (:ref:`performance-result`).
 
 Import pyarrow on the main thread before a callback writes Parquet or Arrow: a first
-import on a callback thread can crash the process later
-(:ref:`known-limitations-pyarrow-callback`).
+import on a callback thread can crash the process later.
 
 .. _per-file-results-errors:
 
@@ -77,7 +76,8 @@ When the callback raises
 An :exc:`Exception` from the callback cancels the run, which raises a
 :exc:`RuntimeError` with your exception as its ``__cause__`` (:ref:`errors-failed-run`).
 A :exc:`SystemExit` or another exception that is not an :exc:`Exception` makes the run
-wait forever (:ref:`known-limitations-callback-exit`). A run that fails for another
+wait forever: catch :exc:`BaseException` in the callback and raise a
+:exc:`RuntimeError` from it. A run that fails for another
 reason raises without waiting for the callback, and calls for files that finished
 before can still come until the session is left. What the callback saved stays saved.
 

@@ -168,7 +168,7 @@ log.
 * **Your callbacks.** An exception from ``progress_callback``, or an :exc:`Exception`
   from ``on_file_complete``, cancels the run and becomes its ``__cause__``. A
   :exc:`SystemExit` from ``on_file_complete`` makes the run wait forever
-  (:ref:`known-limitations-callback-exit`).
+  (:ref:`per-file-results-errors`).
 * **A cancel** gives the last line alone as the message, and so can a failure that
   records no cause: keep a flag that says your code called ``cancel()``
   (:ref:`progress-cancel`).
@@ -229,7 +229,7 @@ device:
 The check catches a device the backend refuses and a model that a worker cannot load.
 :ref:`Troubleshooting <troubleshooting-gpus>` lists the errors of each runtime. Under the ``fork``
 start method, entering raises when your process cannot load the model it shares with
-the workers (:ref:`known-limitations-fork-entry`).
+the workers, and the producers it had started remain until your process ends.
 
 .. _errors-session-state:
 
@@ -255,5 +255,21 @@ A file that libsndfile cannot open, such as an empty file, does not raise: the r
 a warning in the session log and lists the file in
 :attr:`~birdnet.AcousticPredictionResultBase.unprocessable_inputs`
 (:ref:`results-unreadable`). A file whose header reads but whose audio cannot be
-decoded fails the whole run without naming the file: :ref:`its known limitation
-<known-limitations-undecodable>` has a script that finds such files.
+decoded, such as a FLAC file with damaged frames, fails the whole run without naming
+the file. Find such files before a long run:
+
+.. code-block:: python
+
+   from pathlib import Path
+
+   import soundfile
+
+   # Decodes each file once, block by block, as an analysis reads it.
+   for path in sorted(Path("recordings").rglob("*")):
+     if not path.is_file():
+       continue
+     try:
+       for _ in soundfile.blocks(path, blocksize=65_536):
+         pass
+     except (soundfile.SoundFileError, TypeError) as error:
+       print(f"{path}: {error}")

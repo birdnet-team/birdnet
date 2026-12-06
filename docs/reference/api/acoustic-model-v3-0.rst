@@ -39,7 +39,7 @@ Differences from BirdNET 2.4 and Perch v2
   :exc:`ValueError` (:ref:`scores-per-model`).
 * **A segment length of your choice.** ``segment_size_s``, 3.0 s by default, takes other
   lengths where the Segment columns say so. A length too short for the model fails the
-  run (:ref:`known-limitations-short-segments`). A result records the length in
+  run. A result records the length in
   :attr:`~birdnet.AcousticPredictionResultBase.segment_duration_s`
   (:ref:`segments-length`).
 * **A batch size that depends on the device.** ``batch_size=None`` means 1, or

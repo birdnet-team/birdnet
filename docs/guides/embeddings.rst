@@ -155,7 +155,7 @@ Compare embeddings
 Compare embeddings only when the same model computed them the same way. The model and
 the release of its files (:ref:`models-releases`), ``segment_size_s``, ``speed``, the
 band-pass, the precision and the backend all change the vectors
-(:ref:`known-limitations-numeric`); ``overlap_duration_s`` changes only where segments
+(:ref:`faq-score-differences`); ``overlap_duration_s`` changes only where segments
 start. A result records the model and the segment settings, but not the backend, the
 band-pass or the birdnet release (:ref:`result-formats-not-recorded`), so store them
 with the embeddings.

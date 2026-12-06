@@ -5,12 +5,11 @@ Help
    :hidden:
 
    help/troubleshooting
-   help/known-limitations
    help/faq
    help/report-a-problem
    help/contributing
 
-Look up an error, a known problem or a recurring question, or report a problem.
+Look up an error or a recurring question, or report a problem.
 
 .. container:: bn-cards
 
@@ -19,12 +18,6 @@ Look up an error, a known problem or a recurring question, or report a problem.
       :doc:`/help/troubleshooting`
 
       Error messages with their cause and what to do.
-
-   .. container:: bn-card
-
-      :doc:`/help/known-limitations`
-
-      Open problems of this version and platform limits, each with a workaround.
 
    .. container:: bn-card
 

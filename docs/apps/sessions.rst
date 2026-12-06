@@ -94,8 +94,8 @@ After a run that failed or was cancelled, and after
 :meth:`~birdnet.AcousticSessionBase.cancel` or :meth:`~birdnet.AcousticSessionBase.end`,
 the session is stopped. Leave the ``with`` block, then enter the same session again,
 which starts new processes, or create a new one, such as with ``device="CPU"`` after a
-GPU failed (:ref:`gpus-errors`). Another run in the same block is not supported
-(:ref:`known-limitations-session-reuse`).
+GPU failed (:ref:`gpus-errors`). Another run in the same block is not supported: it can
+raise, return a result or wait forever.
 
 Entering the same session again overwrites its session log, so copy the file that the
 error names first (:ref:`pipeline-session-logs`).
@@ -180,8 +180,8 @@ usable. The default:
    :parameters: max_n_files
 
 A larger value costs almost no memory, so pass one that covers the largest folder a run
-gets. Pass ``run_arrays`` at most that many arrays
-(:ref:`known-limitations-max-n-files`).
+gets. Pass ``run_arrays`` at most that many arrays: it does not check the count, and
+more can fail the run with an :exc:`OverflowError`.
 
 .. _sessions-several:
 

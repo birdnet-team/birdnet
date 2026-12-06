@@ -67,9 +67,8 @@ fails the whole run with :exc:`RuntimeError` (:ref:`errors-failed-run`): for
 
    An array with the channels first, ``(n_channels, n_samples)``, passes every check
    and is analyzed as ``n_channels`` samples of ``n_samples`` channels each, without an
-   error (:ref:`known limitation <known-limitations-channels-first>`). Transpose it
-   with ``.T``. ``soundfile.read`` and ``scipy.io.wavfile.read`` put time first; check
-   the layout that any other library returns.
+   error. Transpose it with ``.T``. ``soundfile.read`` and ``scipy.io.wavfile.read`` put
+   time first; check the layout that any other library returns.
 
 .. _audio-arrays-dtype:
 

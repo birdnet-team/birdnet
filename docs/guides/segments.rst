@@ -74,7 +74,9 @@ the run. Creating the session raises :exc:`ValueError` or :exc:`TypeError` for a
 that is not a positive, finite number, and for another length than 3 s where the table
 says "3 s only", on some custom exports (:ref:`support-matrix-custom-limits`) and on
 the Mac's GPU (:ref:`mac-gpu-requirements`). A length too short for the model fails
-the run (:ref:`known-limitations-short-segments`).
+the run: 0.01 s on ``tf``, ``pt`` and ``onnx``, and on ``tf`` also 0.1 s and 0.2 s,
+which crash the worker with exit code -11. ``onnx`` and ``pt`` analyze 0.1 s segments,
+``tf`` 0.3 s or longer.
 
 .. versionchanged:: next
    0 or less raises :exc:`ValueError`, in place of an :exc:`AssertionError` without a
@@ -134,8 +136,7 @@ Map segments to recording time
 Segment ``j`` of an input starts at ``j * float(result.hop_duration_s)`` seconds of
 the recording and ends ``segment length × speed`` seconds later, or at the end of the
 input. Convert the hop with ``float()``: it can be a float16 scalar
-(:ref:`known limitation <known-limitations-hop-float16>`). An encoding result has one
-row per segment:
+(:ref:`result-formats-times`). An encoding result has one row per segment:
 
 .. code-block:: python
 

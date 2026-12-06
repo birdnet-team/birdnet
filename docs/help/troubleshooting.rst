@@ -61,7 +61,7 @@ Installing and upgrading
        :errmsg:`had no wheels for … when this birdnet version was released`
      - The runtime of the backend is missing, or has no wheels for your Python or
        platform.
-     - Install it, or use what the message names (:ref:`known-limitations-platforms`).
+     - Install it, or use what the message names (:ref:`support-matrix-platforms`).
    * - :exc:`ValueError`
      - :errmsg:`holds only part of ONNX Runtime`,
        :errmsg:`recorded as installed, but the folder 'onnxruntime' is missing`
@@ -153,7 +153,7 @@ Custom models
    * - :exc:`ValueError`
      - :errmsg:`outputs, but species list '…' has … species!`
      - The labels file has another number of distinct lines than the model outputs.
-     - Use the export's labels file (:ref:`known-limitations-repeated-label`).
+     - Use the export's labels file (:ref:`custom-classifiers-labels`).
    * - :exc:`ValueError`
      - :errmsg:`classifier, but version '…' was requested.`
      - A TFLite classifier of the other base version.
@@ -260,7 +260,7 @@ Creating a session
      - :errmsg:`top k must be an integer`, :errmsg:`top k must be in the range [1, …]`
      - ``top_k`` above the number of classes, as the default 5 is for small custom
        classifiers.
-     - Pass a smaller ``int``, or ``None`` (:ref:`known-limitations-small-top-k`).
+     - Pass a smaller ``int``, or ``None`` (:ref:`custom-classifiers-limits`).
    * - :exc:`TypeError`, :exc:`ValueError`
      - :errmsg:`n_workers must be`, :errmsg:`n_producers must be`,
        :errmsg:`batch size must be`, :errmsg:`segment_size_s must be`,
@@ -403,7 +403,7 @@ Failed runs
      - the same with another code, such as -9
      - A process was killed, such as for memory, or crashed.
      - Lower ``n_workers`` or ``batch_size`` (:ref:`errors-process-died`,
-       :ref:`clusters-stopped-job`, :ref:`known-limitations-short-segments`).
+       :ref:`clusters-stopped-job`, :ref:`segments-length`).
    * - :exc:`RuntimeError`
      - :errmsg:`WinError 1455 means the page file is too small for this run`
      - Windows reached its commit limit.
@@ -424,18 +424,18 @@ Failed runs
      - :extmsg:`soundfile.LibsndfileError`, such as
        :extmsg:`Error : flac decoder lost sync.`
      - A file that cannot be decoded; the message does not name it.
-     - Find it before the run (:ref:`known-limitations-undecodable`).
+     - Find it before the run (:ref:`errors-unreadable-files`).
    * - :exc:`RuntimeError`
      - :errmsg:`which exceeds the maximum supported amount of segments`,
        :extmsg:`OverflowError: Python integer … out of bounds for …`,
        :errmsg:`parameter speed must be <= …`
      - An input longer than ``max_audio_duration_min`` allows, more arrays than
        ``max_n_files`` allows, or a ``speed`` above the length of a very short input.
-     - Raise the limit or lower ``speed`` (:ref:`known-limitations-max-n-files`).
+     - Raise the limit or lower ``speed`` (:ref:`sessions-max-n-files`).
    * - :exc:`RuntimeError`
      - :errmsg:`Error during backend initialization: …`
      - Under ``fork``, on ``tf``, the model failed to load in your process.
-     - Read the reason (:ref:`known-limitations-fork-entry`).
+     - Read the reason (:ref:`errors-first-run`).
    * - :exc:`RuntimeError`
      - the class name and message of an exception
      - ``progress_callback`` or ``on_file_complete`` raised it.
@@ -467,7 +467,7 @@ An acoustic worker's error reaches you at the first run, after
      - ``pb``: TensorFlow lists no GPU or none with that index, also after a geo model
        on ``pb`` on the CPU.
      - Install the CUDA build (:ref:`gpus-install-pb`), fix the index, or use a new
-       process (:ref:`known-limitations-geo-pb-cuda`).
+       process (:ref:`geo-backends`).
    * - :exc:`ValueError`
      - :errmsg:`No GPU found! Please check your PyTorch installation`,
        :errmsg:`is out of range for … available CUDA device(s).`
@@ -614,13 +614,13 @@ probabilities (:doc:`/guides/scores`).
   :func:`~birdnet.load_custom` reads it as a Raven export unless ``is_raven=False``
   (:ref:`custom-classifiers-official-files`).
 * **An array gives almost no detections.** It is channels-first
-  (:ref:`known-limitations-channels-first`).
+  (:ref:`audio-arrays-layout`).
 * **A file has no detections, and nothing failed.** Its header could not be read: the
   session log holds :errmsg:`Could not read audio file #… '…': …. Skipped file.` and
   :errmsg:`Skipping file.`, and the
   result lists it in :attr:`~birdnet.AcousticPredictionResultBase.unprocessable_inputs`
   (:ref:`errors-unreadable-files`).
 * **A species filter keeps every class.** The list is empty
-  (:ref:`known-limitations-empty-species-set`).
+  (:ref:`species-lists-filter`).
 * **No birdnet messages below WARNING appear.** Add a handler to
   :func:`~birdnet.get_package_logger` (:doc:`/apps/logging`).

@@ -43,7 +43,7 @@ on ``onnx``, plus a label file of
 
 **Thresholds belong to the file.** The scores of an ``fp16`` or ``int8`` file differ
 from those of the ``fp32`` file, by up to 0.24 for BirdNET 2.4 ``int8``
-(:ref:`known-limitations-numeric`). Choose thresholds with the file the device runs
+(:ref:`faq-score-differences`). Choose thresholds with the file the device runs
 (:ref:`scores-transfer`).
 
 .. _edge-memory:

@@ -81,7 +81,7 @@ and
 
 * ``"auto"``, for acoustic ``tf`` models only, loads the file on the version it was
   trained on. An explicit version must match the file.
-* The first five arguments are positional-only (:issue:`20`).
+* The first five arguments are positional-only.
 * The checks of ``load_custom`` start a process of their own, so call it under the main
   guard (:ref:`processes-main-guard`).
 * :func:`birdnet.inspect_custom_tflite` reads the version, the number of classes and
@@ -104,6 +104,8 @@ A Raven export is a SavedModel folder for the ``pb`` backend:
   pass ``is_raven=True`` for a Raven export on 3.0.
 * Its ``labels/label_names.csv`` works as the labels file (:ref:`species-lists-raven`).
 * A Raven export has no embeddings, so it cannot encode.
+* An export built from a BirdNET 3.0 model before release 3.0.1 can return NaN scores
+  for digital silence.
 
 .. _custom-classifiers-detached:
 
@@ -183,7 +185,7 @@ The labels file names the outputs of the model in their order, one label per lin
 (:ref:`species-lists-files`), and becomes the model's ``species_list``. For an append
 classifier, which adds classes to the official ones, the official labels come first.
 Keep every line unique: a repeated line counts once, so the labels no longer match the
-outputs (:ref:`known-limitations-repeated-label`).
+outputs and ``load_custom`` raises :exc:`ValueError`.
 
 .. _custom-classifiers-validity:
 

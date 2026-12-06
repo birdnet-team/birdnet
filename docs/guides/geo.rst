@@ -164,9 +164,9 @@ The backend is the third argument of :func:`~birdnet.load`, and of
 * A device the backend cannot use raises :exc:`ValueError` when a session is created
   (:ref:`backends-device-geo-perch`). The GPU guide shows
   :ref:`a geo model on a GPU <gpus-geo-perch>`.
-* ``pb`` sets ``CUDA_VISIBLE_DEVICES`` in your process and leaves it set, so next to
-  acoustic analyses on a GPU, run the geo model on ``onnx`` or ``pt``
-  (:ref:`known limitation <known-limitations-geo-pb-cuda>`).
+* ``pb`` sets ``CUDA_VISIBLE_DEVICES`` in your process and leaves it set
+  (:ref:`environment-set`), so next to acoustic analyses on a GPU, run the geo model
+  on ``onnx`` or ``pt``.
 
 .. versionchanged:: next
    On the ``tf`` backend a device other than ``"CPU"`` raises :exc:`ValueError` when

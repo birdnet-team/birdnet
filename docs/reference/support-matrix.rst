@@ -71,7 +71,7 @@ Segment
    The ``segment_size_s`` values accepted. A plain length: the methods have no
    ``segment_size_s``. "any (default 3 s)": any positive, finite length, except on a
    Mac's GPU; one too short for the model fails the run
-   (:ref:`known-limitations-short-segments`). "3 s only": the export takes a fixed
+   (:ref:`segments-length`). "3 s only": the export takes a fixed
    input of 3 s and refuses any other value.
 
 Embeddings

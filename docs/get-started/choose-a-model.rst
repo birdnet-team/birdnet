@@ -97,7 +97,7 @@ own:
      - :bn-const:`birdnet.acoustic.models.v2_4.tf.models["fp16"].file_size | MB`
      - :bn-const:`birdnet.acoustic.models.v2_4.tf.models["int8"].file_size | MB`
 
-Each file gives scores of its own (:ref:`known-limitations-numeric`), so choose
+Each file gives scores of its own (:ref:`faq-score-differences`), so choose
 thresholds with the precision you run. ``half_precision=True`` chooses no file: it
 stores the results as ``float16`` (:ref:`support-matrix-precisions`).
 

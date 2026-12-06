@@ -8,17 +8,15 @@ About birdnet
 
 .. _faq-related-projects:
 
-How does birdnet relate to BirdNET-Analyzer, birdnetR and birdnetlib?
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+How does birdnet relate to BirdNET-Analyzer and birdnetR?
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 They are separate projects. birdnet is the BirdNET team's Python library that runs the
 BirdNET models and Perch v2 from your code; it trains no classifiers.
 `BirdNET-Analyzer <https://birdnet-team.github.io/BirdNET-Analyzer/>`__ is the team's
 program for end users, which runs its analyses with birdnet and exports the custom
 classifiers birdnet loads (:doc:`/guides/custom-classifiers`).
-`birdnetR <https://birdnet-team.github.io/birdnetR/>`__ is the team's package for R, and
-`birdnetlib <https://github.com/joeweiss/birdnetlib>`__ a Python library by another
-author (:issue:`1`).
+`birdnetR <https://birdnet-team.github.io/birdnetR/>`__ is the team's package for R.
 
 .. _faq-without-tensorflow:
 
@@ -58,8 +56,7 @@ Why does ``predict`` fail with exit code 1, or run my script again?
 Because the script calls birdnet without ``if __name__ == "__main__":``. Every process
 birdnet starts imports your main script again: ``predict`` raises a
 :exc:`RuntimeError`, or, on Linux with Python 3.11 and 3.12, each process runs the
-analysis once more. Put the calls under the guard (:ref:`processes-main-guard`,
-:issue:`109`).
+analysis once more. Put the calls under the guard (:ref:`processes-main-guard`).
 
 .. _faq-notebooks:
 
@@ -77,7 +74,7 @@ Why does birdnet start so many processes?
 An acoustic analysis runs its model in worker processes, on the CPU by default one per
 physical core or fewer where memory would not hold them, and reads the audio in a
 producer process. On a node a scheduler shares, pass ``n_workers``: the default counts
-every core of the machine (:ref:`performance-default-workers`, :issue:`56`).
+every core of the machine (:ref:`performance-default-workers`).
 
 .. _faq-ctrl-c:
 
@@ -99,8 +96,8 @@ Can I analyze each channel of a recording?
 
 Yes: birdnet mixes a file to mono, so read it with ``soundfile`` and pass
 ``predict_arrays`` one ``(samples, sample_rate)`` tuple per channel. The first axis of
-an array is time (:ref:`known-limitations-channels-first`). :ref:`Audio in memory
-<audio-arrays-channels>` shows the script (:issue:`9`, :issue:`13`).
+an array is time (:ref:`audio-arrays-layout`). :ref:`Audio in memory
+<audio-arrays-channels>` shows the script.
 
 .. _faq-formats:
 
@@ -112,7 +109,8 @@ Files with these suffixes, in upper or lower case:
 .. bn-audio-formats::
 
 Convert other files, such as ``.m4a``, ``.aac`` or ``.wma``, for example to FLAC. A
-``.raw`` file is never read (:ref:`known-limitations-raw-suffix`).
+``.raw`` file is skipped: raw audio has no header that gives its sample rate
+(:ref:`analyze-recordings-unreadable`).
 
 .. _faq-order:
 
@@ -147,6 +145,33 @@ No. A score ranks how strongly a segment matches a class; ``species_probs`` and 
 option gives the same sound other scores, so choose thresholds for each
 (:ref:`scores-transfer`).
 
+.. _faq-score-differences:
+
+Are the scores identical on every backend and precision?
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+No. Each file of a model computes slightly different scores, and so does a GPU
+(:ref:`gpus-scores`), so choose thresholds with the backend and precision you run.
+Largest differences on the CPU, for the example recording and ten geo predictions:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 60 40
+
+   * - Compared
+     - Largest difference
+   * - ``fp32`` on two backends
+     - 0.00008
+   * - ``fp16`` against ``fp32``
+     - 0.017, geo 3.0: 0.039
+   * - ``int8`` against ``fp32`` (BirdNET 2.4)
+     - 0.24
+   * - ``half_precision=True`` against the default
+     - 0.00024
+
+Embeddings differ likewise: those of the BirdNET 3.0 ``onnx`` ``fp16`` file by up to
+0.018 from ``fp32``, with a cosine similarity of at least 0.999.
+
 .. _faq-perch-threshold:
 
 Why does my threshold not filter Perch v2 output?
@@ -164,7 +189,7 @@ Why do ``top_k`` and the threshold both apply?
 In each segment birdnet masks every class below its threshold or outside
 ``custom_species_list``, then keeps the ``top_k`` best of the rest. For the ``top_k``
 best classes whatever their scores, pass ``default_confidence_threshold=None`` and no
-``custom_confidence_thresholds`` (:ref:`scores-combine`, :issue:`27`).
+``custom_confidence_thresholds`` (:ref:`scores-combine`).
 
 .. _faq-human-voices:
 
@@ -197,8 +222,7 @@ Why are there only 48 weeks?
 
 The geo model counts four weeks to a month: ``week`` takes 1 to 48, or ``None`` for the
 whole year, and the third week of May is week 19. For a date, the week is
-``(month - 1) * 4`` plus its week within the month, from 1 to 4 (:ref:`geo-weeks`,
-:issue:`7`).
+``(month - 1) * 4`` plus its week within the month, from 1 to 4 (:ref:`geo-weeks`).
 
 .. _faq-location-filter-classes:
 
@@ -208,7 +232,7 @@ Why are non-species classes missing after a location filter?
 The 3.0 geo model has none of the 16 sound classes of BirdNET 3.0, such as
 ``Engine_Engine``, and the 2.4 geo model scores its 11 far below the default
 ``min_confidence``. Add the labels you want to keep to the list
-(:ref:`location-filter-sound-classes`, :issue:`6`).
+(:ref:`location-filter-sound-classes`).
 
 Models and releases
 -------------------
@@ -220,7 +244,7 @@ Where does birdnet keep the models?
 
 In a folder named ``birdnet`` in the platform's folder for application data, such as
 ``~/.local/share/birdnet`` on Linux. ``BIRDNET_APP_DATA`` names another, also when set
-in :data:`os.environ` before the first load (:ref:`cache-location`, :issue:`11`).
+in :data:`os.environ` before the first load (:ref:`cache-location`).
 
 .. _faq-disk:
 

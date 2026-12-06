@@ -95,7 +95,7 @@ again; :ref:`the large-dataset guide <large-datasets-script>` saves each file in
 Keep the file list, the number of tasks and ``CHUNK_SIZE`` the same between restarts,
 and number the tasks from 0 without gaps. A file whose audio cannot be decoded fails
 its chunk at every restart: check the files first
-(:ref:`known-limitations-undecodable`).
+(:ref:`errors-unreadable-files`).
 
 .. _clusters-size:
 

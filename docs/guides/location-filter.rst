@@ -12,9 +12,8 @@ Filter a BirdNET 3.0 analysis
 
 The two 3.0 models name some species differently, and the geo model has species that
 the acoustic model lacks. Passed as they are, its labels make ``predict`` raise
-:exc:`ValueError` (:ref:`known limitation <known-limitations-geo-species>`). Save this
-script as ``location_filter.py``: the other BirdNET 3.0 scripts on this page import its
-``match_labels``.
+:exc:`ValueError`. Save this script as ``location_filter.py``: the other BirdNET 3.0
+scripts on this page import its ``match_labels``.
 
 .. code-block:: python
 
@@ -107,7 +106,7 @@ Keep the sound classes
 ----------------------
 
 A location filter also removes the classes that are not species, such as engines and
-sirens, although they can be heard anywhere (:issue:`6`). The geo 3.0 model has species
+sirens, although they can be heard anywhere. The geo 3.0 model has species
 only, and the geo 2.4 model scores its sound classes below the default threshold
 (:ref:`geo-threshold`). Add the classes your analysis must keep from the acoustic
 model's own labels (:ref:`models-classes`), where they carry their English name before

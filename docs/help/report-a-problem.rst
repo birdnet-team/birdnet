@@ -3,8 +3,8 @@ Report a problem
 
 Report errors, crashes, runs that never end and unexpected results with the `bug report
 form <https://github.com/birdnet-team/birdnet/issues/new?template=bug_report.yml>`_ on
-GitHub. First search :doc:`/help/troubleshooting` for a distinctive part of the message,
-read :doc:`/help/known-limitations`, and try the latest release.
+GitHub. First search :doc:`/help/troubleshooting` for a distinctive part of the message
+and try the latest release.
 
 .. _report-a-problem-include:
 

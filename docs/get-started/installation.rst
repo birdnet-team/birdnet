@@ -41,8 +41,8 @@ Extras
      - The ``pt`` backend
    * - ``birdnet[repro]``
      - Pinned versions of most dependencies
-     - Reproducible results with Python 3.12 on the CPU
-       (:ref:`known-limitations-repro-extra`)
+     - Reproducible results with Python 3.12 on the CPU. Out of date
+       (:issue:`88`).
 
 ``birdnet[onnx]`` adds nothing: ONNX Runtime is part of the base install.
 :doc:`/deployment/gpus` has the install commands for the GPU builds of the runtimes.

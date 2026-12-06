@@ -80,8 +80,8 @@ Where a language has no name for a class, its label silently carries another one
 * BirdNET 3.0 reads ``pt_pt``, ``es_ec``, ``es_es``, ``es_mx`` and ``zh`` from the base
   language next (``pt``, ``es``, the other Chinese column), and English last.
 * The 3.0 geo model falls back to English, in ``pt_pt``, ``es_ec``, ``es_es`` and
-  ``es_mx`` also for many classes that the base language names
-  (:ref:`known-limitations-geo-regional-languages`).
+  ``es_mx`` also for many classes that the base language names: prefer ``pt`` or
+  ``es`` for the geo model.
 * In the 2.4 models, 12 languages have more than 5,000 of their 6,522 labels in English:
   ``af``, ``ar``, ``da``, ``fi``, ``hu``, ``it``, ``ko``, ``pt``, ``ro``, ``sl``,
   ``th`` and ``zh``.

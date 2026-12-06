@@ -126,8 +126,7 @@ per recording into ``results/detections/``:
 
    Import pyarrow on the main thread, as the script does. Otherwise ``save`` imports
    it on the thread of ``on_file_complete``, and after a failed run an export on a new
-   such thread can crash the process
-   (:ref:`known limitation <known-limitations-pyarrow-callback>`).
+   such thread can crash the process.
 
 .. _large-datasets-progress:
 

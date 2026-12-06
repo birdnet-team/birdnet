@@ -46,7 +46,7 @@ Entering raises :exc:`RuntimeError` when the session is already open, in a proce
 is still importing your main script unless the session uses ``fork``
 (:ref:`processes-main-guard`), on a Mac's GPU when the model does not start with CoreML
 (:ref:`mac-gpu-failures`), and with ``fork`` and the ``tf`` backend when your process
-cannot load the model (:ref:`known-limitations-fork-entry`). It does not wait for the
+cannot load the model (:ref:`errors-first-run`). It does not wait for the
 workers to load the model: a model they cannot load fails the first run
 (:ref:`errors-first-run`, :ref:`errors-phases`).
 

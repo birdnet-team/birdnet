@@ -72,7 +72,7 @@ on Linux with Python 3.13 or newer, birdnet refuses that call: an analysis raise
 :exc:`RuntimeError`, ``load_custom`` and ``inspect_custom_tflite`` raise
 :exc:`ValueError`, and the message names the guard. On Linux with Python 3.11 or 3.12,
 birdnet does not detect it, and each new process runs your analysis once more
-(:ref:`known-limitations-linux-fork`). Under ``fork`` the guard is not needed.
+(:ref:`processes-start-method`). Under ``fork`` the guard is not needed.
 
 .. versionchanged:: 1.5.1
    The errors of an unguarded script name the guard.
@@ -178,7 +178,7 @@ process in which TensorFlow has started its threads can deadlock the child.
 
    On Linux the global start method can be fixed to the platform default without anyone
    choosing it, and birdnet then uses that method: with Python 3.11 and 3.12 by the
-   first process birdnet starts (:ref:`known-limitations-linux-fork`), and with any
+   first process birdnet starts, and with any
    version by code that calls :func:`multiprocessing.get_start_method` without
    ``allow_none=True`` or uses its default context, such as ``multiprocessing.Queue()``.
    To stay on ``spawn``, set ``BIRDNET_START_METHOD=spawn``, or call
@@ -235,7 +235,7 @@ every process of the foreground group: ``run`` raises :exc:`KeyboardInterrupt` a
 ``predict`` once the processes of the session have exited, and each of those prints a
 traceback of its own. ``SIGINT`` to your process alone, as from ``kill -INT``, does not
 reach them: they go on with the run, and leaving the block waits up to about 25 s for
-them (:ref:`known-limitations-sigint-alone`). ``SIGTERM`` ends your process at once,
+them. ``SIGTERM`` ends your process at once,
 without an exception, and the processes of the session exit within a few seconds.
 
 A :exc:`KeyboardInterrupt` does not cancel the run. Where you catch it inside the

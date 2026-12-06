@@ -147,7 +147,7 @@ Limit the classes per segment
 In each segment birdnet masks every class that is not in ``custom_species_list`` or
 whose value is below its threshold, then fills the ``top_k`` slots with the best of the
 rest. A segment therefore yields from 0 to ``top_k`` detections: ``top_k`` never brings
-back a class the threshold masked (:issue:`27`).
+back a class the threshold masked.
 
 .. code-block:: python
 
@@ -194,6 +194,6 @@ Choose thresholds per model
 A threshold belongs to one model file, with its release, precision and backend, and to
 one set of score options. Choose it again when any of them changes. In the segment from
 60 to 63 s, BirdNET 3.0 scores the Blue Jay 0.812 and BirdNET 2.4 0.023; the files of
-one model score the same audio differently (:ref:`known-limitations-numeric`); and a
+one model score the same audio differently (:ref:`faq-score-differences`); and a
 new release changes the scores, as in :ref:`birdnet 1.5.0 <changelog-v1-5-0>`
 (:ref:`upgrading-find`).

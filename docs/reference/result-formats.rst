@@ -358,8 +358,7 @@ Times are float64 with a float64 ``input_durations`` and float32 otherwise: with
 :attr:`~birdnet.AcousticPredictionResultBase.hop_duration_s` is a NumPy scalar in the
 dtype of its computation, ``numpy.float16(3.0)`` with the defaults, and
 ``j * result.hop_duration_s`` stays float16: rounded past 2,048 s, ``inf`` from
-65,499 s on. Compute a start time as ``j * float(result.hop_duration_s)``
-(:ref:`known-limitations-hop-float16`).
+65,499 s on. Compute a start time as ``j * float(result.hop_duration_s)``.
 
 .. _result-formats-geo:
 
