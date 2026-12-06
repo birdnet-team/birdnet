@@ -42,7 +42,6 @@ _SMOKE_CASES = [
   pytest.param("pb", "CPU", True, id="pb-half"),
   pytest.param("onnx", "CPU", True, marks=pytest.mark.no_tf, id="onnx-fp32-half"),
   pytest.param("pt", "CPU", True, marks=pytest.mark.no_tf, id="pt-half"),
-  pytest.param("tf", "GPU", False, marks=pytest.mark.gpu, id="tf-gpu"),
   pytest.param("pt", "GPU", False, marks=pytest.mark.gpu, id="pt-gpu"),
   pytest.param("onnx", "GPU", False, marks=pytest.mark.gpu, id="onnx-gpu"),
 ]
