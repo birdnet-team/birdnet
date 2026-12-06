@@ -224,7 +224,7 @@ Downloads and the cache
    * - :exc:`RuntimeError`
      - :errmsg:`and so names … of the model's … classes.`
      - A label file repeats a line that cannot be repaired.
-     - Report it (:ref:`report-a-problem-include`).
+     - Report it (:doc:`/help/report-a-problem`).
    * - warning
      - :errmsg:`the English label '…' is used there.`
      - A label file names one species twice.

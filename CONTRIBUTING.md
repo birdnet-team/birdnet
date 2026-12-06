@@ -81,8 +81,8 @@ report, as CI does on Ubuntu with Python 3.12.
 
 ## Documentation
 
-The documentation is a Sphinx site in `docs/`; this file and `CHANGELOG.md` are pages of
-it. Build it as CI builds a pull request:
+The documentation is a Sphinx site in `docs/`, and `CHANGELOG.md` is a page of it. Build
+it as CI builds a pull request:
 
 ```bash
 uv pip install -e '.[docs]'

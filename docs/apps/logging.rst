@@ -109,7 +109,7 @@ from there:
    00:57:58 1afb5-Producer-0 Producer encountered an exception.
    Traceback (most recent call last):
 
-It is the file to attach to a bug report (:ref:`report-a-problem-session-log`).
+It is the file to attach to a bug report.
 
 .. _logging-clean-up:
 

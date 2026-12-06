@@ -9,7 +9,6 @@ on:
       - src/birdnet/**
       - src/birdnet_benchmark/**
       - CHANGELOG.md
-      - CONTRIBUTING.md
       - pyproject.toml
       - .github/workflows/documentation.yml
   push:
@@ -19,7 +18,6 @@ on:
       - src/birdnet/**
       - src/birdnet_benchmark/**
       - CHANGELOG.md
-      - CONTRIBUTING.md
       - pyproject.toml
       - .github/workflows/documentation.yml
   release:

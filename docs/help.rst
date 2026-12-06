@@ -7,7 +7,6 @@ Help
    help/troubleshooting
    help/faq
    help/report-a-problem
-   help/contributing
 
 Look up an error or a recurring question, or report a problem.
 
@@ -29,12 +28,4 @@ Look up an error or a recurring question, or report a problem.
 
       :doc:`/help/report-a-problem`
 
-      What to include in a bug report, and where questions, feature requests and
-      security problems go.
-
-   .. container:: bn-card
-
-      :doc:`/help/contributing`
-
-      Set up a development environment, run the tests, build the documentation and
-      open a pull request.
+      Where bug reports, feature requests, questions and security problems go.
