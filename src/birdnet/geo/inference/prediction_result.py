@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import csv
 import os
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal
@@ -248,6 +249,10 @@ class GeoPredictionResult(ResultBase):
     structured = self.to_structured_array(sort_by)
 
     with csv_out_path.open("w", encoding=encoding) as f:
-      f.write(f"{VAR_SPECIES_NAME},{VAR_CONFIDENCE}\n")
+      # Text mode writes each "\n" as the platform's line ending.
+      writer = csv.writer(f, lineterminator="\n")
+      writer.writerow((VAR_SPECIES_NAME, VAR_CONFIDENCE))
       for record in structured:
-        f.write(f"{record[VAR_SPECIES_NAME]},{record[VAR_CONFIDENCE]}\n")
+        # Formatted here: csv would call str(), which prints a float32 with fewer
+        # digits.
+        writer.writerow((record[VAR_SPECIES_NAME], f"{record[VAR_CONFIDENCE]}"))
