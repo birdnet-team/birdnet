@@ -1,65 +1,468 @@
 species_name,confidence
-Acanthis flammea_Common Redpoll,0.044219970703125
-Accipiter cooperii_Cooper's Hawk,0.08123779296875
-Agelaius phoeniceus_Red-winged Blackbird,0.099609375
-Anas platyrhynchos_Mallard,0.44677734375
-Anas rubripes_American Black Duck,0.11004638671875
-Ardea herodias_Great Blue Heron,0.060699462890625
-Aythya collaris_Ring-necked Duck,0.050018310546875
-Aythya marila_Greater Scaup,0.052825927734375
-Baeolophus bicolor_Tufted Titmouse,0.63671875
-Bombycilla cedrorum_Cedar Waxwing,0.05706787109375
-Branta canadensis_Canada Goose,0.4853515625
-Bucephala albeola_Bufflehead,0.148193359375
-Bucephala clangula_Common Goldeneye,0.1796875
-Buteo jamaicensis_Red-tailed Hawk,0.30322265625
-Buteo lagopus_Rough-legged Hawk,0.039093017578125
-Cardinalis cardinalis_Northern Cardinal,0.8271484375
-Certhia americana_Brown Creeper,0.09234619140625
-Circus hudsonius_Northern Harrier,0.03472900390625
-Clangula hyemalis_Long-tailed Duck,0.077880859375
-Colaptes auratus_Northern Flicker,0.06317138671875
-Columba livia_Rock Pigeon,0.26220703125
-Corvus brachyrhynchos_American Crow,0.8056640625
-Corvus corax_Common Raven,0.1514892578125
-Cyanocitta cristata_Blue Jay,0.9287109375
-Cygnus olor_Mute Swan,0.105224609375
-Dryobates pubescens_Downy Woodpecker,0.794921875
-Dryobates villosus_Hairy Woodpecker,0.46142578125
-Dryocopus pileatus_Pileated Woodpecker,0.145263671875
-Eremophila alpestris_Horned Lark,0.08502197265625
-Falco sparverius_American Kestrel,0.055206298828125
-Gavia immer_Common Loon,0.05096435546875
-Haemorhous mexicanus_House Finch,0.384765625
-Haemorhous purpureus_Purple Finch,0.069091796875
-Haliaeetus leucocephalus_Bald Eagle,0.2269287109375
-Junco hyemalis_Dark-eyed Junco,0.82421875
-Larus argentatus_Herring Gull,0.2103271484375
-Larus delawarensis_Ring-billed Gull,0.2193603515625
-Larus marinus_Great Black-backed Gull,0.034881591796875
-Lophodytes cucullatus_Hooded Merganser,0.1370849609375
-Megaceryle alcyon_Belted Kingfisher,0.0616455078125
-Melanerpes carolinus_Red-bellied Woodpecker,0.55859375
-Meleagris gallopavo_Wild Turkey,0.1143798828125
-Melospiza melodia_Song Sparrow,0.194580078125
-Mergus merganser_Common Merganser,0.23095703125
-Mergus serrator_Red-breasted Merganser,0.10504150390625
-Mimus polyglottos_Northern Mockingbird,0.0684814453125
-Passer domesticus_House Sparrow,0.45654296875
-Plectrophenax nivalis_Snow Bunting,0.042694091796875
-Podiceps auritus_Horned Grebe,0.04669189453125
-Poecile atricapillus_Black-capped Chickadee,0.9033203125
-Quiscalus quiscula_Common Grackle,0.044219970703125
-Regulus satrapa_Golden-crowned Kinglet,0.06884765625
-Sialia sialis_Eastern Bluebird,0.09814453125
-Sitta canadensis_Red-breasted Nuthatch,0.2178955078125
-Sitta carolinensis_White-breasted Nuthatch,0.83251953125
-Spinus pinus_Pine Siskin,0.08935546875
-Spinus tristis_American Goldfinch,0.72802734375
-Spizelloides arborea_American Tree Sparrow,0.41015625
-Sturnus vulgaris_European Starling,0.53076171875
-Thryothorus ludovicianus_Carolina Wren,0.149169921875
-Turdus migratorius_American Robin,0.2020263671875
-Zenaida macroura_Mourning Dove,0.80615234375
-Zonotrichia albicollis_White-throated Sparrow,0.155517578125
-Zonotrichia leucophrys_White-crowned Sparrow,0.043060302734375
+Acanthis flammea_Redpoll,0.09565579891204834
+Accipiter striatus_Sharp-shinned Hawk,0.9630678296089172
+Actias luna_North American Luna Moth,0.4676860570907593
+Actitis macularius_Spotted Sandpiper,0.9742369055747986
+Aegolius acadicus_Northern Saw-whet Owl,0.31824398040771484
+Agelaius phoeniceus_Red-winged Blackbird,0.9996814727783203
+Agrilus planipennis_Emerald Ash Borer,0.1825038194656372
+Aix sponsa_Wood Duck,0.9941533207893372
+Alaus oculatus_Eastern Eyed Click Beetle,0.30947554111480713
+Alces alces_Moose,0.04240712523460388
+Alectoris chukar_Chukar Partridge,0.11048737168312073
+Ambystoma laterale_Blue-spotted Salamander,0.08311200141906738
+Ambystoma maculatum_Spotted Salamander,0.3492658734321594
+Ammodramus savannarum_Grasshopper Sparrow,0.8311065435409546
+Ammospiza leconteii_LeConte's Sparrow,0.03390190005302429
+Ammospiza nelsoni_Nelson's Sparrow,0.06914284825325012
+Anagrapha falcifera_Celery Looper Moth,0.12907806038856506
+Anas acuta_Northern Pintail,0.5554730892181396
+Anas crecca_Green-winged Teal,0.8914586305618286
+Anas platyrhynchos_Mallard,0.9972158670425415
+Anas rubripes_American Black Duck,0.8887284994125366
+Anaxyrus americanus_American Toad,0.7955959439277649
+Anaxyrus fowleri_Fowler's Toad,0.10006418824195862
+Anelaphus villosus_Twig Pruner,0.03803592920303345
+Anser albifrons_Greater White-fronted Goose,0.07896414399147034
+Anser anser_Greylag Goose,0.08562690019607544
+Anser caerulescens_Snow Goose,0.5123769044876099
+Anser rossii_Ross's Goose,0.044218987226486206
+Antheraea polyphemus_Polyphemus Moth,0.5246936082839966
+Anthidium manicatum_European Woolcarder Bee,0.07263460755348206
+Anthidium oblongatum_Oblong Woolcarder Bee,0.035750627517700195
+Anthus rubescens_American Pipit,0.4639066159725189
+Antigone canadensis_Sandhill Crane,0.766242504119873
+Antrostomus carolinensis_Chuck-will's-widow,0.07909488677978516
+Antrostomus vociferus_Eastern Whip-poor-will,0.7484103441238403
+Apis mellifera_Western Honey Bee,0.6800889372825623
+Aquila chrysaetos_Golden Eagle,0.19967111945152283
+Archilochus colubris_Ruby-throated Hummingbird,0.9437000155448914
+Ardea alba_Great Egret,0.9150278568267822
+Ardea herodias_Great Blue Heron,0.9992818832397461
+Ardea ibis_Western Cattle Egret,0.19768834114074707
+Arenaria interpres_Ruddy Turnstone,0.2762913703918457
+Arilus cristatus_North American Wheel Bug,0.0585971474647522
+Asio flammeus_Short-eared Owl,0.158863365650177
+Asio otus_Long-eared Owl,0.06100723147392273
+Astur atricapillus_American Goshawk,0.1856248676776886
+Astur cooperii_Cooper's Hawk,0.9950653314590454
+Aythya affinis_Lesser Scaup,0.7358218431472778
+Aythya americana_Redhead,0.5683209896087646
+Aythya collaris_Ring-necked Duck,0.8032612204551697
+Aythya marila_Greater Scaup,0.6165041923522949
+Aythya valisineria_Canvasback,0.2901019752025604
+Baeolophus bicolor_Tufted Titmouse,0.9679602384567261
+Bartramia longicauda_Upland Sandpiper,0.6841674447059631
+Battus philenor_Pipevine Swallowtail,0.08523479104042053
+Blarina brevicauda_Northern Short-tailed Shrew,0.2982533872127533
+Bombus auricomus_Black-and-gold Bumble Bee,0.03421217203140259
+Bombus bimaculatus_Two-spotted Bumble Bee,0.6185938715934753
+Bombus borealis_Northern Amber Bumble Bee,0.04352274537086487
+Bombus fervidus_Golden Northern Bumble Bee,0.23798373341560364
+Bombus griseocollis_Brown-belted Bumble Bee,0.5127484202384949
+Bombus impatiens_Common Eastern Bumble Bee,0.4842802584171295
+Bombus pensylvanicus_American Bumble Bee,0.042691558599472046
+Bombus perplexus_Perplexing Bumble Bee,0.2032959759235382
+Bombus rufocinctus_Red-belted Bumble Bee,0.03272846341133118
+Bombus ternarius_Tricolored Bumble Bee,0.1554793119430542
+Bombus terrestris_Buff-tailed Bumble Bee,0.15904825925827026
+Bombycilla cedrorum_Cedar Waxwing,0.9978692531585693
+Bombylius major_Greater Bee Fly,0.10119009017944336
+Bonasa umbellus_Ruffed Grouse,0.804937481880188
+Bos taurus_Domestic Cattle,0.37753862142562866
+Botaurus exilis_Least Bittern,0.7099736332893372
+Botaurus lentiginosus_American Bittern,0.8561264276504517
+Branta bernicla_Brant Goose,0.26055318117141724
+Branta canadensis_Canada Goose,0.9989590048789978
+Branta hutchinsii_Cackling Goose,0.06971222162246704
+Bubo scandiacus_Snowy Owl,0.163621187210083
+Bubo virginianus_Great Horned Owl,0.9804685115814209
+Bucephala albeola_Bufflehead,0.757866382598877
+Bucephala clangula_Common Goldeneye,0.5207399129867554
+Buteo jamaicensis_Red-tailed Hawk,0.9995097517967224
+Buteo lagopus_Rough-legged Buzzard,0.14358657598495483
+Buteo lineatus_Red-shouldered Hawk,0.9657431840896606
+Buteo platypterus_Broad-winged Hawk,0.938621997833252
+Buteo swainsoni_Swainson's Hawk,0.05822032690048218
+Butorides virescens_Green Heron,0.9573981761932373
+Cairina moschata_Muscovy Duck,0.24188652634620667
+Calcarius lapponicus_Lapland Longspur,0.03598025441169739
+Calidris alba_Sanderling,0.3734859824180603
+Calidris alpina_Dunlin,0.5931406617164612
+Calidris bairdii_Baird's Sandpiper,0.16105374693870544
+Calidris canutus_Red Knot,0.16154149174690247
+Calidris fuscicollis_White-rumped Sandpiper,0.5545268654823303
+Calidris himantopus_Stilt Sandpiper,0.17812925577163696
+Calidris mauri_Western Sandpiper,0.07404983043670654
+Calidris melanotos_Pectoral Sandpiper,0.694528341293335
+Calidris minutilla_Least Sandpiper,0.8267384767532349
+Calidris pusilla_Semipalmated Sandpiper,0.7307112216949463
+Camponotus chromaiodes_Ferruginous Carpenter Ant,0.09381136298179626
+Canis familiaris_Domestic Dog,0.5691730976104736
+Canis latrans_Coyote,0.42124801874160767
+Capra hircus_Domestic Goat,0.3738810420036316
+Cardellina canadensis_Canada Warbler,0.8018971681594849
+Cardellina pusilla_Wilson's Warbler,0.6477606296539307
+Cardinalis cardinalis_Northern Cardinal,0.994657576084137
+Castor canadensis_American Beaver,0.5246297717094421
+Cathartes aura_Turkey Vulture,0.9998846650123596
+Catharus fuscescens_Veery,0.8871387243270874
+Catharus guttatus_Hermit Thrush,0.9019346237182617
+Catharus minimus_Grey-cheeked Thrush,0.20419615507125854
+Catharus ustulatus_Swainson's Thrush,0.7333720326423645
+Cecropterus pylades_Northern Cloudywing,0.08052405714988708
+Centronyx henslowii_Henslow's Sparrow,0.2909389138221741
+Certhia americana_Brown Creeper,0.9465002417564392
+Chaetura pelagica_Chimney Swift,0.960539698600769
+Charadrius melodus_Piping Plover,0.12398585677146912
+Charadrius semipalmatus_Semipalmated Plover,0.769295871257782
+Charadrius vociferus_Killdeer,0.9975610375404358
+Chauliognathus marginatus_Margined Leatherwing Beetle,0.09241753816604614
+Chinavia hilaris_Green Stink Bug,0.3278551995754242
+Chlidonias niger_Black Tern,0.622765839099884
+Chondestes grammacus_Lark Sparrow,0.24518665671348572
+Chordeiles minor_Common Nighthawk,0.842522144317627
+Chortophaga viridifasciata_Green-striped Grasshopper,0.2342803180217743
+Chroicocephalus philadelphia_Bonaparte's Gull,0.879715085029602
+Chroicocephalus ridibundus_Black-headed Gull,0.031403690576553345
+Cicindela sexguttata_Six-spotted Tiger Beetle,0.5870020389556885
+Circus hudsonius_Northern Harrier,0.9865367412567139
+Cistothorus palustris_Marsh Wren,0.9177302718162537
+Cistothorus stellaris_Sedge Wren,0.47561711072921753
+Clangula hyemalis_Long-tailed Duck,0.47265321016311646
+Clogmia albipunctata_Bathroom Moth Fly,0.1178043782711029
+Coccinella septempunctata_Seven-spotted Lady Beetle,0.4619564712047577
+Coccyzus americanus_Yellow-billed Cuckoo,0.8395498394966125
+Coccyzus erythropthalmus_Black-billed Cuckoo,0.797238826751709
+Colaptes auratus_Northern Flicker,0.9992642402648926
+Colinus virginianus_Northern Bobwhite,0.699016273021698
+Columba livia_Rock Dove,0.9909090995788574
+Condylura cristata_Star-nosed Mole,0.053192853927612305
+Contopus cooperi_Olive-sided Flycatcher,0.6586922407150269
+Contopus virens_Eastern Wood Pewee,0.8995338678359985
+Coragyps atratus_Black Vulture,0.673142671585083
+Corthylio calendula_Ruby-crowned Kinglet,0.7592144012451172
+Corvus brachyrhynchos_American Crow,0.9995359778404236
+Corvus corax_Northern Raven,0.9726741909980774
+Corvus ossifragus_Fish Crow,0.8271660804748535
+Coturnicops noveboracensis_Yellow Rail,0.03768691420555115
+Crioceris asparagi_Common Asparagus Beetle,0.0386580228805542
+Cyanocitta cristata_Blue Jay,0.9996799230575562
+Cycnia tenera_Delicate Cycnia Moth,0.1348438560962677
+Cygnus buccinator_Trumpeter Swan,0.3916541337966919
+Cygnus columbianus_Tundra Swan,0.23466354608535767
+Cygnus olor_Mute Swan,0.8156546354293823
+Danaus plexippus_Monarch,0.6059715747833252
+Darapsa choerilus_Azalea Sphinx,0.04735565185546875
+Dendrocygna autumnalis_Black-bellied Whistling Duck,0.04002183675765991
+Didelphis virginiana_Virginia Opossum,0.46893587708473206
+Dissosteira carolina_Carolina Grasshopper,0.056036174297332764
+Dolichonyx oryzivorus_Bobolink,0.904513955116272
+Dolichovespula maculata_Bald-faced Hornet,0.3687940835952759
+Dryobates pubescens_Downy Woodpecker,0.9993246793746948
+Dryocopus pileatus_Pileated Woodpecker,0.9789784550666809
+Dryophytes versicolor_Gray Treefrog,0.7209876775741577
+Dumetella carolinensis_Grey Catbird,0.9860904216766357
+Egretta caerulea_Little Blue Heron,0.3590816259384155
+Egretta thula_Snowy Egret,0.41977459192276
+Egretta tricolor_Tricolored Heron,0.09733933210372925
+Elanoides forficatus_Swallow-tailed Kite,0.04788625240325928
+Empidonax alnorum_Alder Flycatcher,0.7248812317848206
+Empidonax flaviventris_Yellow-bellied Flycatcher,0.5105270147323608
+Empidonax minimus_Least Flycatcher,0.9068995714187622
+Empidonax traillii_Willow Flycatcher,0.8541794419288635
+Empidonax virescens_Acadian Flycatcher,0.6927173137664795
+Epiaeschna heros_Swamp Darner,0.1460016667842865
+Eptesicus fuscus_Big Brown Bat,0.1608985960483551
+Equus caballus_Domestic Horse,0.37602853775024414
+Eremophila alpestris_Horned Lark,0.9192619919776917
+Erethizon dorsatum_North American Porcupine,0.2754005491733551
+Eristalis arbustorum_Eurasian Drone Fly,0.10678577423095703
+Eristalis tenax_Common Drone Fly,0.17032870650291443
+Euphagus carolinus_Rusty Blackbird,0.5183534622192383
+Euphagus cyanocephalus_Brewer's Blackbird,0.11078235507011414
+Euptoieta claudia_Variegated Fritillary,0.0565258264541626
+Falco columbarius_Merlin,0.9317081570625305
+Falco peregrinus_Peregrine Falcon,0.8335883617401123
+Falco sparverius_American Kestrel,0.9982140064239502
+Felis catus_Domestic Cat,0.5868773460388184
+Formica exsectoides_Allegheny Mound Ant,0.037680625915527344
+Fulica americana_American Coot,0.8178966045379639
+Gallinago delicata_Wilson's Snipe,0.8567135334014893
+Gallinula galeata_Common Gallinule,0.6459996104240417
+Gallus gallus_Red Junglefowl,0.37366119027137756
+Gavia immer_Common Loon,0.9399142861366272
+Gavia stellata_Red-throated Loon,0.3534417152404785
+Gelochelidon nilotica_Gull-billed Tern,0.03845244646072388
+Geothlypis formosa_Kentucky Warbler,0.32291945815086365
+Geothlypis philadelphia_Mourning Warbler,0.7195375561714172
+Geothlypis trichas_Common Yellowthroat,0.9845592975616455
+Glaucomys volans_Southern Flying Squirrel,0.034012407064437866
+Graphocephala coccinea_Red-banded Leafhopper,0.08491471409797668
+Gryllus veletis_Spring Field Cricket,0.11124759912490845
+Haemorhous mexicanus_House Finch,0.9959112405776978
+Haemorhous purpureus_Purple Finch,0.9436691999435425
+Haliaeetus leucocephalus_Bald Eagle,0.9989131689071655
+Halyomorpha halys_Brown Marmorated Stink Bug,0.3812432587146759
+Haploa lecontei_Leconte's Haploa Moth,0.030558228492736816
+Harmonia axyridis_Asian Lady Beetle,0.8035917282104492
+Helmitheros vermivorum_Worm-eating Warbler,0.4391736090183258
+Hemaris thysbe_Hummingbird Clearwing,0.23303374648094177
+Hesperiphona vespertina_Evening Grosbeak,0.030406534671783447
+Himantopus mexicanus_Black-necked Stilt,0.08239772915840149
+Hippodamia convergens_Convergent Lady Beetle,0.04414647817611694
+Hirundo rustica_Barn Swallow,0.9959216117858887
+Homo sapiens_Human,0.5589104890823364
+Hydrocoloeus minutus_Little Gull,0.1939101219177246
+Hydroprogne caspia_Caspian Tern,0.8766366243362427
+Hyles lineata_White-lined Sphinx,0.041931360960006714
+Hylocichla mustelina_Wood Thrush,0.9203379154205322
+Icteria virens_Yellow-breasted Chat,0.5754672288894653
+Icterus galbula_Baltimore Oriole,0.942707896232605
+Icterus spurius_Orchard Oriole,0.884811282157898
+Ictinia mississippiensis_Mississippi Kite,0.1980794370174408
+Junco hyemalis_Dark-eyed Junco,0.94965660572052
+Lanius ludovicianus_Loggerhead Shrike,0.15916958451271057
+Larus delawarensis_Ring-billed Gull,0.9885574579238892
+Larus fuscus_Lesser Black-backed Gull,0.3620433807373047
+Larus glaucoides_Iceland Gull,0.06633076071739197
+Larus hyperboreus_Glaucous Gull,0.12884196639060974
+Larus marinus_Great Black-backed Gull,0.6094422936439514
+Larus smithsonianus_American Herring Gull,0.9435709714889526
+Leiothlypis celata_Orange-crowned Warbler,0.23967668414115906
+Leiothlypis peregrina_Tennessee Warbler,0.6472984552383423
+Leiothlypis ruficapilla_Nashville Warbler,0.8885326385498047
+Lema daturaphila_Three-lined Potato Beetle,0.05705291032791138
+Leptoglossus occidentalis_Western Conifer Seed Bug,0.26262718439102173
+Lepus americanus_Snowshoe Hare,0.03549066185951233
+Leuconotopicus villosus_Hairy Woodpecker,0.46588563919067383
+Leucophaeus atricilla_Laughing Gull,0.3278154730796814
+Leucophaeus pipixcan_Franklin's Gull,0.10475057363510132
+Lilioceris lilii_Lily Leaf Beetle,0.15892627835273743
+Limnodromus griseus_Short-billed Dowitcher,0.5444037318229675
+Limnodromus scolopaceus_Long-billed Dowitcher,0.13005796074867249
+Limosa fedoa_Marbled Godwit,0.16592687368392944
+Limosa haemastica_Hudsonian Godwit,0.20264512300491333
+Lithobates catesbeianus_American Bullfrog,0.7235698699951172
+Lithobates clamitans_Green Frog,0.8105315566062927
+Lithobates palustris_Pickerel Frog,0.404453307390213
+Lithobates pipiens_Northern Leopard Frog,0.3574189841747284
+Lithobates sylvaticus_Wood Frog,0.5400093197822571
+Lontra canadensis_North American River Otter,0.10657984018325806
+Lophodytes cucullatus_Hooded Merganser,0.9601261615753174
+Loxia curvirostra_Red Crossbill,0.43934133648872375
+Loxia leucoptera_Two-barred Crossbill,0.19167426228523254
+Lucidota atra_Black Firefly,0.09176120162010193
+Lucilia sericata_Common European Greenbottle Fly,0.2128874957561493
+Lycorma delicatula_Spotted Lanternfly,0.09477218985557556
+Lygaeus kalmii_Small Milkweed Bug,0.3350427448749542
+Lymantria dispar_Spongy Moth,0.47350212931632996
+Lynx rufus_Bobcat,0.08836999535560608
+Magicicada septendecim_Pharaoh Cicada,0.03145858645439148
+Malacosoma disstria_Forest Tent Caterpillar Moth,0.3098762035369873
+Mantis religiosa_European Mantis,0.08749547600746155
+Mareca americana_American Wigeon,0.7675507664680481
+Mareca strepera_Gadwall,0.8032199740409851
+Marmota monax_Groundhog,0.6218242645263672
+Meconema thalassinum_Oak Bush-cricket,0.03617757558822632
+Megaceryle alcyon_Belted Kingfisher,0.9993464946746826
+Megarhyssa macrurus_Long-tailed Giant Ichneumonid Wasp,0.039498090744018555
+Megascops asio_Eastern Screech Owl,0.9261387586593628
+Melanerpes carolinus_Red-bellied Woodpecker,0.9862442016601562
+Melanerpes erythrocephalus_Red-headed Woodpecker,0.8817338943481445
+Melanitta americana_Black Scoter,0.2753082513809204
+Melanitta deglandi_White-winged Scoter,0.46150606870651245
+Melanitta perspicillata_Surf Scoter,0.34939461946487427
+Melanoplus bivittatus_Two-striped Grasshopper,0.038241058588027954
+Meleagris gallopavo_Wild Turkey,0.9916713237762451
+Melopsittacus undulatus_Budgerigar,0.030939966440200806
+Melospiza georgiana_Swamp Sparrow,0.9714820384979248
+Melospiza lincolnii_Lincoln's Sparrow,0.5607382655143738
+Melospiza melodia_Song Sparrow,0.9995739459991455
+Mephitis mephitis_Striped Skunk,0.33605802059173584
+Mergus merganser_Common Merganser,0.9154704809188843
+Mergus serrator_Red-breasted Merganser,0.791437029838562
+Merodon equestris_Narcissus Bulb Fly,0.15946829319000244
+Microtus pennsylvanicus_Eastern Meadow Vole,0.09983482956886292
+Mimus polyglottos_Northern Mockingbird,0.9792479276657104
+Mniotilta varia_Black-and-white Warbler,0.9330931901931763
+Molothrus ater_Brown-headed Cowbird,0.9980325698852539
+Monochamus scutellatus_White-spotted Sawyer,0.16410169005393982
+Mustela richardsonii_American Ermine,0.038526684045791626
+Myiarchus crinitus_Great Crested Flycatcher,0.9534189701080322
+Myiopsitta monachus_Monk Parakeet,0.03620713949203491
+Nannopterum auritum_Double-crested Cormorant,0.9885029792785645
+Neogale frenata_Long-tailed Weasel,0.032356053590774536
+Neogale vison_American Mink,0.2530682682991028
+Nicrophorus orbicollis_Roundneck Sexton Beetle,0.11706992983818054
+Noctua pronuba_Large Yellow Underwing,0.3812507092952728
+Notophthalmus viridescens_Eastern Newt,0.5531798601150513
+Numenius phaeopus_Eurasian Whimbrel,0.2741507291793823
+Nyctanassa violacea_Yellow-crowned Night Heron,0.23015081882476807
+Nycticorax nycticorax_Black-crowned Night Heron,0.8239966630935669
+Odocoileus virginianus_White-tailed Deer,0.858810544013977
+Ondatra zibethicus_Muskrat,0.4368974566459656
+Oporornis agilis_Connecticut Warbler,0.10088470578193665
+Ovis aries_Domestic Sheep,0.37724509835243225
+Oxyura jamaicensis_Ruddy Duck,0.8285983800888062
+Pachydiplax longipennis_Blue Dasher,0.3365299701690674
+Pandion haliaetus_Osprey,0.9825037121772766
+Papilio glaucus_Eastern Tiger Swallowtail,0.49885860085487366
+Papilio polyxenes_Black Swallowtail,0.6213870644569397
+Papilio troilus_Spicebush Swallowtail,0.4644123315811157
+Parkesia motacilla_Louisiana Waterthrush,0.8185932636260986
+Parkesia noveboracensis_Northern Waterthrush,0.875710129737854
+Passer domesticus_House Sparrow,0.9906076788902283
+Passer montanus_Eurasian Tree Sparrow,0.04136371612548828
+Passerculus sandwichensis_Savannah Sparrow,0.9734663367271423
+Passerella iliaca_Fox Sparrow,0.1457234025001526
+Passerina caerulea_Blue Grosbeak,0.3105531930923462
+Passerina ciris_Painted Bunting,0.04649287462234497
+Passerina cyanea_Indigo Bunting,0.9343522787094116
+Pavo cristatus_Indian Peafowl,0.04559791088104248
+Pekania pennanti_Fisher,0.08933660387992859
+Pelecanus erythrorhynchos_American White Pelican,0.3922926187515259
+Pelecanus occidentalis_Brown Pelican,0.04283183813095093
+Perdix perdix_Grey Partridge,0.06667470932006836
+Peromyscus leucopus_White-footed Mouse,0.05391135811805725
+Petrochelidon pyrrhonota_American Cliff Swallow,0.9584083557128906
+Phalacrocorax carbo_Great Cormorant,0.040742427110672
+Phalaropus lobatus_Red-necked Phalarope,0.18864718079566956
+Phalaropus tricolor_Wilson's Phalarope,0.4497780203819275
+Phasianus colchicus_Common Pheasant,0.8876596689224243
+Pheucticus ludovicianus_Rose-breasted Grosbeak,0.9505710601806641
+Phyllodesma americana_American Lappet Moth,0.13468381762504578
+Pipilo erythrophthalmus_Eastern Towhee,0.9773479700088501
+Piranga ludoviciana_Western Tanager,0.05521368980407715
+Piranga olivacea_Scarlet Tanager,0.8943063616752625
+Piranga rubra_Summer Tanager,0.2942151427268982
+Platydracus maculosus_Brown Rove Beetle,0.12179973721504211
+Plegadis chihi_White-faced Ibis,0.030633211135864258
+Plegadis falcinellus_Glossy Ibis,0.23429200053215027
+Plethodon glutinosus_Northern Slimy Salamander,0.1112062931060791
+Plodia interpunctella_Indian-Meal Moth,0.06769371032714844
+Pluvialis dominica_American Golden Plover,0.2479875683784485
+Pluvialis squatarola_Grey Plover,0.5838806629180908
+Podiceps auritus_Horned Grebe,0.5170779228210449
+Podiceps grisegena_Red-necked Grebe,0.4424152970314026
+Podiceps nigricollis_Black-necked Grebe,0.06766906380653381
+Podilymbus podiceps_Pied-billed Grebe,0.9651774764060974
+Poecile atricapillus_Black-capped Chickadee,0.987905740737915
+Poecile hudsonicus_Boreal Chickadee,0.0323297381401062
+Polioptila caerulea_Blue-grey Gnatcatcher,0.9427684545516968
+Polistes dominula_European Paper Wasp,0.32306045293807983
+Polistes fuscatus_Northern Paper Wasp,0.5502535700798035
+Polygonia comma_Eastern Comma,0.47871702909469604
+Pooecetes gramineus_Vesper Sparrow,0.887955904006958
+Popillia japonica_Japanese Beetle,0.08451244235038757
+Porzana carolina_Sora,0.8488993644714355
+Prenolepis imparis_American Winter Ant,0.19855090975761414
+Procyon lotor_Common Raccoon,0.6363703608512878
+Progne subis_Purple Martin,0.9205297231674194
+Protonotaria citrea_Prothonotary Warbler,0.5025452375411987
+Pseudacris crucifer_Spring Peeper,0.5028186440467834
+Pyrrharctia isabella_Isabella Tiger Moth,0.5085068941116333
+Quiscalus quiscula_Common Grackle,0.9972357749938965
+Rabdophaga strobiloides_Willow Pinecone Gall Midge,0.14202475547790527
+Rallus elegans_King Rail,0.1135874092578888
+Rallus limicola_Virginia Rail,0.9249866604804993
+Rattus norvegicus_Brown Rat,0.24649584293365479
+Rattus rattus_Black Rat,0.22650566697120667
+Recurvirostra americana_American Avocet,0.2187928557395935
+Regulus satrapa_Golden-crowned Kinglet,0.9053138494491577
+Riparia riparia_Sand Martin,0.9108414053916931
+Rynchops niger_Black Skimmer,0.0398445725440979
+Sayornis phoebe_Eastern Phoebe,0.9839788675308228
+Sceliphron caementarium_Yellow-legged Mud-dauber Wasp,0.17871737480163574
+Sciurus carolinensis_Eastern Gray Squirrel,0.7225993275642395
+Sciurus niger_Eastern Fox Squirrel,0.09023916721343994
+Scolopax minor_American Woodcock,0.8806368112564087
+Sehirus cinctus_White-margined Burrowing Bug,0.09167554974555969
+Seiurus aurocapilla_Ovenbird,0.951335072517395
+Setophaga aestiva_American Yellow Warbler,0.9539852738380432
+Setophaga americana_Northern Parula,0.9109063148498535
+Setophaga caerulescens_Black-throated Blue Warbler,0.7800747156143188
+Setophaga castanea_Bay-breasted Warbler,0.520535409450531
+Setophaga cerulea_Cerulean Warbler,0.7019876837730408
+Setophaga citrina_Hooded Warbler,0.7692350149154663
+Setophaga coronata_Yellow-rumped Warbler,0.9659183025360107
+Setophaga discolor_Prairie Warbler,0.7783175706863403
+Setophaga dominica_Yellow-throated Warbler,0.49833399057388306
+Setophaga fusca_Blackburnian Warbler,0.8607028722763062
+Setophaga magnolia_Magnolia Warbler,0.799263596534729
+Setophaga palmarum_Palm Warbler,0.5598533153533936
+Setophaga pensylvanica_Chestnut-sided Warbler,0.862438440322876
+Setophaga pinus_Pine Warbler,0.963874340057373
+Setophaga ruticilla_American Redstart,0.9139666557312012
+Setophaga striata_Blackpoll Warbler,0.7066799402236938
+Setophaga tigrina_Cape May Warbler,0.6232771873474121
+Setophaga virens_Black-throated Green Warbler,0.91571444272995
+Sialia sialis_Eastern Bluebird,0.9895774126052856
+Sitta canadensis_Red-breasted Nuthatch,0.9883967638015747
+Sitta carolinensis_White-breasted Nuthatch,0.9984637498855591
+Somateria mollissima_Common Eider,0.04376837611198425
+Spatula clypeata_Northern Shoveler,0.8004330396652222
+Spatula discors_Blue-winged Teal,0.8891335725784302
+Sphyrapicus varius_Yellow-bellied Sapsucker,0.911393404006958
+Spinus pinus_Pine Siskin,0.8985143899917603
+Spinus tristis_American Goldfinch,0.9999444484710693
+Spiza americana_Dickcissel,0.5304690599441528
+Spizella pallida_Clay-colored Sparrow,0.6461780667304993
+Spizella passerina_Chipping Sparrow,0.999004602432251
+Spizella pusilla_Field Sparrow,0.9737446904182434
+Spizelloides arborea_American Tree Sparrow,0.13836833834648132
+Stelgidopteryx serripennis_Northern Rough-winged Swallow,0.976233959197998
+Stercorarius parasiticus_Parasitic Jaeger,0.04534730315208435
+Sterna forsteri_Forster's Tern,0.6233653426170349
+Sterna hirundo_Common Tern,0.7050540447235107
+Sterna paradisaea_Arctic Tern,0.051990509033203125
+Sternula antillarum_Least Tern,0.06555715203285217
+Streptopelia decaocto_Eurasian Collared Dove,0.15294378995895386
+Strix varia_Barred Owl,0.9561293125152588
+Sturnella magna_Eastern Meadowlark,0.9840879440307617
+Sturnella neglecta_Western Meadowlark,0.0975845456123352
+Sturnus vulgaris_Common Starling,0.9986803531646729
+Sylvilagus floridanus_Eastern Cottontail,0.7686274647712708
+Tachycineta bicolor_Tree Swallow,0.9965729713439941
+Tamias striatus_Eastern Chipmunk,0.6158221364021301
+Tamiasciurus hudsonicus_American Red Squirrel,0.4360227584838867
+Tenodera sinensis_Chinese Mantis,0.18605834245681763
+Tetraopes tetrophthalmus_Red Milkweed Beetle,0.09723454713821411
+Thryothorus ludovicianus_Carolina Wren,0.9710597395896912
+Thyridopteryx ephemeraeformis_Evergreen Bagworm Moth,0.08994004130363464
+Toxostoma rufum_Brown Thrasher,0.9751328229904175
+Tringa flavipes_Lesser Yellowlegs,0.844001829624176
+Tringa melanoleuca_Greater Yellowlegs,0.9047607183456421
+Tringa semipalmata_Willet,0.4284316897392273
+Tringa solitaria_Solitary Sandpiper,0.891498327255249
+Troglodytes aedon_Northern House Wren,0.9798329472541809
+Troglodytes hiemalis_Winter Wren,0.8922632336616516
+Trypoxylon politum_Organ-pipe Mud-dauber Wasp,0.0483967661857605
+Turdus migratorius_American Robin,0.9998018145561218
+Tyrannus forficatus_Scissor-tailed Flycatcher,0.06200188398361206
+Tyrannus tyrannus_Eastern Kingbird,0.970787763595581
+Tyrannus verticalis_Western Kingbird,0.07734593749046326
+Urocyon cinereoargenteus_Gray Fox,0.08775249123573303
+Ursus americanus_American Black Bear,0.21068739891052246
+Vanessa atalanta_Red Admiral,0.7388168573379517
+Vermivora chrysoptera_Golden-winged Warbler,0.5333521366119385
+Vermivora cyanoptera_Blue-winged Warbler,0.8423437476158142
+Vespa crabro_European Hornet,0.14449435472488403
+Vespula flavopilosa_Downy Yellowjacket,0.030271172523498535
+Vespula germanica_German Yellowjacket,0.19220539927482605
+Vespula maculifrons_Eastern Yellowjacket,0.3524605929851532
+Vespula squamosa_Southern Yellowjacket,0.0325779914855957
+Vireo bellii_Bell's Vireo,0.03279104828834534
+Vireo flavifrons_Yellow-throated Vireo,0.8421030044555664
+Vireo gilvus_Warbling Vireo,0.9603538513183594
+Vireo griseus_White-eyed Vireo,0.6359631419181824
+Vireo olivaceus_Red-eyed Vireo,0.9447931051254272
+Vireo philadelphicus_Philadelphia Vireo,0.44367894530296326
+Vireo solitarius_Blue-headed Vireo,0.8978697061538696
+Vulpes vulpes_Red Fox,0.4777969419956207
+Xanthocephalus xanthocephalus_Yellow-headed Blackbird,0.2919057309627533
+Xylocopa virginica_Eastern Carpenter Bee,0.684612512588501
+Zenaida asiatica_White-winged Dove,0.0977892279624939
+Zenaida macroura_Mourning Dove,0.9993343353271484
+Zonotrichia albicollis_White-throated Sparrow,0.9746707081794739
+Zonotrichia leucophrys_White-crowned Sparrow,0.7478625178337097
