@@ -33,6 +33,9 @@ NP_MODEL_SR_KEY = "model_sr"
 NP_MODEL_PRECISION_KEY = "model_precision"
 NP_MODEL_VERSION_KEY = "model_version"
 
+# CSV bytes written between two updates of the size the progress bar shows.
+_CSV_SIZE_UPDATE_BYTES = 100 * 1024**2
+
 
 class AcousticResultBase(ResultBase):
   """Base container for shared acoustic model result metadata and helpers."""
@@ -305,7 +308,7 @@ class AcousticResultBase(ResultBase):
       block_size_bytes = 0
       total_size_bytes = 0
       collected_size_bytes = 0
-      update_size_every = 1024**2 * 100
+      update_size_every = _CSV_SIZE_UPDATE_BYTES
 
       with tqdm(
         total=len(structured),
@@ -331,7 +334,7 @@ class AcousticResultBase(ResultBase):
               collected_size_bytes = 0
 
               if not silent:
-                pbar.set_postfix({"CSV": f"{total_size_bytes / 1024**2:.0f} MB"})
+                pbar.set_postfix({"CSV": f"{total_size_bytes / 1024**2:.0f} MiB"})
 
         if block:
           f.writelines(block)
@@ -339,7 +342,7 @@ class AcousticResultBase(ResultBase):
 
         if len(structured) > 0 and not silent:
           total_size_bytes += collected_size_bytes
-          pbar.set_postfix({"CSV": f"{total_size_bytes / 1024**2:.0f} MB"})
+          pbar.set_postfix({"CSV": f"{total_size_bytes / 1024**2:.0f} MiB"})
 
   def to_dataframe(self) -> pd.DataFrame:
     """Convert the structured array into a pandas DataFrame."""
@@ -392,7 +395,9 @@ class AcousticResultBase(ResultBase):
       file_size = path.stat().st_size / 1024**2
       original_size = table.nbytes / 1024**2
       compression_ratio = original_size / file_size if file_size > 0 else 0
-      print(f"Parquet file: {file_size:.1f} MB (compression: {compression_ratio:.1f}x)")  # noqa: T201
+      print(  # noqa: T201
+        f"Parquet file: {file_size:.1f} MiB (compression: {compression_ratio:.1f}x)"
+      )
 
   def __iter__(self) -> Iterable[np.ndarray]:
     """Iterate over the structured records via the iterator protocol."""
