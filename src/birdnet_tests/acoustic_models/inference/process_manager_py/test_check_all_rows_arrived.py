@@ -21,6 +21,8 @@ from birdnet.acoustic.inference.process_manager import (
 
 pytestmark = pytest.mark.no_tf
 
+_REPORT_HINT = "This is a bug in birdnet: please report it with the session's log."
+
 
 class _StubManager:
   """Only what `check_all_rows_arrived` touches."""
@@ -54,6 +56,7 @@ def test_rows_short_fail_the_run_with_both_numbers() -> None:
     "Results are missing: 12 segments went to the workers, but results for "
     "only 10 came back."
   ), error
+  assert str(error).endswith(_REPORT_HINT), error
 
 
 def test_every_row_back_leaves_the_run_alone() -> None:
@@ -76,3 +79,4 @@ def test_rows_beyond_the_producers_count_fail_the_run_too() -> None:
   assert "12 segments went to the workers, but results for 13 came back" in str(
     error
   ), error
+  assert str(error).endswith(_REPORT_HINT), error

@@ -890,6 +890,7 @@ class ProcessManager:
         f"{rows_written} segments went to the workers, but results for "
         f"{rows_received} came back. The run fails rather than return them."
       )
+    message += " This is a bug in birdnet: please report it with the session's log."
     self._logger.error(message)
     self.record_run_error(PipelineThreadError(message))
     self._res.processing_resources.cancel_event.set()

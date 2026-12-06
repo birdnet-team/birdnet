@@ -86,6 +86,7 @@ def test_a_run_with_a_result_block_lost_fails_with_both_numbers(
     "Results are missing: 6 segments went to the workers, but results for only "
     "5 came back."
   ), text
+  assert "please report it with the session's log" in text, text
   assert text.count("Please check the logs") == 1, text
 
 
