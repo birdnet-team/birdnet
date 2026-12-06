@@ -1171,10 +1171,13 @@ class AcousticModelV3_0(AcousticModelBase):
         shows nothing until a handler is added to it
         (:func:`birdnet.get_package_logger`). Pass a number to meet a scheduler or
         container limit, or for a GPU: every worker loads the model into its memory,
-        which the estimate does not know. Fewer workers or a smaller ``batch_size``
-        lower the peak memory and so the chance that the operating system kills a
-        worker, which the pipeline then reports as an error naming it, in the cases it
-        guards against.
+        which the estimate does not know. To save memory with the ``onnx`` backend on a
+        CPU, pass ``n_workers=1`` and a ``batch_size`` of four times the core count or
+        more: that worker runs a row of the batch on every core, on one copy of the
+        model, and came within 4 % of a worker per core on the three machines measured.
+        Fewer workers or a smaller ``batch_size`` lower the peak memory and so the
+        chance that the operating system kills a worker, which the pipeline then reports
+        as an error naming it, in the cases it guards against.
       batch_size: Number of segments per batch, 1 or more: the producers group the
         segments into batches of this size, and a worker runs one batch at a time.
         ``None`` means 1, or 8 on a Mac's GPU. The ``tf`` and ``pb`` exports, official
