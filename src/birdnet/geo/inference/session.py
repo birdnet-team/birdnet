@@ -52,7 +52,11 @@ class GeoSessionBase(SessionBase, ABC):
     super().__init__()
 
   def __enter__(self) -> Self:
-    assert not self._is_initialized
+    if self._is_initialized:
+      raise RuntimeError(
+        "This session is already open: 'with session:' cannot be nested. Use the "
+        "open session, or create another one with predict_session(..)."
+      )
 
     self._backend_loader = BackendLoader(
       model_path=self._conf.model_conf.path,
@@ -81,7 +85,10 @@ class GeoSessionBase(SessionBase, ABC):
     return self._backend.copy_from_device(prediction)
 
   def _run(self, run_config: RunConfig) -> GeoPredictionResult:
-    assert self._is_initialized
+    if not self._is_initialized:
+      raise RuntimeError(
+        "This session is not open: call run() inside a 'with session:' block."
+      )
     assert self._backend is not None
 
     if run_config.week is None:
