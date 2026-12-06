@@ -1219,8 +1219,7 @@ class RuntimeWheels(_FactDirective):
     self.env.note_dependency(str(path))
     self.depend(ml)
     head = [[_text("Runtime and install")], *([_text(p[0])] for p in _PLATFORMS)]
-    note = "The Python versions on which each install brings the runtime."
-    return [_table(head, body, title=[_text(note)])]
+    return [_table(head, body)]
 
 
 # Download hosts

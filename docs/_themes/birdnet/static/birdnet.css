@@ -860,6 +860,17 @@ div.highlight-powershell .n {
   color: #0dcaf0;
 }
 
+/* github-dark paints module names in the keyword red and leaves builtins plain. */
+div.highlight-python .nn,
+div.highlight-default .nn {
+  color: inherit;
+}
+
+div.highlight-python .nb,
+div.highlight-default .nb {
+  color: #79c0ff;
+}
+
 .bn-copy {
   position: absolute;
   top: 10px;

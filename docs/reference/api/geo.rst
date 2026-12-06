@@ -31,8 +31,6 @@ predictions (`Sessions`_). Both classes share these defaults:
 .. bn-parameter-defaults::
    :methods: predict
    :classes: GeoModelV3_0
-   :caption: The defaults of :class:`~birdnet.GeoModelV3_0`, which
-      :class:`~birdnet.GeoModelV2_4` shares.
 
 .. versionchanged:: 1.4.0
    ``latitude``, ``longitude`` and ``week`` accept NumPy scalars, such as an
