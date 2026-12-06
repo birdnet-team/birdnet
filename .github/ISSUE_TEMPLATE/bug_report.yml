@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time to file a report. [Report a problem](https://birdnet-team.github.io/birdnet/help/report-a-problem.html) describes what this form asks for.
+        Thanks for taking the time to file a report.
 
         **Check the known causes first.** Search the [troubleshooting page](https://birdnet-team.github.io/birdnet/help/troubleshooting.html) for a distinctive part of the error message and, after an upgrade, read [Upgrading](https://birdnet-team.github.io/birdnet/get-started/upgrading.html). Then rule out the four things that look like bugs but usually are not:
 
@@ -29,7 +29,7 @@ body:
           Linux with Python 3.11 and 3.12, runs its analysis again in each new process. Put the
           calls under the guard.
 
-        Issues are public, and tracebacks, session logs and the output of the scripts can contain
+        Issues are public, and tracebacks, session logs and the output of `pip freeze` can contain
         folder names with your user name: replace what you do not want to share before you submit.
   - type: checkboxes
     id: preflight
@@ -83,12 +83,11 @@ body:
     attributes:
       label: Versions
       description: >
-        Run the script under "Print the versions" on
-        [Report a problem](https://birdnet-team.github.io/birdnet/help/report-a-problem.html#report-a-problem-versions)
-        and paste its output. It does not import birdnet, so it also runs where `import birdnet`
-        fails. Add your install command, such as `pip install "birdnet[tf]"`, and for a checkout of
-        the repository its commit. For a GPU problem, add the output of the script under "Check what
-        the runtimes see" on
+        Paste the output of `python -VV` and `python -m pip freeze` (`uv pip freeze` in an
+        environment made by uv), and name your operating system and processor, such as
+        `Ubuntu 24.04 x86_64`. Add your install command, such as `pip install "birdnet[tf]"`, the
+        `BIRDNET_…` environment variables you set and, for a checkout of the repository, its commit.
+        For a GPU problem, add the output of the script under "Check what the runtimes see" on
         [GPUs](https://birdnet-team.github.io/birdnet/deployment/gpus.html#gpus-install-check).
       render: text
     validations:

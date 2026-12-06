@@ -125,7 +125,7 @@ continues from here.
   the support matrix, backends, result formats, environment variables, the
   `birdnet-benchmark` command, the changelog
 * [Help](https://birdnet-team.github.io/birdnet/help.html): troubleshooting, questions
-  and answers, reporting a problem, contributing
+  and answers, reporting a problem
 
 ## License
 
