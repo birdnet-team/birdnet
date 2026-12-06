@@ -103,7 +103,6 @@ class GeoModelBase(ModelBase):
 
     The results of the model record it as ``model_version``.
     """
-    ...
 
   def predict_session(
     self,

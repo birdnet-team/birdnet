@@ -174,7 +174,6 @@ class SessionBase(ABC):
 
     An acoustic session starts its worker processes; a geo session loads its model.
     """
-    ...
 
   @abstractmethod
   def __exit__(self, *args) -> None:  # noqa: ANN002
@@ -182,7 +181,6 @@ class SessionBase(ABC):
 
     An acoustic session stops its worker processes; a geo session unloads its model.
     """
-    ...
 
   @abstractmethod
   def run(self, *args, **kwargs) -> ResultBase:  # noqa: ANN002, ANN003
@@ -194,7 +192,6 @@ class SessionBase(ABC):
     :meth:`birdnet.AcousticEncodingSession.run` and
     :meth:`birdnet.GeoPredictionSession.run`.
     """
-    ...
 
 
 # The wall clock alone repeats: on Windows before Python 3.13 it advances in
@@ -307,13 +304,11 @@ class ModelBase(ABC):
   @abstractmethod
   def load(cls, *args, **kwargs) -> Self:  # noqa: ANN002, ANN003
     """Internal; use :func:`birdnet.load` or :func:`birdnet.load_perch_v2` instead."""
-    ...
 
   @classmethod
   @abstractmethod
   def load_custom(cls, *args, **kwargs) -> Self:  # noqa: ANN002, ANN003
     """Internal; custom models are loaded with :func:`birdnet.load_custom`."""
-    ...
 
   @classmethod
   @abstractmethod

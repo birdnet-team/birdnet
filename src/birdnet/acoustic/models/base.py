@@ -198,37 +198,31 @@ class AcousticModelBase(ModelBase, ABC):
   @abstractmethod
   def get_sig_fmin(cls) -> int:
     """Return the lowest frequency, in Hz, that ``bandpass_fmin`` accepts."""
-    ...
 
   @classmethod
   @abstractmethod
   def get_sig_fmax(cls) -> int:
     """Return the highest frequency, in Hz, that ``bandpass_fmax`` accepts."""
-    ...
 
   @classmethod
   @abstractmethod
   def get_sample_rate(cls) -> int:
     """Return the sample rate, in Hz, that every input is resampled to."""
-    ...
 
   @classmethod
   @abstractmethod
   def get_segment_size_s(cls) -> float:
     """Return the length, in seconds, of the segments analyzed."""
-    ...
 
   @classmethod
   @abstractmethod
   def get_segment_size_samples(cls) -> int:
     """Return the length of a segment in samples at ``get_sample_rate()``."""
-    ...
 
   @classmethod
   @abstractmethod
   def get_embeddings_dim(cls) -> int:
     """Return the number of values in one embedding that ``encode`` returns."""
-    ...
 
   @abstractmethod
   def predict(self, *args, **kwargs) -> AcousticPredictionResultBase:  # noqa: ANN002, ANN003
