@@ -33,6 +33,9 @@ NP_MODEL_SR_KEY = "model_sr"
 NP_MODEL_PRECISION_KEY = "model_precision"
 NP_MODEL_VERSION_KEY = "model_version"
 
+# CSV bytes written between two updates of the size the progress bar shows.
+_CSV_SIZE_UPDATE_BYTES = 100 * 1024**2
+
 
 class AcousticResultBase(ResultBase):
   """Base container for shared acoustic model result metadata and helpers."""
@@ -305,7 +308,7 @@ class AcousticResultBase(ResultBase):
       block_size_bytes = 0
       total_size_bytes = 0
       collected_size_bytes = 0
-      update_size_every = 1024**2 * 100
+      update_size_every = _CSV_SIZE_UPDATE_BYTES
 
       with tqdm(
         total=len(structured),

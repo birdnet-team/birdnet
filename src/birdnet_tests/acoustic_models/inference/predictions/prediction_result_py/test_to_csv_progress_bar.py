@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import re
 from pathlib import Path
 from typing import Any
 
@@ -39,6 +40,38 @@ def test_progress_bar_reaches_the_row_count(
   (bar,) = bars
   assert bar.n == bar.total == len(result.to_structured_array())
   assert bar.postfix == _flushed_size(out, buffer_size_kb)
+
+
+def test_the_size_is_updated_while_the_rows_are_written(
+  tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+  shown: list[str] = []
+
+  class RecordingBar(tqdm):
+    def set_postfix(
+      self,
+      ordered_dict: dict[str, str] | None = None,
+      refresh: bool = True,
+      **kwargs: Any,  # noqa: ANN401
+    ) -> None:
+      assert ordered_dict is not None
+      shown.append(ordered_dict["CSV"])
+      super().set_postfix(ordered_dict, refresh, **kwargs)
+
+  def recording_tqdm(*args: Any, **kwargs: Any) -> tqdm:  # noqa: ANN401
+    return RecordingBar(*args, file=io.StringIO(), **kwargs)
+
+  monkeypatch.setattr(result_base, "tqdm", recording_tqdm)
+  # An update with every flushed block; by default one per 100 MiB of CSV.
+  monkeypatch.setattr(result_base, "_CSV_SIZE_UPDATE_BYTES", 1024)
+  result = create_file_prediction_result(
+    n_files=2, duration_s=3000, top_k=5, segment_duration_s=3.0, overlap_duration_s=0.0
+  )
+
+  result.to_csv(tmp_path / "predictions.csv", buffer_size_kb=1)
+
+  assert len(shown) > 2
+  assert all(re.fullmatch(r"\d+ MiB", size) for size in shown)
 
 
 def test_empty_result_shows_no_size(
