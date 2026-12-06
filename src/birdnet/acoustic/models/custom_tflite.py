@@ -63,22 +63,37 @@ LEGACY_V2_4_PREDICTION_INDICES: dict[int, tuple[str, int]] = {
 
 @dataclass(frozen=True)
 class CustomTFLiteInfo:
-  """What `birdnet.inspect_custom_tflite` reports about a custom classifier.
+  """What :func:`birdnet.inspect_custom_tflite` reports about a classifier file.
+
+  .. versionadded:: 1.2.0
+
+  .. versionchanged:: 1.4.0
+     Reports ``input_samples``.
 
   Attributes:
-    version: The BirdNET model the classifier was trained on ("2.4" or "3.0").
-    mode: "append" when the official species precede the custom ones in the
-      output, "replace" when the output holds the custom species only.
-    n_species: Width of the prediction output, i.e. the length its labels file
-      must have.
-    applies_sigmoid: True when the sigmoid is applied inside the graph
-      (every 3.0 export); False when the output holds logits (the 2.4 exports),
-      which the prediction session turns into scores itself.
-    supports_encoding: Whether the file exposes the backbone's embeddings, so
-      `encode(..)` works on it.
-    input_samples: Length of the audio input in samples when the file fixes it,
-      or None when it takes any length. A 3.0 classifier with a fixed input runs
-      only with ``segment_size_s=3.0``.
+    version: The BirdNET release the classifier was trained on, ``"2.4"`` or
+      ``"3.0"``, read from the input length and the embeddings width.
+    mode: ``"append"`` when the official classes precede the custom ones in the
+      output, ``"replace"`` when the output holds the custom classes only. Told
+      apart by the output width: more classes than the official model of that
+      version outputs (:meth:`birdnet.AcousticModelV2_4.get_n_classes`,
+      :meth:`birdnet.AcousticModelV3_0.get_n_classes`) means ``"append"``, so a
+      replace classifier with more classes than that is reported as ``"append"``.
+    n_species: The number of output classes, which is the number of lines the
+      labels file must have; for an append classifier it includes the official
+      classes.
+    applies_sigmoid: ``True`` for a 3.0 export, which applies the sigmoid itself
+      and outputs scores; ``False`` for a 2.4 export, which outputs logits that
+      :meth:`birdnet.AcousticModelV2_4.predict` turns into scores with its
+      default ``apply_sigmoid=True``. It follows from ``version``: the file is
+      not examined for a sigmoid.
+    supports_encoding: ``True`` when the file exposes the embeddings, which
+      the encoding methods of the model, such as
+      :meth:`birdnet.AcousticModelV3_0.encode`, need; prediction works either
+      way.
+    input_samples: The number of audio samples the input takes when the file
+      fixes it, or ``None`` when it takes any length. A 3.0 classifier with a
+      fixed input runs only with ``segment_size_s=3.0``.
   """
 
   version: ACOUSTIC_MODEL_VERSIONS

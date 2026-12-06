@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import os
 from abc import abstractmethod
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterator, Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal
 
@@ -38,7 +38,7 @@ _CSV_SIZE_UPDATE_BYTES = 100 * 1024**2
 
 
 class AcousticResultBase(ResultBase):
-  """Base container for shared acoustic model result metadata and helpers."""
+  """Members shared by the prediction and encoding results of the acoustic models."""
 
   def __init__(
     self,
@@ -111,51 +111,100 @@ class AcousticResultBase(ResultBase):
 
   @property
   def segment_duration_s(self) -> float:
-    """Segment duration as configured on the inference pipeline."""
+    """Length in seconds of the segments passed to the model.
+
+    The model's segment length, or the ``segment_size_s`` of a BirdNET 3.0 run.
+    Each segment covers ``segment_duration_s * speed`` seconds of the recording.
+    """
     return float(self._segment_duration_s[0])
 
   @property
   def overlap_duration_s(self) -> float:
-    """Overlap duration between sliding windows in seconds."""
+    """Overlap in seconds of consecutive segments, the run's ``overlap_duration_s``.
+
+    Measured before ``speed`` applies, like ``segment_duration_s``: consecutive
+    segments share ``overlap_duration_s * speed`` seconds of the recording.
+    """
     return float(self._overlap_duration_s[0])
 
   @property
   def speed(self) -> float:
-    """Speed multiplier that was applied to the inputs."""
+    """Speed factor of the run, the ``speed`` option.
+
+    Each segment covers ``segment_duration_s * speed`` seconds of the recording.
+    """
     return float(self._speed[0])
 
   @property
   def inputs(self) -> np.ndarray:
-    """Identifiers for each input processed by the result."""
+    """Identifiers of the inputs, in the order of the first axis of every array.
+
+    A file result holds the absolute path of each file as a string (dtype
+    ``<U``), made absolute but not resolved; each path appears once, whatever the
+    order the files and folders were given in. The paths are sorted as
+    :class:`pathlib.Path` objects, folder by folder and case-insensitively on
+    Windows, which can differ from sorting the strings, so match files by value,
+    not by position. An array result holds the 0-based index of each array in the
+    order the arrays were given, in the smallest unsigned integer dtype that holds
+    them. The ``input`` column of every export holds these values.
+    """
     return self._inputs
 
   @property
   def n_inputs(self) -> int:
-    """Number of inputs in the result payload."""
+    """Number of inputs, ``len(inputs)``, unprocessable inputs included."""
     return self._inputs.shape[0]
 
   @property
   def input_durations(self) -> np.ndarray:
-    """Durations of each input in seconds."""
+    """Duration of each input in seconds, aligned with ``inputs``.
+
+    ``0.0`` for a file that could not be opened as audio. float32, or float64 when
+    an input of the run is longer than 2**24 s; the results passed to
+    ``on_file_complete`` store float32. A result that birdnet 1.6.0 or older saved
+    can hold float16, which rounds a duration between 1024 and 2048 s to a whole
+    second (shorter ones more finely), and an ``end_time`` clipped to the duration
+    carries that rounding.
+
+    .. versionchanged:: next
+       A run stores float32 at least; it stored float16 when no input was longer
+       than 2048 s.
+    """
     return self._input_durations
 
   @property
   def model_fmin(self) -> int:
-    """Lower bound of the model's bandpass filter."""
+    """Lowest ``bandpass_fmin`` in Hz that the model accepts.
+
+    The ``get_sig_fmin()`` of the model, not the ``bandpass_fmin`` of the run,
+    which the result does not record.
+    """
     return int(self._model_fmin[0])
 
   @property
   def model_fmax(self) -> int:
-    """Upper bound of the model's bandpass filter."""
+    """Highest ``bandpass_fmax`` in Hz that the model accepts.
+
+    The ``get_sig_fmax()`` of the model, not the ``bandpass_fmax`` of the run,
+    which the result does not record.
+    """
     return int(self._model_fmax[0])
 
   @property
   def model_sr(self) -> int:
-    """Sampling rate expected by the model."""
+    """Sample rate in Hz that the inputs were resampled to, ``get_sample_rate()``."""
     return int(self._model_sr[0])
 
   @property
   def hop_duration_s(self) -> float:
+    """Distance in seconds of the recording between consecutive segment starts.
+
+    ``(segment_duration_s - overlap_duration_s) * speed``: segment ``j`` of an
+    input starts at ``j * float(hop_duration_s)``. A NumPy floating-point scalar
+    whose dtype follows the stored settings, ``numpy.float16(3.0)`` with the
+    defaults, so convert it with ``float()``: under NumPy 2, ``j * hop_duration_s``
+    with a Python ``int`` stays float16, which rounds it above 2,048 s at that hop.
+    """
     return get_hop_duration_s(
       self._segment_duration_s[0], self._overlap_duration_s[0], self._speed[0]
     )
@@ -192,11 +241,6 @@ class AcousticResultBase(ResultBase):
 
   @property
   def memory_size_MiB(self) -> float:
-    """Memory usage for the base result metadata.
-
-    Returns:
-      float: Memory used by metadata buffers in mebibytes.
-    """
     return super().memory_size_MiB + (
       (
         self._inputs.nbytes
@@ -345,7 +389,18 @@ class AcousticResultBase(ResultBase):
           pbar.set_postfix({"CSV": f"{total_size_bytes / 1024**2:.0f} MiB"})
 
   def to_dataframe(self) -> pd.DataFrame:
-    """Convert the structured array into a pandas DataFrame."""
+    """Return the rows of ``to_structured_array()`` as a pandas DataFrame.
+
+    Same columns and row order; the numeric columns keep their dtypes, and the
+    ``input`` column of a file result and the ``species_name`` column hold
+    strings. The ``embedding`` column of an encoding result holds one Python list
+    of ``emb_dim`` floats per row, which is slow to build and large for many rows;
+    ``embeddings``, ``to_arrow_table()`` and ``to_parquet()`` keep the values in
+    arrays.
+
+    Returns:
+      One row per row of ``to_structured_array()``, with a default index.
+    """
     import pandas as pd
 
     structured = self.to_structured_array()
@@ -369,7 +424,31 @@ class AcousticResultBase(ResultBase):
     compression_level: int | None = None,
     silent: bool = False,
   ) -> None:
-    """Write the contents to disk as an Arrow Parquet file."""
+    """Write the table of ``to_arrow_table()`` to an Apache Parquet file.
+
+    The file keeps the columns, their types and the schema metadata of
+    ``to_arrow_table()``, so its values keep their full precision. An existing
+    file is overwritten; a missing folder is not created. When the codec rejects
+    ``compression_level``, no file is left at ``path``, not even one that existed
+    before. Unless ``silent``, three status lines are printed to stdout, the last
+    one with the file size in MiB and the ratio of the table's in-memory size to
+    the file size.
+
+    Args:
+      path: File to write; its name must end in ``.parquet``, in lowercase.
+      compression: Codec that compresses the column data; ``"none"`` stores them
+        uncompressed.
+      compression_level: Level of the codec, in the codec's own range (-1 to 9
+        for ``"gzip"``); ``None`` uses its default. ``"none"`` and ``"snappy"``
+        take no level.
+      silent: ``True`` prints nothing.
+
+    Raises:
+      ValueError: ``path`` does not end in ``.parquet`` (nothing is written), or
+        ``compression_level`` is set for ``"none"`` or ``"snappy"``.
+      OSError: ``compression_level`` lies outside -1 to 9 for ``"gzip"``.
+      FileNotFoundError: The folder of ``path`` does not exist.
+    """
     import pyarrow.parquet as pq
 
     path = Path(path)
@@ -399,6 +478,9 @@ class AcousticResultBase(ResultBase):
         f"Parquet file: {file_size:.1f} MiB (compression: {compression_ratio:.1f}x)"
       )
 
-  def __iter__(self) -> Iterable[np.ndarray]:
-    """Iterate over the structured records via the iterator protocol."""
+  def __iter__(self) -> Iterator[np.void]:
+    """Iterate over the rows of ``to_structured_array()``, each a ``numpy.void``.
+
+    The whole array is built when the iteration starts.
+    """
     yield from self.to_structured_array()
