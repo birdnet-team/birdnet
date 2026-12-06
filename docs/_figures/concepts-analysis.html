@@ -1,0 +1,109 @@
+<figure class="bn-fig">
+  <svg class="bn-fig-wide" viewBox="0 0 632 344" role="img"
+    aria-label="How an acoustic analysis runs. In your process, predict or run
+    starts the run. Producer processes read each input, mix it to mono, cut it
+    into segments, resample them and write batches into a ring buffer in shared
+    memory. Worker processes, each with its own copy of the model, run the model
+    on one batch at a time and send the results back to your process, where the
+    calling thread writes them into the result.">
+    <rect class="bn-fig-you" x="0" y="0" width="632" height="148" rx="14"/>
+    <text class="bn-fig-band" x="12" y="24">Your process</text>
+    <rect class="bn-fig-box" x="12" y="36" width="186" height="98" rx="10"/>
+    <text class="bn-fig-name" x="24" y="61">predict(…), run(…)</text>
+    <text class="bn-fig-text" x="24" y="83">opens a session or uses</text>
+    <text class="bn-fig-text" x="24" y="101">an open one, and starts</text>
+    <text class="bn-fig-text" x="24" y="119">the run</text>
+    <rect class="bn-fig-box" x="434" y="36" width="186" height="98" rx="10"/>
+    <text class="bn-fig-title" x="446" y="61">Result</text>
+    <text class="bn-fig-text" x="446" y="83">the calling thread writes</text>
+    <text class="bn-fig-text" x="446" y="101">the results into the</text>
+    <text class="bn-fig-text" x="446" y="119">result arrays</text>
+
+    <rect class="bn-fig-proc" x="0" y="172" width="632" height="172" rx="14"/>
+    <text class="bn-fig-band" x="12" y="196">Processes birdnet starts</text>
+    <rect class="bn-fig-box bn-fig-back" x="18" y="214" width="186" height="116" rx="10"/>
+    <rect class="bn-fig-box" x="12" y="208" width="186" height="116" rx="10"/>
+    <text class="bn-fig-title" x="24" y="233">Producers</text>
+    <text class="bn-fig-tag" x="186" y="233" text-anchor="end">n_producers</text>
+    <text class="bn-fig-text" x="24" y="255">read an input, mix it to</text>
+    <text class="bn-fig-text" x="24" y="273">mono, cut segments,</text>
+    <text class="bn-fig-text" x="24" y="291">resample them, group</text>
+    <text class="bn-fig-text" x="24" y="309">them into batches</text>
+    <rect class="bn-fig-box" x="223" y="217" width="186" height="98" rx="10"/>
+    <text class="bn-fig-title" x="235" y="242">Ring buffer</text>
+    <text class="bn-fig-text" x="235" y="264">slots in shared</text>
+    <text class="bn-fig-text" x="235" y="282">memory, one batch of</text>
+    <text class="bn-fig-text" x="235" y="300">segments each</text>
+    <rect class="bn-fig-box bn-fig-back" x="440" y="214" width="186" height="116" rx="10"/>
+    <rect class="bn-fig-box" x="434" y="208" width="186" height="116" rx="10"/>
+    <text class="bn-fig-title" x="446" y="233">Workers</text>
+    <text class="bn-fig-tag" x="608" y="233" text-anchor="end">n_workers</text>
+    <text class="bn-fig-text" x="446" y="255">each holds its own copy</text>
+    <text class="bn-fig-text" x="446" y="273">of the model and runs it</text>
+    <text class="bn-fig-text" x="446" y="291">on one batch at a time</text>
+
+    <line class="bn-fig-line" x1="180" y1="134" x2="180" y2="199"/>
+    <polygon class="bn-fig-head" points="174,198 186,198 180,208"/>
+    <text class="bn-fig-label" x="170" y="164" text-anchor="end">inputs</text>
+    <line class="bn-fig-line" x1="204" y1="266" x2="214" y2="266"/>
+    <polygon class="bn-fig-head" points="213,260 213,272 223,266"/>
+    <line class="bn-fig-line" x1="409" y1="266" x2="425" y2="266"/>
+    <polygon class="bn-fig-head" points="424,260 424,272 434,266"/>
+    <line class="bn-fig-line" x1="602" y1="208" x2="602" y2="143"/>
+    <polygon class="bn-fig-head" points="596,144 608,144 602,134"/>
+    <text class="bn-fig-label" x="592" y="164" text-anchor="end">results</text>
+  </svg>
+  <svg class="bn-fig-narrow" viewBox="0 0 340 702" role="img"
+    aria-label="How an acoustic analysis runs. In your process, predict or run
+    starts the run. Producer processes read each input, mix it to mono, cut it
+    into segments, resample them and write batches into a ring buffer in shared
+    memory. Worker processes, each with its own copy of the model, run the model
+    on one batch at a time and send the results back to your process, where the
+    calling thread writes them into the result.">
+    <rect class="bn-fig-you" x="0" y="0" width="340" height="130" rx="12"/>
+    <text class="bn-fig-band" x="16" y="24">Your process</text>
+    <rect class="bn-fig-box" x="16" y="36" width="302" height="80" rx="10"/>
+    <text class="bn-fig-name" x="30" y="61">predict(…), run(…)</text>
+    <text class="bn-fig-text" x="30" y="83">opens a session or uses an</text>
+    <text class="bn-fig-text" x="30" y="101">open one, and starts the run</text>
+
+    <rect class="bn-fig-proc" x="0" y="154" width="340" height="394" rx="12"/>
+    <text class="bn-fig-band" x="16" y="178">Processes birdnet starts</text>
+    <rect class="bn-fig-box bn-fig-back" x="22" y="196" width="302" height="98" rx="10"/>
+    <rect class="bn-fig-box" x="16" y="190" width="302" height="98" rx="10"/>
+    <text class="bn-fig-title" x="30" y="215">Producers</text>
+    <text class="bn-fig-tag" x="304" y="215" text-anchor="end">n_producers</text>
+    <text class="bn-fig-text" x="30" y="237">read an input, mix it to mono,</text>
+    <text class="bn-fig-text" x="30" y="255">cut segments, resample them,</text>
+    <text class="bn-fig-text" x="30" y="273">group them into batches</text>
+    <rect class="bn-fig-box" x="16" y="322" width="302" height="80" rx="10"/>
+    <text class="bn-fig-title" x="30" y="347">Ring buffer</text>
+    <text class="bn-fig-text" x="30" y="369">slots in shared memory,</text>
+    <text class="bn-fig-text" x="30" y="387">one batch of segments each</text>
+    <rect class="bn-fig-box bn-fig-back" x="22" y="436" width="302" height="98" rx="10"/>
+    <rect class="bn-fig-box" x="16" y="430" width="302" height="98" rx="10"/>
+    <text class="bn-fig-title" x="30" y="455">Workers</text>
+    <text class="bn-fig-tag" x="304" y="455" text-anchor="end">n_workers</text>
+    <text class="bn-fig-text" x="30" y="477">each holds its own copy of</text>
+    <text class="bn-fig-text" x="30" y="495">the model and runs it on one</text>
+    <text class="bn-fig-text" x="30" y="513">batch at a time</text>
+
+    <rect class="bn-fig-you" x="0" y="572" width="340" height="130" rx="12"/>
+    <text class="bn-fig-band" x="16" y="596">Your process</text>
+    <rect class="bn-fig-box" x="16" y="608" width="302" height="80" rx="10"/>
+    <text class="bn-fig-title" x="30" y="633">Result</text>
+    <text class="bn-fig-text" x="30" y="655">the calling thread writes the</text>
+    <text class="bn-fig-text" x="30" y="673">results into the result arrays</text>
+
+    <line class="bn-fig-line" x1="300" y1="116" x2="300" y2="181"/>
+    <polygon class="bn-fig-head" points="294,180 306,180 300,190"/>
+    <text class="bn-fig-label" x="290" y="146" text-anchor="end">inputs</text>
+    <line class="bn-fig-line" x1="300" y1="294" x2="300" y2="313"/>
+    <polygon class="bn-fig-head" points="294,312 306,312 300,322"/>
+    <line class="bn-fig-line" x1="300" y1="402" x2="300" y2="421"/>
+    <polygon class="bn-fig-head" points="294,420 306,420 300,430"/>
+    <line class="bn-fig-line" x1="300" y1="534" x2="300" y2="599"/>
+    <polygon class="bn-fig-head" points="294,598 306,598 300,608"/>
+    <text class="bn-fig-label" x="290" y="564" text-anchor="end">results</text>
+  </svg>
+</figure>

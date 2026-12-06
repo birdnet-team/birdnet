@@ -1,6 +1,6 @@
 """On a GPU the V3.0 model returns the scores the onnx model returns on the CPU.
 
-One case per backend and precision the README lists for a GPU. A case skips
+One case per backend and precision the support matrix lists for a GPU. A case skips
 where TensorFlow sees no GPU or its runtime has no GPU build installed.
 """
 
