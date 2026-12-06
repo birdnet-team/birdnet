@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>birdnet documentation</title>
+</head>
+<body>
+    <p id="message">Page not found.</p>
+    <p id="version-home" hidden><a href="/birdnet/stable/">Go to the start page of this version</a></p>
+    <p><a id="home" href="/birdnet/stable/">Go to the documentation of the current release</a></p>
+    <!-- Works without JavaScript and before the first release, when /stable/
+         does not exist yet. -->
+    <p><a href="/birdnet/dev/">Development documentation</a></p>
+    <script>
+        // Before versioning the docs lived at the site root, so an old deep link like
+        // /birdnet/quick_start.html is sent to the same page in the default version.
+        (function () {
+            "use strict";
+            var base = "/birdnet/";
+            var message = document.getElementById("message");
+            var home = document.getElementById("home");
+            if (location.pathname.indexOf(base) !== 0) return;
+            var rest = location.pathname.slice(base.length);
+            var inVersion = rest.match(/^(stable|dev|v[0-9][^/]*)(?:\/(.*))?$/);
+            var versionHome = document.getElementById("version-home");
+            if (inVersion) {
+                versionHome.querySelector("a").href = base + inVersion[1] + "/";
+                versionHome.hidden = false;
+            }
+
+            function pick(versions) {
+                if (!versions || !versions.length) return null;
+                var paths = versions.map(function (e) {
+                    return e.path;
+                });
+                if (paths.indexOf("stable") !== -1) return "stable";
+                for (var i = 0; i < paths.length; i++) {
+                    if (paths[i].charAt(0) === "v") return paths[i];
+                }
+                return paths[0];
+            }
+
+            function go(target, path) {
+                location.replace(
+                    base + target + "/" + path + location.search + location.hash
+                );
+            }
+
+            fetch(base + "versions.json")
+                .then(function (r) {
+                    return r.ok ? r.json() : null;
+                })
+                .then(function (versions) {
+                    var target = pick(versions);
+                    if (target) home.href = base + target + "/";
+                    if (inVersion) {
+                        // Only a missing stable/ (before the first release) moves on;
+                        // any other version stays here, as redirecting again would loop.
+                        if (inVersion[1] === "stable" && target && target !== "stable") {
+                            return go(target, inVersion[2] || "");
+                        }
+                        // Also reached from the banner, so the wording names no choice.
+                        var name = inVersion[1];
+                        (versions || []).forEach(function (e) {
+                            if (e.path === name || (e.aliases || []).indexOf(name) !== -1) name = e.name;
+                        });
+                        message.textContent = "This page does not exist in the documentation of " + name + ".";
+                        versionHome.querySelector("a").textContent = "Go to the start page of " + name;
+                        return;
+                    }
+                    target = target || "stable";
+                    // A page the default version lacks may exist in dev, as a page
+                    // the README of main links before its release does.
+                    return fetch(base + target + "/" + rest, { method: "HEAD" })
+                        .then(function (r) {
+                            if (r.ok || target === "dev") return r.ok;
+                            return fetch(base + "dev/" + rest, { method: "HEAD" }).then(
+                                function (d) {
+                                    if (d.ok) target = "dev";
+                                    return true;
+                                }
+                            );
+                        })
+                        .catch(function () {})
+                        .then(function () {
+                            go(target, rest);
+                        });
+                })
+                .catch(function () {
+                    if (!inVersion) go("stable", rest);
+                });
+        })();
+    </script>
+</body>
+</html>

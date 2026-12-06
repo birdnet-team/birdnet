@@ -113,8 +113,8 @@ def test_pb_on_gpu_names_the_way_out_while_onednn_is_on() -> None:
 
   assert out.returncode != 0, (
     "geo 3.0 pb ran on a GPU with TF_ENABLE_ONEDNN_OPTS=1: either this TensorFlow "
-    "was built without oneDNN, or #167 is gone from it and the caveat in the "
-    "README and in docs/models.rst can go"
+    "was built without oneDNN, or #167 is gone from it and the caveat in "
+    "docs/deployment/gpus.rst and docs/reference/backends.rst can go"
   )
   errors = [line for line in out.stderr.splitlines() if line.startswith("RuntimeError")]
   assert len(errors) == 1, out.stderr
