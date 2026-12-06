@@ -1,14 +1,17 @@
 """Which model `birdnet-benchmark` loads, and that it runs the one it loaded.
 
 The models are stand-ins: what is pinned is the dispatch from the command's
-options to the loader and to `predict`.
+options to the loader and to `predict`, and the start method it records.
 """
 
+import multiprocessing
 from argparse import Namespace
 from typing import Any
 
 import pytest
 
+from birdnet.core.start_method import resolve_start_method
+from birdnet.globals import ENV_VAR_START_METHOD
 from birdnet_benchmark import cli
 
 pytestmark = pytest.mark.no_tf
@@ -17,6 +20,7 @@ pytestmark = pytest.mark.no_tf
 class _Model:
   def __init__(self) -> None:
     self.predict_kwargs: dict[str, Any] | None = None
+    self.session_start_method: str | None = None
 
   def get_sig_fmin(self) -> int:
     return 0
@@ -26,6 +30,8 @@ class _Model:
 
   def predict(self, inputs: object, **kwargs: Any) -> str:  # noqa: ANN401
     self.predict_kwargs = kwargs
+    # What a session created here would use.
+    self.session_start_method = resolve_start_method()
     return "output"
 
 
@@ -107,3 +113,24 @@ def test_the_tf_backend_gets_its_library(
   [(args, kwargs, _)] = loaded
   assert args == ("acoustic", "2.4", "tf")
   assert kwargs == {"precision": "fp16", "library": "litert"}
+
+
+def test_the_start_method_is_the_one_the_session_resolves(
+  loaded: list[tuple[tuple, dict, _Model]],
+  saved: list[cli.BenchmarkResultContainer],
+  monkeypatch: pytest.MonkeyPatch,
+) -> None:
+  # A Linux process that has fixed no method: the session uses spawn, while the
+  # global method reads as the platform default.
+  monkeypatch.delenv(ENV_VAR_START_METHOD, raising=False)
+  monkeypatch.setattr(
+    multiprocessing,
+    "get_start_method",
+    lambda allow_none=False: None if allow_none else "fork",
+  )
+
+  cli.run_benchmark_from_ns(_options())
+
+  [(_, _, model)] = loaded
+  [container] = saved
+  assert container.start_method == model.session_start_method == "spawn"

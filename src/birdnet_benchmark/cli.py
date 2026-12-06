@@ -1,6 +1,5 @@
 import json
 import logging
-import multiprocessing
 import os
 import platform
 import sys
@@ -22,6 +21,7 @@ from birdnet.acoustic.inference.core.prediction.prediction_result import (
 )
 from birdnet.acoustic.models.base import AcousticModelBase
 from birdnet.core.backends import litert_installed, tf_installed
+from birdnet.core.start_method import resolve_start_method
 from birdnet.globals import (
   ACOUSTIC_MODEL_VERSION_V2_4,
   LIBRARY_TFLITE,
@@ -49,6 +49,11 @@ from birdnet_benchmark.argparse_helper import (
 
 CUSTOM_SPECIES = None
 
+NO_SEGMENT_ANALYZED = (
+  "birdnet-benchmark: no segment was analyzed, most likely because no input could "
+  "be read as audio, so no benchmark statistics were written."
+)
+
 
 def run_benchmark() -> None:
   args: list[str] = sys.argv[1:]
@@ -68,8 +73,19 @@ def run_benchmark_from_args(args: list[str]) -> None:
 
   os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
 
+  ns: Namespace = build_parser().parse_args(args)
+  if ns.workers is None:
+    ns.workers = psutil.cpu_count(logical=False) or 4
+  run_benchmark_from_ns(ns)
+
+
+def build_parser() -> ArgumentParser:
+  """Return the parser of ``birdnet-benchmark``; building it has no side effects."""
   parser = ArgumentParser(
-    # formatter_class=argparse.ArgumentDefaultsHelpFormatter(prod, max_help_position=40)
+    prog="birdnet-benchmark",
+    description=(
+      "Run an acoustic model on audio files and report its throughput and memory use."
+    ),
   )
 
   parser.add_argument(
@@ -86,7 +102,6 @@ def run_benchmark_from_args(args: list[str]) -> None:
     "--model-version",
     type=str,
     choices=VALID_ACOUSTIC_MODEL_VERSIONS,
-    metavar="VERSION",
     help=(
       "acoustic model version: 2.4 runs on the tf and pb backends, 3.0 also on "
       f"onnx and pt (default: {ACOUSTIC_MODEL_VERSION_V2_4})"
@@ -99,8 +114,10 @@ def run_benchmark_from_args(args: list[str]) -> None:
     "--backend",
     type=str,
     choices=VALID_MODEL_BACKENDS,
-    metavar="BACKEND",
-    help=f"use this backend (default: {MODEL_BACKEND_TF})",
+    help=(
+      "backend that runs the model: tf runs on the CPU only, onnx and pt need "
+      f"version 3.0 (default: {MODEL_BACKEND_TF})"
+    ),
     default=MODEL_BACKEND_TF,
   )
 
@@ -108,8 +125,11 @@ def run_benchmark_from_args(args: list[str]) -> None:
     "--tf-library",
     type=str,
     choices=VALID_LIBRARY_TYPES,
-    metavar="TF-LIBRARY",
-    help=f"use this tensorflow library (default: {LIBRARY_TFLITE})",
+    help=(
+      "interpreter of the tf backend: tflite (part of TensorFlow) or litert (the "
+      "ai-edge-litert package); the other backends ignore it "
+      f"(default: {LIBRARY_TFLITE})"
+    ),
     default=LIBRARY_TFLITE,
   )
 
@@ -117,8 +137,10 @@ def run_benchmark_from_args(args: list[str]) -> None:
     "--precision",
     type=str,
     choices=VALID_MODEL_PRECISIONS,
-    metavar="PRECISION",
-    help=f"model precision (default: {MODEL_PRECISION_FP32})",
+    help=(
+      "precision of the model file: fp16 exists for the tf and onnx backends, int8 "
+      f"only for 2.4 on tf (default: {MODEL_PRECISION_FP32})"
+    ),
     default=MODEL_PRECISION_FP32,
   )
 
@@ -137,9 +159,10 @@ def run_benchmark_from_args(args: list[str]) -> None:
     type=parse_positive_integer,
     metavar="WORKERS",
     help=(
-      "number of workers to use for processing (default: number of physical CPU cores)"
+      "number of worker processes that run the model (default: the number of "
+      "physical cores, or 4 if it cannot be determined)"
     ),
-    default=psutil.cpu_count(logical=False) or 4,
+    default=None,
   )
 
   parser.add_argument(
@@ -147,7 +170,10 @@ def run_benchmark_from_args(args: list[str]) -> None:
     "--top-k",
     type=parse_positive_integer,
     metavar="K",
-    help="number of top K species to return for each audio segment (default: 5)",
+    help=(
+      "number of classes kept per segment, those with the highest scores among the "
+      "classes that pass -c (default: 5)"
+    ),
     default=5,
   )
 
@@ -164,7 +190,8 @@ def run_benchmark_from_args(args: list[str]) -> None:
     "--half-precision",
     action="store_true",
     help=(
-      "use half-precision (float16) for model inference (slower but uses less memory)"
+      "store the scores as float16: the model's outputs are cast after inference, "
+      "which itself runs at the precision of the model file (see --precision)"
     ),
     default=False,
   )
@@ -176,10 +203,10 @@ def run_benchmark_from_args(args: list[str]) -> None:
     nargs="+",
     metavar="DEVICE",
     help=(
-      "device(s) to use for processing (GPUs need the pb, onnx or pt backend), e.g.,"
-      " 'CPU', 'GPU', 'GPU:0', 'GPU:1', ...,  (default: 'CPU'); either string or list"
-      " of strings, latter is useful for multi-GPU setups, the first GPU will be used "
-      "for the first producer, the second for the second producer, etc."
+      "device of the workers, such as CPU, GPU, GPU:0 or GPU:1 (GPUs need the pb, "
+      "onnx or pt backend): one value for all workers, or one value per worker, in "
+      "which case their number must equal --workers; with --use-perch the first "
+      "value must be CPU or GPU (default: CPU)"
     ),
     default=["CPU"],
   )
@@ -198,7 +225,11 @@ def run_benchmark_from_args(args: list[str]) -> None:
     "--confidence",
     type=parse_float,
     metavar="THRESHOLD",
-    help="default confidence threshold for species detection (default: 0.1)",
+    help=(
+      "minimum score a class needs in a segment to be reported; with --use-perch "
+      "it is a logit, since Perch's outputs are not passed through a sigmoid "
+      "(default: 0.1)"
+    ),
     default=0.1,
   )
 
@@ -207,9 +238,8 @@ def run_benchmark_from_args(args: list[str]) -> None:
     type=parse_non_negative_integer,
     metavar="RATIO",
     help=(
-      "amount of additional buffer capacity to keep ahead of the workers, expressed "
-      "as a ratio of the amount of workers, i.e., 0 means no prefetching, 1 means one "
-      "additional slot per worker, 2 means two additional slots per worker, etc. "
+      "batches per worker that the producers may prepare ahead, 0 for none, so the "
+      "buffer between producers and workers holds WORKERS * (1 + RATIO) batches "
       "(default: 1)"
     ),
     default=1,
@@ -219,19 +249,24 @@ def run_benchmark_from_args(args: list[str]) -> None:
     "--speed",
     type=parse_positive_float,
     metavar="SPEED",
-    help="speed factor for audio processing (default: 1.0)",
+    help=(
+      "factor by which the recordings are sped up before the analysis, so that each "
+      "segment covers SPEED times the segment length of a recording (default: 1.0)"
+    ),
     default=1.0,
   )
 
   parser.add_argument(
     "--show-stats",
     type=str,
-    choices=["no", "minimal", "progress", "benchmark"],
-    metavar="SHOW_STATS",
+    choices=["progress", "benchmark"],
     help=(
-      "show statistics during processing; 'no' means no statistics, 'minimal' means "
-      "only minimal statistics, 'progress' means progress bar and minimal statistics, "
-      "'benchmark' means progress bar and detailed statistics (default: 'benchmark')"
+      "either choice prints a status line about once per second and writes "
+      "benchmark_stats.json and benchmark_stats.txt to the acoustic-benchmarks "
+      "folder in birdnet's app data folder, replacing the last run's; at the end, "
+      "progress prints a short summary; benchmark prints a detailed one and saves "
+      "the run's statistics, results and log in a session folder there; statistics "
+      "cannot be turned off, since the command reads them (default: benchmark)"
     ),
     default="benchmark",
   )
@@ -239,13 +274,14 @@ def run_benchmark_from_args(args: list[str]) -> None:
   parser.add_argument(
     "--use-perch",
     action="store_true",
-    help="use the Perch v2 model for benchmarking instead of a BirdNET model "
-    "[only available with the Protobuf backend]",
+    help=(
+      "benchmark the Perch v2 model instead of a BirdNET model; needs -b pb and "
+      "--precision fp32, and ignores -m and --tf-library"
+    ),
     default=False,
   )
 
-  ns: Namespace = parser.parse_args(args)
-  run_benchmark_from_ns(ns)
+  return parser
 
 
 @dataclass
@@ -253,6 +289,7 @@ class BenchmarkResultContainer:
   ns: Namespace
   model: AcousticModelBase
   apply_sigmoid: bool
+  start_method: str
   output: AcousticPredictionResultBase | None = None
   stats: AcousticProgressStats | None = None
 
@@ -286,7 +323,10 @@ def run_benchmark_from_ns(ns: Namespace) -> None:
       **load_kwargs,
     )
 
-  result_container = BenchmarkResultContainer(ns, model, apply_sigmoid)
+  # Resolved as the session resolves it: the global start method can differ.
+  result_container = BenchmarkResultContainer(
+    ns, model, apply_sigmoid, resolve_start_method()
+  )
 
   show_stats_fn = partial(show_progress_stats, result_container=result_container)
   result_container.output = model.predict(
@@ -343,7 +383,8 @@ def show_progress_stats(
       ]
     )
   else:
-    output_msg_fields.append("W: loading model...")
+    # Only the closing update of a run in which no worker finished a batch.
+    output_msg_fields.append("W: no batch analyzed")
 
   output_msg_fields.extend(
     [
@@ -369,6 +410,15 @@ def save_statistics(result_container: BenchmarkResultContainer) -> None:
   stats = result_container.stats
   output = result_container.output
   model = result_container.model
+
+  # A run without an analyzed batch closes with none of these.
+  if (
+    stats.worker_stats is None
+    or stats.speed_xrt is None
+    or stats.speed_seg_per_s is None
+  ):
+    print(NO_SEGMENT_ANALYZED, file=sys.stderr)  # noqa: T201
+    raise SystemExit(1)
 
   output_folder = get_benchmark_dir("acoustic", "predictions")
 
@@ -420,7 +470,7 @@ def save_statistics(result_container: BenchmarkResultContainer) -> None:
 
   # software stats
   sw_stats = OrderedDict()
-  sw_stats["start_method"] = multiprocessing.get_start_method()
+  sw_stats["start_method"] = result_container.start_method
   sw_stats["os"] = f"{platform.system()} {platform.release()}"
   sw_stats["python_version"] = platform.python_version()
   sw_stats["python_implementation"] = platform.python_implementation()
@@ -453,7 +503,6 @@ def save_statistics(result_container: BenchmarkResultContainer) -> None:
   result_json["backend"] = backend_stats
 
   # processing stats
-  assert stats.speed_xrt is not None
   proc_stats = OrderedDict()
   proc_stats["wall_time_s"] = stats.wall_time_s
   proc_stats["wall_time_hhmmss"] = str(timedelta(seconds=stats.wall_time_s))
@@ -461,7 +510,7 @@ def save_statistics(result_container: BenchmarkResultContainer) -> None:
   proc_stats["speed_rtf"] = 1 / stats.speed_xrt
   proc_stats["speed_seg_per_s"] = stats.speed_seg_per_s
   proc_stats["cpu_usage_max_pct"] = stats.cpu_usage_max_pct
-  proc_stats["memory_usage_max_MiB"] = stats.memory_usage_MiB
+  proc_stats["memory_usage_max_MiB"] = stats.memory_usage_max_MiB
   proc_stats["processed_segments"] = stats.processed_segments
   proc_stats["processed_batches"] = stats.processed_batches
 
@@ -483,7 +532,6 @@ def save_statistics(result_container: BenchmarkResultContainer) -> None:
   proc_prod["median_flush_ms"] = stats.producer_stats.flush_ms
   proc_stats["producer"] = proc_prod
 
-  assert stats.worker_stats is not None
   proc_worker = OrderedDict()
   proc_worker["speed_xrt"] = stats.worker_stats.speed_xrt
   proc_worker["speed_rtf"] = 1 / stats.worker_stats.speed_xrt
@@ -500,8 +548,9 @@ def save_statistics(result_container: BenchmarkResultContainer) -> None:
   result_json["processing"] = proc_stats
 
   output_stats = OrderedDict()
-  output_stats["file_size_MiB"] = output.memory_size_MiB
+  output_stats["memory_size_MiB"] = output.memory_size_MiB
   output_stats["n_unprocessable_inputs"] = len(output.unprocessable_inputs)
+  result_json["output"] = output_stats
 
   stats_json_path = output_folder / "benchmark_stats.json"
   with stats_json_path.open("w", encoding="utf8") as f:
@@ -528,13 +577,13 @@ def save_statistics(result_container: BenchmarkResultContainer) -> None:
     f"Memory usage:\n"
     f"  Program: {proc_stats['memory_usage_max_MiB']:.2f} M (total max)\n"
     # f"  Buffer: {bmm.mem_shm_size_total_MiB:.2f} M (shared memory)\n"
-    f"  Result: {output_stats['file_size_MiB']:.2f} M (NumPy)\n"
+    f"  Result: {output_stats['memory_size_MiB']:.2f} M (NumPy)\n"
     f"Performance:\n"
     f"  {proc_stats['speed_xrt']:.0f} x real-time (RTF: {proc_stats['speed_rtf']:.8f})\n"  # noqa: E501
-    f"  {proc_stats['speed_seg_per_s']:.0f} segments/s "  # ({bmm.speed_total_audio_per_second} audio/s)\n"  # noqa: E501
+    f"  {proc_stats['speed_seg_per_s']:.0f} segments/s\n"
     f"Worker performance:\n"
     f"  {proc_worker['speed_xrt']:.0f} x real-time (RTF: {proc_worker['speed_rtf']:.8f})\n"  # noqa: E501
-    f"  {proc_worker['speed_seg_per_s']:.0f} segments/s"  #  ({bmm.speed_worker_total_audio_per_second} audio/s)\n"  # noqa: E501
+    f"  {proc_worker['speed_seg_per_s']:.0f} segments/s\n"
   )
 
   stats_human_readable_out = output_folder / "benchmark_stats.txt"
