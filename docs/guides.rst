@@ -17,13 +17,8 @@ Guides
    guides/perch
    guides/large-datasets
 
-The tasks of an analysis, for everyone who runs birdnet on their recordings: from the
-files it reads to scores, species lists, segments, embeddings, locations, custom
-classifiers, Perch v2 and one script for a large dataset. Each guide shows complete
-scripts that you can run. For runs that take hours, the section :doc:`/apps` shows how
-to :doc:`keep a session open </apps/sessions>`, :doc:`report progress </apps/progress>`,
-:doc:`receive each file's result </apps/per-file-results>` and
-:doc:`handle errors </apps/errors>`.
+One page per task of an analysis, each with complete scripts. For runs that take hours,
+:doc:`/apps` shows sessions, progress, per-file results and error handling.
 
 .. container:: bn-cards
 
@@ -31,82 +26,74 @@ to :doc:`keep a session open </apps/sessions>`, :doc:`report progress </apps/pro
 
       :doc:`/guides/analyze-recordings`
 
-      Which files a call reads, in which order the result lists them, and what happens
-      to short, long, multichannel and unreadable files.
+      Which files a call reads, and what happens to short, long and unreadable ones.
 
    .. container:: bn-card
 
       :doc:`/guides/results`
 
-      Read the result arrays correctly, export them to tables and files, save and
-      reload a result, and find the inputs that could not be read.
+      Read the result arrays, export them, and save and reload a result.
 
    .. container:: bn-card
 
       :doc:`/guides/scores`
 
-      What the scores of each model mean, and how thresholds, ``top_k`` and species
-      lists decide which classes a result keeps.
+      What the scores mean, and how thresholds and ``top_k`` decide what a result
+      keeps.
 
    .. container:: bn-card
 
       :doc:`/guides/species-lists`
 
-      The labels and languages of each model, and how to build a species list that
-      matches the labels exactly.
+      The labels and languages of each model, and species lists that match them.
 
    .. container:: bn-card
 
       :doc:`/guides/segments`
 
-      How a recording is cut into segments, what segment length, overlap, speed and
-      band-pass change, and how the times of a result map back to it.
+      Segment length, overlap, speed and band-pass, and how result times map back.
 
    .. container:: bn-card
 
       :doc:`/guides/audio-arrays`
 
-      Analyze NumPy arrays from a recorder, a stream or another library, in the layout
-      that birdnet reads.
+      Analyze NumPy arrays from a recorder, a stream or another library.
 
    .. container:: bn-card
 
       :doc:`/guides/embeddings`
 
-      Compute one embedding per segment for clustering, search and training
-      classifiers, and store the embeddings of large runs.
+      Compute one embedding per segment for clustering, search and training, and
+      store them.
 
    .. container:: bn-card
 
       :doc:`/guides/geo`
 
-      Predict the species expected at a location and week, for one location or many,
-      set the threshold and export the species.
+      Predict the species expected at a location and week, and export them.
 
    .. container:: bn-card
 
       :doc:`/guides/location-filter`
 
-      Keep only the species expected at the place and week of a recording, in a
-      BirdNET 3.0 or BirdNET 2.4 analysis.
+      Keep only the species expected at the place and week of a recording.
 
    .. container:: bn-card
 
       :doc:`/guides/custom-classifiers`
 
       Load custom classifier exports, PyTorch and ONNX models and copies of official
-      model files, and check them before a run.
+      model files.
 
    .. container:: bn-card
 
       :doc:`/guides/perch`
 
-      Load Google's Perch v2, choose logits, scores or softmax values, read its labels
-      and compute its embeddings.
+      Load Google's Perch v2, choose logits or scores, and read its labels.
 
    .. container:: bn-card
 
       :doc:`/guides/large-datasets`
 
-      One script for thousands of recordings that shows progress, saves each file's
-      detections, resumes after a stop and sets aside unreadable files.
+      One script for thousands of recordings that saves each file's detections and
+      resumes after a stop.

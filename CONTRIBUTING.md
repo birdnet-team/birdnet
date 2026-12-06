@@ -94,6 +94,10 @@ Python, NumPy, pandas and PyArrow from their sites, so it needs network access, 
 `BIRDNET_DOCS_INVENTORIES` names a folder with copies (`python.inv`, `numpy.inv`,
 `pandas.inv`, `pyarrow.inv`).
 
+- **Short pages.** A page shows the main path: the call, one example and the few facts
+  that change what the reader does. It teaches no general tooling (virtual
+  environments, shells), repeats no table in prose, and states a rule that another page
+  owns in one clause with a link.
 - **Generated tables.** Facts the code holds are rendered from it, never written by
   hand. The directives in `docs/_ext/bn_facts.py`:
   - `bn-support-matrix`: every combination of model, version and backend that `load`,
@@ -123,9 +127,7 @@ Python, NumPy, pandas and PyArrow from their sites, so it needs network access, 
   names the files whose `next` must become the release number. In the same release, the
   section "Development version" of `docs/get-started/upgrading.rst` becomes a section
   like the ones below it: heading `birdnet 1.7.0`, label `upgrading-1-7-0` in place of
-  `upgrading-next` (also in the table at the top of the page, where the link text
-  "development version" becomes `1.7.0`), first line
-  `` From 1.6.0; every change is in the :ref:`changelog <changelog-v1-7-0>`. ``
+  `upgrading-next`, without its first line.
 - **Moved pages.** A page that is renamed or removed gets an entry in `bn_redirects` in
   `docs/conf.py`, from its old docname to its new page, so that old links forward. An
   entry `"old#fragment"` in `docs/redirect_anchors.json` forwards one heading of a

@@ -12,10 +12,9 @@ Deployment
    deployment/clusters
    deployment/edge
 
-For running birdnet on large datasets and on machines other than your own: size workers
-and memory, measure throughput, use GPUs, prepare the model cache for offline machines,
-and run on clusters, in containers and on small devices. The script that analyzes a
-large dataset is in the guides: :doc:`/guides/large-datasets`.
+Run birdnet on large datasets and on other machines: size workers and memory, measure
+throughput, use GPUs, prepare the model cache, and run on clusters and small devices.
+The script for a large dataset is in :doc:`/guides/large-datasets`.
 
 .. container:: bn-cards
 

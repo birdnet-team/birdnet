@@ -15,10 +15,7 @@ Reference
    reference/cli
    reference/changelog
 
-The exact contracts to look up while you write code or read an error: the public API,
-the facts of each model, the supported combinations, backends and devices, result
-formats, the pipeline of an analysis, the model cache, environment variables, the
-benchmark command and the changelog.
+The exact contracts to look up while you write code or read an error.
 
 .. container:: bn-cards
 
@@ -26,68 +23,62 @@ benchmark command and the changelog.
 
       :doc:`/reference/api`
 
-      Every public function, class, type and constant of birdnet, with signatures,
-      defaults and the exceptions that each call raises.
+      Every public function, class, type and constant, with signatures, defaults and
+      exceptions.
 
    .. container:: bn-card
 
       :doc:`/reference/models`
 
-      The classes, input, embeddings, labels, file releases, licenses and citation of
-      each model that birdnet runs.
+      Classes, input, embeddings, labels, releases, licenses and citation of each
+      model.
 
    .. container:: bn-card
 
       :doc:`/reference/support-matrix`
 
-      Every combination of model, version, backend and precision that the loaders
-      accept, with the runtime it needs and its limits.
+      Every combination of model, version, backend and precision, with its runtime and
+      limits.
 
    .. container:: bn-card
 
       :doc:`/reference/backends`
 
-      What each backend runs on, the full grammar of the ``device`` argument, and how a
-      worker uses threads and batches.
+      What each backend runs on, the ``device`` grammar, threads and batches.
 
    .. container:: bn-card
 
       :doc:`/reference/result-formats`
 
-      Every export of a result, field by field, the time and dtype rules, and what a
-      result does not record.
+      Every export of a result, field by field, and what a result does not record.
 
    .. container:: bn-card
 
       :doc:`/reference/pipeline`
 
-      The processes, threads and shared memory of an acoustic session, its time limits
-      and ordering guarantees, and the files it writes.
+      The processes, shared memory, time limits and files of an acoustic session.
 
    .. container:: bn-card
 
       :doc:`/reference/cache`
 
-      Where the model cache is, what it holds, how birdnet checks and downloads its
-      files, and what is safe to delete.
+      Where the model cache is, what it holds, downloads, locks and what is safe to
+      delete.
 
    .. container:: bn-card
 
       :doc:`/reference/environment`
 
-      The environment variables that birdnet reads, depends on and sets, with their
-      values, when each is read and what it does.
+      The environment variables that birdnet reads and sets.
 
    .. container:: bn-card
 
       :doc:`/reference/cli`
 
-      The options, exit codes, status line, summaries and files of the
-      ``birdnet-benchmark`` command.
+      Options, exit codes, output and files of ``birdnet-benchmark``.
 
    .. container:: bn-card
 
       :doc:`/reference/changelog`
 
-      The notable changes of each release, newest first, as ``CHANGELOG.md`` records
-      them.
+      The notable changes of each release, newest first.

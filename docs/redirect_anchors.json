@@ -7,7 +7,7 @@
   "quick_start#predict-species-with-a-custom-species-list": "guides/species-lists#species-lists-filter",
   "quick_start#show-model-download-progress": "apps/downloads",
   "quick_start#use-a-different-model-version-or-backend": "get-started/choose-a-model",
-  "setup#tensorflow-backends": "get-started/installation#installation-tensorflow",
+  "setup#tensorflow-backends": "reference/support-matrix#support-matrix-geo-3-0-tf",
   "setup#cuda-support": "deployment/gpus#gpus-install-pb",
   "setup#pytorch-backend-v3-0": "get-started/installation#installation-extras",
   "setup#ensure-reproducibility": "get-started/installation#installation-extras",

@@ -1199,7 +1199,6 @@ class RuntimeWheels(_FactDirective):
     ml = _module("birdnet.model_loader")
     wheel_minors = _mapping(ml, "_WHEEL_MINORS")
     body = []
-    unmarked = []
     for runtime, package, extra, requirement_extra in _WHEEL_ROWS:
       requirements = [
         r
@@ -1209,8 +1208,6 @@ class RuntimeWheels(_FactDirective):
       if not requirements:
         where = "the base install" if extra is None else f"[{extra}]"
         raise _FactError(f"pyproject.toml does not request {package} in {where}")
-      if all(r.marker is None for r in requirements):
-        unmarked.append((extra, package))
       found = _requested(requirements, minors, wheel_minors.get(package))
       counts = Counter(spec for cells in found for spec in cells.values())
       usual = counts.most_common(1)[0][0] if counts else ""
@@ -1222,23 +1219,8 @@ class RuntimeWheels(_FactDirective):
     self.env.note_dependency(str(path))
     self.depend(ml)
     head = [[_text("Runtime and install")], *([_text(p[0])] for p in _PLATFORMS)]
-    title: Inline = [
-      _text(
-        "The Python versions for which each install requests the runtime, from the "
-        "dependency markers of this release: what pip is asked for, not what it "
-        "resolves."
-      )
-    ]
-    for extra, package in unmarked:
-      title += [
-        _text(" "),
-        _code(f"birdnet[{extra}]"),
-        _text(
-          f" sets no marker; its row shows the Python versions with {package} "
-          "wheels, as this release records them."
-        ),
-      ]
-    return [_table(head, body, title=title)]
+    note = "The Python versions on which each install brings the runtime."
+    return [_table(head, body, title=[_text(note)])]
 
 
 # Download hosts
