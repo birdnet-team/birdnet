@@ -68,7 +68,7 @@ def get_float_dtype(max_value: float) -> DTypeLike:
   """
   Magnitude-based: returns the smallest float dtype whose range covers max_value.
   Use for bulk arrays where memory matters and per-element
-  rounding is acceptable (e.g. lists of file durations).
+  rounding is acceptable.
   """
   if max_value <= 2**11:
     return np.float16

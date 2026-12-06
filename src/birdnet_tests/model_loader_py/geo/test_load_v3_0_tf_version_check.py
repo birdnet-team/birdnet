@@ -10,7 +10,7 @@ from birdnet.core.backends import tf_installed
 from birdnet.geo.models.v3_0.model import GeoModelV3_0
 from birdnet.geo.models.v3_0.tf import GeoTFDownloaderV3_0
 from birdnet.model_loader import load, load_custom
-from birdnet_tests.helper import ensure_tf_2_19_or_2_18
+from birdnet_tests.helper import ensure_tf_2_19_or_2_18, fake_version_info
 
 
 class _PastValidation(Exception):
@@ -67,6 +67,48 @@ def test_unsupported_tf_is_rejected_before_download(
   _set_tf_version(monkeypatch, version)
   with pytest.raises(RuntimeError, match=r"requires TensorFlow 2\.18 or 2\.19"):
     entry(tmp_path)
+
+
+@ENTRIES
+def test_the_refusal_names_every_backend_that_runs_the_model(
+  monkeypatch: pytest.MonkeyPatch, tmp_path: Path, entry: Callable[[Path], None]
+) -> None:
+  _set_tf_version(monkeypatch, "2.22.0")
+  with pytest.raises(RuntimeError) as exc_info:
+    entry(tmp_path)
+
+  message = str(exc_info.value)
+  assert "load('geo', '3.0', 'pb', ...)" in message
+  assert "'onnx' or 'pt'" in message
+
+
+@pytest.mark.parametrize(
+  ("minor", "intel_mac", "no_wheels_for"),
+  [
+    (12, False, None),
+    (13, False, "Python 3.13"),
+    (14, False, "Python 3.14"),
+    (12, True, "macOS x86_64"),
+  ],
+)
+def test_the_refusal_says_where_no_supported_tf_installs(
+  monkeypatch: pytest.MonkeyPatch,
+  tmp_path: Path,
+  minor: int,
+  intel_mac: bool,
+  no_wheels_for: str | None,
+) -> None:
+  _set_tf_version(monkeypatch, "2.22.0")
+  monkeypatch.setattr(sys, "version_info", fake_version_info(3, minor))
+  monkeypatch.setattr(geo_tf, "check_is_intel_macos", lambda: intel_mac)
+  with pytest.raises(RuntimeError) as exc_info:
+    _load(tmp_path)
+
+  message = str(exc_info.value)
+  if no_wheels_for is None:
+    assert "2.18 or 2.19, but '2.22.0' is installed" in message
+  else:
+    assert f"2.18 or 2.19, which have no wheels for {no_wheels_for}, but" in message
 
 
 @ENTRIES

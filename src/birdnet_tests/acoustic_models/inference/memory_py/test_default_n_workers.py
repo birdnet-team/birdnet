@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 import birdnet.acoustic.inference.memory as memory
+import birdnet.core.backends as backends
 from birdnet_tests.fake_acoustic_backend import fake_predict_session
 
 pytestmark = pytest.mark.no_tf
@@ -124,7 +125,50 @@ def test_a_gpu_gets_the_default_of_the_cpu(
 ) -> None:
   """A worker per core, fitted to the host's memory: the device's is not known."""
   _simulate(monkeypatch, 1024)
+  monkeypatch.setattr(backends, "mac_machine", lambda: None)
   session = fake_predict_session(tmp_path, n_workers=None, device="GPU:1")
+  assert session._conf.processing_conf.workers == 3
+
+
+@pytest.mark.parametrize("device", ["GPU", "GPU:0"])
+def test_a_macs_gpu_gets_one_worker(
+  tmp_path: Path,
+  monkeypatch: pytest.MonkeyPatch,
+  caplog: pytest.LogCaptureFixture,
+  device: str,
+) -> None:
+  _simulate(monkeypatch, 10**6)
+  monkeypatch.setattr(backends, "mac_machine", lambda: "arm64")
+  monkeypatch.setattr(
+    memory,
+    "estimate_worker_bytes",
+    lambda *_a, on_mac_gpu=False, **_k: (700 if on_mac_gpu else 200) * _MIB,
+  )
+  with caplog.at_level(logging.INFO, logger="birdnet"):
+    session = fake_predict_session(tmp_path, n_workers=None, device=device)
+  assert session._conf.processing_conf.workers == 1
+  decisions = [
+    r for r in caplog.records if "n_workers defaulted to 1" in r.getMessage()
+  ]
+  assert len(decisions) == 1
+  assert "about 700 MiB" in decisions[0].getMessage()
+
+
+def test_a_macs_cpu_keeps_the_default_of_the_cpu(
+  tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+  _simulate(monkeypatch, 10**6)
+  monkeypatch.setattr(backends, "mac_machine", lambda: "arm64")
+  session = fake_predict_session(tmp_path, n_workers=None)
+  assert session._conf.processing_conf.workers == 32
+
+
+def test_an_explicit_count_is_kept_on_a_macs_gpu(
+  tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+  _simulate(monkeypatch, 10**6)
+  monkeypatch.setattr(backends, "mac_machine", lambda: "arm64")
+  session = fake_predict_session(tmp_path, n_workers=3, device="GPU")
   assert session._conf.processing_conf.workers == 3
 
 

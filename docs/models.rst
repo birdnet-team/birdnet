@@ -141,9 +141,11 @@ Geo model (species range model) V3.0
 
 The model's ``.tflite`` files contain select TensorFlow ops, so the ``tf`` backend
 requires TensorFlow 2.18 or 2.19 and is not available via ``ai_edge_litert``
-(``library="litert"``); the interpreters of TensorFlow 2.20 and 2.21 no longer
-run select TensorFlow ops.
-On other TensorFlow versions use ``pb``, ``onnx`` or ``pt``.
+(``library="litert"``); the interpreters of TensorFlow 2.20 to 2.22 no longer
+run select TensorFlow ops. TensorFlow 2.18 and 2.19 have wheels for Python 3.12
+and older only, and none for macOS x86_64.
+On other TensorFlow versions, and wherever those two cannot be installed, use
+``pb``, ``onnx`` or ``pt``.
 
 The ``pb`` backend runs on a GPU only while TensorFlow's oneDNN optimizations are
 off: set ``TF_ENABLE_ONEDNN_OPTS=0`` before TensorFlow is imported

@@ -8,6 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from birdnet.core import backends
 from birdnet.core.backends import set_gpu_device_tf
 
 
@@ -17,9 +18,30 @@ def test_no_gpu_is_reported_with_the_way_out(monkeypatch: pytest.MonkeyPatch) ->
   # The lookup pins the device through the environment; restored afterwards.
   monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "")
   monkeypatch.setattr(tf.config, "list_physical_devices", lambda kind: [])
+  monkeypatch.setattr(backends, "mac_machine", lambda: None)
 
   with pytest.raises(ValueError, match=r"No GPU found!.*birdnet\[and-cuda\]"):
     set_gpu_device_tf("GPU", memory_growth=True)
+
+
+@pytest.mark.parametrize("machine", ["arm64", "x86_64"])
+def test_no_gpu_on_a_mac_is_reported_without_cuda(
+  monkeypatch: pytest.MonkeyPatch, machine: str
+) -> None:
+  import tensorflow as tf
+
+  monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "")
+  monkeypatch.setattr(tf.config, "list_physical_devices", lambda kind: [])
+  monkeypatch.setattr(backends, "mac_machine", lambda: machine)
+
+  with pytest.raises(ValueError) as raised:
+    set_gpu_device_tf("GPU", memory_growth=True)
+
+  message = str(raised.value)
+  assert message.startswith("No GPU found! TensorFlow lists none on this Mac.")
+  assert "the 'onnx' backend runs the acoustic 3.0 model" in message, message
+  assert "device='CPU'" in message, message
+  assert "cuda" not in message.lower(), message
 
 
 def test_memory_growth_is_set_before_the_logical_devices_are_listed(

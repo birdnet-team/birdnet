@@ -16,10 +16,9 @@ body:
           and set `BIRDNET_APP_DATA` to a persistent path in ephemeral environments.
         - **Missing `libsndfile`.** Audio loading needs the system library
           (`apt-get install libsndfile1` / `brew install libsndfile` / `choco install libsndfile`).
-        - **Using a TensorFlow-only path without TensorFlow.** TensorFlow is an optional extra. On
-          Python 3.14 only the TF-free surface exists (`onnx`/`pt` backends, and `tf` via
-          `library="litert"`), and on Python 3.15 only the `pt` backend; the other paths raise a
-          friendly error there by design.
+        - **Using a TensorFlow-only path without TensorFlow.** TensorFlow is an optional extra
+          (`pip install birdnet[tf]`), and on Python 3.15 only the `pt` backend exists; the other
+          paths raise a friendly error there by design.
   - type: checkboxes
     id: preflight
     attributes:
@@ -61,7 +60,7 @@ body:
     id: python
     attributes:
       label: Python version
-      description: 3.14 is the TensorFlow-free surface only; 3.15 runs the pt backend only.
+      description: 3.15 runs the pt backend only.
       options:
         - "3.11"
         - "3.12"

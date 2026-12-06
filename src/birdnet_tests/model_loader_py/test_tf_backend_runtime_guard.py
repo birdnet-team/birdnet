@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 from ordered_set import OrderedSet
 
+import birdnet.geo.models.v3_0.tf as geo_tf
 import birdnet.model_loader as ml
 from birdnet.acoustic.models.v2_4.model import AcousticModelV2_4
 from birdnet.acoustic.models.v2_4.tf import AcousticTFBackendFP32V2_4
@@ -203,6 +204,83 @@ def test_pb_message_offers_tf_backend_with_litert_when_installed(
 ) -> None:
   with pytest.raises(ValueError, match=r"'tf' backend with library='litert'"):
     load("acoustic", "2.4", "pb")
+
+
+@pytest.mark.parametrize(
+  ("minor", "intel_mac", "no_wheels_for"),
+  [(12, False, None), (14, False, "Python 3.14"), (12, True, "macOS x86_64")],
+)
+def test_geo_v3_0_tf_message_names_the_tensorflow_the_backend_needs(
+  monkeypatch: pytest.MonkeyPatch,
+  _no_tf: None,
+  _litert: None,
+  _onnxruntime: None,
+  minor: int,
+  intel_mac: bool,
+  no_wheels_for: str | None,
+) -> None:
+  fake_wheels(monkeypatch, minor)
+  monkeypatch.setattr(geo_tf, "check_is_intel_macos", lambda: intel_mac)
+  with pytest.raises(ValueError) as exc_info:
+    load("geo", "3.0", "tf")
+
+  message = str(exc_info.value)
+  needs = "this backend needs TensorFlow 2.18 or 2.19"
+  if no_wheels_for is None:
+    assert f"{needs}; 'pip install birdnet[tf]' installs another version" in message
+  else:
+    assert f"{needs}, which have no wheels for {no_wheels_for}; " in message
+  # Following that advice would end in the backend's refusal of the version.
+  assert "Install it with 'pip install birdnet[tf]'" not in message
+  assert "with the 'pb' backend" in message
+  assert "litert" not in message
+  assert "birdnet.load('geo', '3.0', 'onnx')" in message
+
+
+def test_load_custom_geo_v3_0_tf_message_names_the_tensorflow_too(
+  monkeypatch: pytest.MonkeyPatch, _no_tf: None, tmp_path: Path
+) -> None:
+  fake_wheels(monkeypatch, 14)
+  monkeypatch.setattr(geo_tf, "check_is_intel_macos", lambda: False)
+  species = tmp_path / "species.txt"
+  species.write_text("a\n", encoding="utf-8")
+  with pytest.raises(
+    ValueError, match=r"this backend needs TensorFlow 2\.18 or 2\.19, which have no"
+  ):
+    load_custom("geo", "3.0", "tf", tmp_path, species)
+
+
+def test_geo_v3_0_tf_message_without_tensorflow_wheels_offers_no_litert(
+  monkeypatch: pytest.MonkeyPatch, _no_tf: None, _litert: None, _onnxruntime: None
+) -> None:
+  fake_wheels(monkeypatch, 20, {"tensorflow": range(11, 15)})
+  with pytest.raises(ValueError) as exc_info:
+    load("geo", "3.0", "tf")
+
+  message = str(exc_info.value)
+  assert "TensorFlow had no wheels for Python 3.20 when" in message
+  assert "litert" not in message
+  assert "birdnet.load('geo', '3.0', 'onnx')" in message
+
+
+@pytest.mark.parametrize(
+  ("model_type", "version", "backend"),
+  [("geo", "3.0", "pb"), ("geo", "2.4", "tf"), ("acoustic", "3.0", "tf")],
+)
+def test_other_models_and_backends_keep_the_install_advice(
+  monkeypatch: pytest.MonkeyPatch,
+  _no_tf: None,
+  model_type: str,
+  version: str,
+  backend: str,
+) -> None:
+  fake_wheels(monkeypatch, 14)
+  with pytest.raises(ValueError) as exc_info:
+    load(model_type, version, backend)
+
+  message = str(exc_info.value)
+  assert "Install it with 'pip install birdnet[tf]'" in message
+  assert "2.18 or 2.19" not in message
 
 
 def test_message_suggests_installing_litert_when_not_installed(

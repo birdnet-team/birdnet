@@ -21,7 +21,7 @@ The analysis pipeline processes **recordings** with five logically distinct comp
 Parallelisation and Resource Management
 ---------------------------------------
 
-* **Number of Processes** – The numbers of *Producer* and *Worker* processes are configurable. By default, one (1) *Producer* is launched, while the number of *Workers* equals the count of *physical* CPU cores in the system, reduced to what the available memory holds (see below). With a list of devices the default is one *Worker* per entry. The default does not know a GPU's memory, into which every *Worker* loads the model: pass ``n_workers`` there.
+* **Number of Processes** – The numbers of *Producer* and *Worker* processes are configurable. By default, one (1) *Producer* is launched, while the number of *Workers* equals the count of *physical* CPU cores in the system, reduced to what the available memory holds (see below). With a list of devices the default is one *Worker* per entry, and with a Mac's GPU one *Worker*. The default does not know the memory of any other GPU, into which every *Worker* loads the model: pass ``n_workers`` there.
 * **Memory** – Every *Worker* is its own process with its own copy of the runtime and the model, so peak memory grows with the worker count. The pipeline plans with ``peak ≈ parent + n_producers × producer + n_workers × (worker + (1 + prefetch_ratio) × slot)``, where a ring ``slot`` is ``batch_size × segment_samples × 4`` bytes of shared memory (576 KB per 3 s segment at 48 kHz) and a *Worker* is its runtime's import plus the model plus one batch of activations: measured on Linux at about 300 MiB for the 2.4 TFLite model, 700 MiB for the 2.4 Protobuf model, 540 MiB for the 3.0 ONNX model, 580 MiB for the 3.0 TFLite model and 1.8 GiB for the 3.0 Protobuf model at ``batch_size=1``, growing by 12–18 MiB per segment of batch. When ``n_workers`` is omitted the count is the largest that fits 90 % of the memory available to the process, including a cgroup limit, after a reserve of 128 MiB for the parent and, per *Producer*, 128 MiB plus one and a half ring slots for the batch it builds, and the decision is logged at INFO; pass ``n_workers`` to override it.
 
 *Producers* and *Workers* run concurrently: *Producers* preload batches into the buffer, and *Workers* consume those batches for inference.
@@ -87,25 +87,3 @@ job over millions of files pays the same handful of lines as a job over one.
 Set ``BIRDNET_TF_VERBOSE=1`` to switch the suppression off and get TensorFlow's
 startup output unchanged; any value other than ``0`` or the empty string counts
 as enabled. The other backends are unaffected, being quiet already.
-
-Known limitations
------------------
-
-**End-time precision on the last segment of short files (≤ ~34 minutes).**
-For memory efficiency, per-file durations are stored in the smallest float
-dtype that covers their magnitude: ``float16`` for files up to 2\ :sup:`11` ≈
-2048 s, ``float32`` for files up to 2\ :sup:`24` s (~194 days), ``float64``
-beyond. The stored duration is used as the upper clamp when computing the
-``end_time`` of the *last* segment of each file. Inside the float16 range
-this rounding is visible: the largest representable float16 below ``X`` may
-differ from ``X`` by up to one ULP — about 0.06 s near 128 s, 0.25 s near
-1024 s, and 0.5 s near 2048 s. The error appears only on the very last
-segment per file and only when the actual file duration is not exactly
-representable in float16 (integer-second durations up to 2048 s are
-exact). For files of one hour or longer the storage dtype is float32, where
-the equivalent ULP is below 4 ms even at 12 h, so the effect is not
-observable in practice.
-
-All other timestamps (``start_time`` and ``end_time`` of every segment that
-does not hit the clamp) are computed at ≥ float32 precision regardless of
-file length.

@@ -24,6 +24,7 @@ from birdnet.acoustic.inference.core.sync import (
   write_failure,
 )
 from birdnet.acoustic.inference.process_manager import ProcessManager
+from birdnet.core.backends import COREML_ARG
 
 pytestmark = pytest.mark.no_tf
 
@@ -45,9 +46,15 @@ class _StubManager:
     self,
     pairs: list[tuple[_FakeProcess, threading.Event]],
     start_method: str = "spawn",
+    backend_kwargs: dict[str, object] | None = None,
+    workers: list[_FakeProcess] | None = None,
   ) -> None:
     self._pairs = pairs
-    self._cfg = SimpleNamespace(start_method=start_method)
+    self._cfg = SimpleNamespace(
+      start_method=start_method,
+      model_conf=SimpleNamespace(backend_kwargs=backend_kwargs or {}),
+    )
+    self._worker_processes = workers
     self._logger = logging.getLogger(f"{__name__}.stub")
     self.cancel_event = threading.Event()
     self._child_death_error: ChildProcessError | None = None
@@ -135,6 +142,75 @@ def test_child_killed_without_signalling_is_reported() -> None:
 
   assert "'n_workers'" in str(raised.value)
   assert "__main__" not in str(raised.value)
+
+
+_COREML_HINT = "A worker on a Mac's GPU also ends this way"
+
+
+@pytest.mark.parametrize("exitcode", [-6, -9, 3])
+def test_a_worker_on_a_macs_gpu_is_told_that_a_new_session_mends_a_damaged_copy(
+  exitcode: int,
+) -> None:
+  worker = _FakeProcess("Worker-0", alive=False, exitcode=exitcode)
+  manager = _StubManager(
+    [(worker, _signal(is_set=False))],
+    backend_kwargs={COREML_ARG: object()},
+    workers=[worker],
+  )
+
+  with pytest.raises(ChildProcessError) as excinfo:
+    manager.raise_if_child_died()
+
+  message = str(excinfo.value)
+  assert f"exit code {exitcode}" in message
+  assert _COREML_HINT in message
+  assert "a new session checks for that and prepares the model again" in message
+  assert message.endswith("If it goes on, pass device='CPU'.")
+
+
+def test_a_producer_of_a_session_on_a_macs_gpu_gets_no_such_hint() -> None:
+  worker = _FakeProcess("Worker-0", alive=True)
+  producer = _FakeProcess("Producer-0", alive=False, exitcode=-9)
+  manager = _StubManager(
+    [(worker, _signal(is_set=False)), (producer, _signal(is_set=False))],
+    backend_kwargs={COREML_ARG: object()},
+    workers=[worker],
+  )
+
+  with pytest.raises(ChildProcessError) as excinfo:
+    manager.raise_if_child_died()
+
+  assert "Producer-0" in str(excinfo.value)
+  assert _COREML_HINT not in str(excinfo.value)
+
+
+def test_a_worker_of_any_other_session_gets_no_such_hint() -> None:
+  worker = _FakeProcess("Worker-0", alive=False, exitcode=-6)
+  manager = _StubManager(
+    [(worker, _signal(is_set=False))],
+    backend_kwargs={"cpu_threads": 4},
+    workers=[worker],
+  )
+
+  with pytest.raises(ChildProcessError) as excinfo:
+    manager.raise_if_child_died()
+
+  assert _COREML_HINT not in str(excinfo.value)
+
+
+@pytest.mark.parametrize("exitcode", [0, 1])
+def test_a_worker_that_was_not_killed_gets_no_such_hint(exitcode: int) -> None:
+  worker = _FakeProcess("Worker-0", alive=False, exitcode=exitcode)
+  manager = _StubManager(
+    [(worker, _signal(is_set=False))],
+    backend_kwargs={COREML_ARG: object()},
+    workers=[worker],
+  )
+
+  with pytest.raises(ChildProcessError) as excinfo:
+    manager.raise_if_child_died()
+
+  assert _COREML_HINT not in str(excinfo.value)
 
 
 def test_exit_code_1_points_a_script_at_its_main_guard() -> None:

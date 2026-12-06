@@ -5,7 +5,7 @@ from typing import Any
 
 from ordered_set import OrderedSet
 
-from birdnet.core.backends import VersionedBackendProtocol
+from birdnet.core.backends import TFBackend, VersionedBackendProtocol
 from birdnet.globals import (
   GEO_MODEL_VERSIONS,
   GEO_YEAR_ROUND_AGGREGATIONS,
@@ -43,6 +43,17 @@ class ProcessingConfig:
     else:
       raise TypeError("device must be a string")
     return device
+
+  @classmethod
+  def validate_device_for_backend(
+    cls, device: str, backend_type: type[VersionedBackendProtocol]
+  ) -> None:
+    if issubclass(backend_type, TFBackend) and device != "CPU":
+      raise ValueError(
+        f"device '{device}' is not available for the '{backend_type.name()}' "
+        "backend: its TFLite interpreter runs on the CPU only, so device must "
+        "be 'CPU'"
+      )
 
   @classmethod
   def validate_half_precision(cls, half_precision: Any) -> bool:  # noqa: ANN401

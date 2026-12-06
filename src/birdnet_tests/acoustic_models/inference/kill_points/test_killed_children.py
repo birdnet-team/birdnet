@@ -31,7 +31,7 @@ from birdnet_tests.fake_acoustic_backend import (
 from birdnet_tests.helper import run_session_in_thread
 
 # The fake backend is pure numpy, so these exercise the pipeline on the
-# TensorFlow-free surface too — the 3.14 lane otherwise runs almost none of it.
+# TensorFlow-free surface too — its lanes otherwise run almost none of it.
 pytestmark = pytest.mark.no_tf
 
 # Every run here is sub-second when healthy. This bounds a wedge, not a duration.

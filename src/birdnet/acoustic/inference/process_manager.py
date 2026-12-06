@@ -50,6 +50,7 @@ from birdnet.acoustic.inference.core.tensor import AcousticTensorBase
 from birdnet.acoustic.inference.file_writer import QueueFileWriter
 from birdnet.acoustic.inference.resources import PipelineResources
 from birdnet.acoustic.inference.strategy import InferenceStrategyBase
+from birdnet.core.backends import COREML_ARG
 from birdnet.core.base import get_session_id_hash
 from birdnet.core.child_env import one_blas_thread_in_children
 from birdnet.core.start_method import MAIN_GUARD_HINT
@@ -80,7 +81,11 @@ _DRAIN_STOP_TIMEOUT_S = 1.0
 
 
 class PipelineThreadError(RuntimeError):
-  """The manager's own diagnosis of a pipeline thread of this process."""
+  """The manager's own diagnosis of a failure in this process, passed on as written.
+
+  A pipeline thread that ended unreported, or a run that got back another number
+  of results than it sent segments.
+  """
 
 
 def _drain_queue(q: ChildToParentQueue, stop: threading.Event) -> None:
@@ -386,6 +391,7 @@ class ProcessManager:
           finish_signal=self._res.producer_resources.finish_signals[i],
           unprocessed_inputs_queue=self._res.producer_resources.unprocessed_inputs_queue,
           start_method=self._cfg.start_method,
+          rows_written=self._res.producer_resources.rows_written[i],
           completion_queue=self._res.file_completion_resources.marker_queue,
           failure_slot=self._res.producer_resources.failure_slots[i],
         ),
@@ -618,6 +624,14 @@ class ProcessManager:
           f"killer when memory ran out) or crashed in native code. Reducing "
           f"'n_workers' or 'batch_size' lowers the memory needed per run."
         )
+        if COREML_ARG in self._cfg.model_conf.backend_kwargs and process in (
+          self._worker_processes or []
+        ):
+          message += (
+            " A worker on a Mac's GPU also ends this way when the copy macOS keeps "
+            "of the model is damaged: a new session checks for that and prepares "
+            "the model again. If it goes on, pass device='CPU'."
+          )
       self._logger.error(message)
       error = ChildProcessError(message)
       self._child_death_error = error
@@ -811,7 +825,8 @@ class ProcessManager:
     inputs: list[Path] | None = None,
     *,
     completion_active: bool = False,
-  ) -> None:
+  ) -> int:
+    """Collect the run's results into ``result_tensor``; returns the rows received."""
     fc = self._res.file_completion_resources
     results_queue = self._res.worker_resources.results_queue
     marker_queue = fc.marker_queue if completion_active else None
@@ -852,6 +867,33 @@ class ProcessManager:
       if marker_reader is not None:
         assert marker_queue is not None
         self._stop_reader(marker_reader, marker_queue)
+    return consumer.rows_received
+
+  def check_all_rows_arrived(self, rows_received: int) -> None:
+    """Fail the run unless every row the producers wrote came back as a result.
+
+    Only after the producers' unprocessed-input reports were read: each
+    producer sends its report after its last row, so reading the report orders
+    the count, which a finish flag seen set does not (see ``SharedFlag``).
+    """
+    rows_written = sum(rows.value for rows in self._res.producer_resources.rows_written)
+    if rows_received == rows_written:
+      return
+    if rows_received < rows_written:
+      message = (
+        f"Results are missing: {rows_written} segments went to the workers, but "
+        f"results for only {rows_received} came back. The run fails rather than "
+        f"return an incomplete result."
+      )
+    else:
+      message = (
+        f"{rows_written} segments went to the workers, but results for "
+        f"{rows_received} came back. The run fails rather than return them."
+      )
+    message += " This is a bug in birdnet: please report it with the session's log."
+    self._logger.error(message)
+    self.record_run_error(PipelineThreadError(message))
+    self._res.processing_resources.cancel_event.set()
 
   def _stop_reader(self, reader: ThreadedQueueReader, q: ChildToParentQueue) -> None:
     """Ask a queue reader to stop, without waiting for it.

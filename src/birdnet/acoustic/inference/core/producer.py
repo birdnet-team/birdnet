@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import ctypes
 import multiprocessing.synchronize
 import os
 import time
@@ -83,6 +84,7 @@ class Producer(bn_logging.LogableProcessBase):
     fmax: int | None,
     unprocessed_inputs_queue: ChildToParentQueue,
     start_method: str,
+    rows_written: ctypes.c_uint64,
     completion_queue: ChildToParentQueue | None = None,
     failure_slot: FailureSlot | None = None,
   ) -> None:
@@ -90,6 +92,7 @@ class Producer(bn_logging.LogableProcessBase):
       session_id, __name__, logging_queue, logging_level, start_method, failure_slot
     )
     self._completion_queue = completion_queue
+    self._rows_written = rows_written
     # Duration (s) of the file currently being segmented; reported alongside the
     # per-file completion marker so a single-file result can clamp end times.
     self._current_input_duration_s: float = 0.0
@@ -488,6 +491,7 @@ class Producer(bn_logging.LogableProcessBase):
 
       self._ring_flags[claimed_slot] = READABLE_FLAG
       self._sem_filled_slots.release()
+      self._rows_written.value += len(b_file_indices)
 
       self._log(
         "Producer released FILL. Free slots remaining: %s; Filled slots: %s",
@@ -858,34 +862,31 @@ def get_segments_with_overlap_samples(
   assert 1 / segment_samples <= speed <= n_samples
 
   n_samples_orig = n_samples
-  n_samples_orig_seg = segment_samples
-  n_samples_orig_overlap = overlap_samples
   n_samples_orig_scaled = apply_speed_to_samples(n_samples_orig, 1 / speed)
-
-  # Playback duration after speed adjustment: slower -> longer, faster -> shorter.
-  n_samples_scaled_seg = apply_speed_to_samples(segment_samples, speed)
-  n_samples_scaled_overlap = apply_speed_to_samples(overlap_samples, speed)
 
   timestamps_orig_samples = get_segments_with_overlap_all_int(
     n_samples_orig_scaled,
-    n_samples_orig_seg,
-    n_samples_orig_overlap,
+    segment_samples,
+    overlap_samples,
   )
 
-  timestamps_scaled_samples = get_segments_with_overlap_all_int(
-    n_samples_orig,
-    n_samples_scaled_seg,
-    n_samples_scaled_overlap,
-  )
-
-  for (start_samples_orig, end_samples_orig), (
-    start_samples_scaled,
-    end_samples_scaled,
-  ) in zip(timestamps_orig_samples, timestamps_scaled_samples, strict=True):
+  # Each cut in the file is scaled from its cut on the sped-up axis, so it lies on
+  # the segment's reported time and the count is that axis's. A hop rounded to
+  # whole samples drifts and can add up to one segment more or less.
+  for start_samples_orig, end_samples_orig in timestamps_orig_samples:
     assert start_samples_orig < n_samples_orig_scaled
     assert end_samples_orig <= n_samples_orig_scaled
-    assert start_samples_scaled < n_samples_orig
-    assert end_samples_scaled <= n_samples_orig
+
+    start_samples_scaled = min(
+      apply_speed_to_samples(start_samples_orig, speed), n_samples_orig - 1
+    )
+    if end_samples_orig == n_samples_orig_scaled:
+      end_samples_scaled = n_samples_orig
+    else:
+      end_samples_scaled = min(
+        apply_speed_to_samples(end_samples_orig, speed), n_samples_orig
+      )
+    assert start_samples_scaled < end_samples_scaled
 
     target_n_samples = end_samples_orig - start_samples_orig
 
