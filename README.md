@@ -43,9 +43,8 @@ birdnet needs Python 3.11 or newer.
 pip install birdnet
 ```
 
-The base install brings ONNX Runtime, which runs the BirdNET 3.0 models, on Python 3.11
-to 3.14 (3.11 to 3.13 on an Intel Mac), and LiteRT on some platforms and Python
-versions. Extras add TensorFlow and PyTorch:
+The base install runs the BirdNET 3.0 models on ONNX Runtime. Extras add TensorFlow and
+PyTorch:
 
 ```bash
 pip install "birdnet[tf]"        # TensorFlow
@@ -54,8 +53,7 @@ pip install "birdnet[pt]"        # PyTorch
 ```
 
 [Installation](https://birdnet-team.github.io/birdnet/get-started/installation.html)
-says which install runs which model on which platform and Python version, and what to
-install where `import birdnet` fails because libsndfile is missing.
+lists the runtimes per platform and Python version.
 
 ## Usage
 
