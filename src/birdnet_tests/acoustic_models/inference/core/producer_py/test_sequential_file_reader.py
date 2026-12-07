@@ -10,7 +10,7 @@ from birdnet.acoustic.inference.core.producer import (
   SequentialFileReader,
   get_segments_with_overlap_samples,
 )
-from birdnet.utils.segments import duration_as_samples
+from birdnet.utils.segments import duration_as_samples, get_hop_samples
 from birdnet_tests.test_files import AUDIO_FORMATS_DIR
 
 pytestmark = pytest.mark.no_tf
@@ -28,7 +28,7 @@ def _windows(n_frames: int, sr: int, overlap_s: float, speed: float) -> list:
     get_segments_with_overlap_samples(
       n_frames,
       segment_samples=duration_as_samples(3.0, sr),
-      overlap_samples=duration_as_samples(overlap_s, sr),
+      hop_samples=get_hop_samples(3.0, overlap_s, sr),
       speed=speed,
     )
   )
