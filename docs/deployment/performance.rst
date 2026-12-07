@@ -54,14 +54,18 @@ what one worker and its ring slots cost:
 
 .. bn-worker-costs::
    :caption: Estimated peak memory of one worker: base + model size factor × model
-      size on disk + batch size × per segment.
+      size on disk + segments in the model at once × per segment.
 
-On Windows, a ``tf`` worker with ``library="tflite"`` is planned with one more copy of
-the model file.
+A worker that has fewer segments in the model at once than the batch holds
+(:ref:`backends-batches`) is planned with one more ring slot. On Windows, a ``tf``
+worker with ``library="tflite"`` is planned with one more copy of the model file.
 
 .. versionchanged:: next
    ``fp16`` models and, on Windows, TensorFlow's interpreter are planned with the
-   memory their workers were measured to hold; the plan was too low before.
+   memory their workers were measured to hold; the plan was too low before. A CPU
+   worker of the ``tf`` and ``onnx`` backends is planned with the segments it has in
+   the model at once, where the whole batch was counted, so a run with a larger
+   ``batch_size`` can start more workers.
 
 Available memory is what ``psutil.virtual_memory()`` reports or, under a tighter cgroup
 memory limit, that limit minus what the cgroup uses. The session logs its choice at
@@ -82,7 +86,7 @@ INFO through the ``birdnet`` logger, once a handler is added
 
 .. code-block:: text
 
-   n_workers defaulted to 3 (8 would need ~4200 MiB): 2271 MiB available (host); 90 % of what is left after 256 MiB for the parent and 1 producer goes to workers of ~525 MiB each (onnx backend, 329 MiB model, batch size 1, 2 ring slots of 0.4 MiB).
+   n_workers defaulted to 3 (8 would need ~4224 MiB): 2271 MiB available (host); 90 % of what is left after 256 MiB for the parent and 1 producer goes to workers of ~528 MiB each (onnx backend, 329 MiB model, batch size 1, 2 ring slots of 0.4 MiB).
 
 .. _performance-n-workers:
 
@@ -106,8 +110,8 @@ limit:
 
 * under a scheduler, since it counts every core of the machine (:ref:`clusters-size`);
 * on a GPU, whose memory it does not see (:ref:`gpus-workers`);
-* for the ``pt`` backend and Perch v2, which were not measured, and ``fp16`` and
-  ``int8`` files, which it plans by their smaller size on disk;
+* for the ``pt`` backend on the CPU with a ``batch_size`` of 4 to 64, where a worker
+  holds up to 1.5 times its estimate, and for Perch v2, which was not measured;
 * for sessions open at the same time (:ref:`sessions-several`);
 * when workers are killed for lack of memory (:ref:`errors-process-died`), on Windows
   also with ``WinError 1455``: enlarge the page file or run fewer workers.
@@ -139,15 +143,17 @@ input, unreadable inputs included, and every row is as long as the longest input
    * - Embeddings, ``half_precision=True``
      - ``emb_dim * 3``: the values as float16
 
-``top_k=None`` keeps all classes, 11,725 for BirdNET 3.0, whose embeddings have 1,280
-values (:ref:`models-facts`). The longest input has ``ceil(duration / hop)`` segments,
+With ``top_k=None``, ``top_k`` is the number of detections in the segment that has the
+most (:ref:`scores-top-k`). BirdNET 3.0 embeddings have 1,280 values
+(:ref:`models-facts`). The longest input has ``ceil(duration / hop)`` segments,
 with a hop of ``(segment length - overlap_duration_s) * speed`` seconds. With BirdNET
 3.0 and ``top_k=5``, the predictions of 9,999 one-hour recordings take 0.39 GiB; one
 24-hour recording in the same run makes every row 28,800 segments long, and the result
 9.4 GiB.
 
 The peak is higher: growing arrays are copied, so your process can hold up to twice
-their final size; with ``max_audio_duration_min`` set, plan with the segments of that
+their final size; with ``top_k=None`` they are up to twice as wide during the run as in
+the result; with ``max_audio_duration_min`` set, plan with the segments of that
 duration; and each export builds a table beside the arrays.
 :attr:`~birdnet.AcousticPredictionResultBase.memory_size_MiB` reports the size of a
 finished result. To keep it small:
@@ -175,8 +181,8 @@ Choose a batch size
 On the CPU a larger batch does not speed up a ``tf`` worker or a single-thread
 ``onnx`` worker; for the others, measure. On a GPU raise it and measure
 (:ref:`gpus-workers`). Each segment of a batch adds memory to every ring slot, 384,000
-bytes per 3 s segment of BirdNET 3.0, and to every worker, so a larger batch can lower
-the default worker count.
+bytes per 3 s segment of BirdNET 3.0, and to every worker that has the whole batch in
+the model at once, so a larger batch can lower the default worker count.
 
 To save memory on ``onnx``, run one worker on all cores: ``n_workers=1`` with a
 ``batch_size`` of four times the core count or more comes within 4 % of the speed of a
@@ -244,5 +250,6 @@ Know the settings that add work
 -------------------------------
 
 ``overlap_duration_s=1.5`` on 3 s segments doubles the segments the model scores, and
-so the run time and the result, as does ``speed=0.5``; ``top_k=None`` keeps every class
-of every segment (:doc:`/guides/segments`).
+so the run time and the result, as does ``speed=0.5`` (:doc:`/guides/segments`);
+``top_k=None`` with ``default_confidence_threshold=None`` keeps every class of every
+segment.

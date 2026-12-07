@@ -455,7 +455,7 @@ An acoustic result records the model, the segment settings and its inputs with t
 durations. It does not record, so two alike results need not be comparable:
 
 * ``top_k``, except as the width of the arrays (the ``top_k`` property), which the
-  table exports lose;
+  table exports lose and which a run with ``top_k=None`` fits to its detections;
 * the thresholds and the species list;
 * ``apply_sigmoid``, ``apply_softmax`` and ``sigmoid_sensitivity``, so nothing says
   whether the values are scores, logits or softmax values;

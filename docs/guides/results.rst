@@ -20,9 +20,11 @@ A prediction result holds three arrays of shape ``(n_inputs, max_n_segments, top
 * :attr:`~birdnet.AcousticPredictionResultBase.species_masked`: ``True`` where the slot
   holds no detection.
 
-The first axis follows ``inputs`` (:ref:`analyze-recordings-order`). A slot is masked
-when its class missed a threshold or the species list (:ref:`scores-combine`), past the
-end of a shorter input, and in every segment of an input that could not be read.
+The first axis follows ``inputs`` (:ref:`analyze-recordings-order`). The last has the
+``top_k`` of the run, or with ``top_k=None`` as many slots as the segment with the most
+detections needs, at least one. A slot is masked when its class missed a threshold or
+the species list (:ref:`scores-combine`), past the end of a shorter input, and in every
+segment of an input that could not be read.
 
 .. warning::
 

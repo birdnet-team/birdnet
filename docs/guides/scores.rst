@@ -181,10 +181,14 @@ Finch at 0.537 misses its threshold of 0.6, so two classes fill the three slots.
 
 * ``top_k`` is a Python ``int`` from 1 to the model's number of classes, so the default
   5 fails for a custom classifier with fewer classes.
-* ``top_k=None`` gives one slot per class. With ``default_confidence_threshold=None``
-  and no species list or per-class thresholds, the result holds the value of every
-  class in every segment.
+* ``top_k=None`` keeps every class that passes, in arrays as wide as the segment with
+  the most detections needs. With ``default_confidence_threshold=None`` and no species
+  list or per-class thresholds, the result holds the value of every class in every
+  segment.
 * The slots of a segment are in no particular order (:ref:`results-arrays`).
+
+.. versionchanged:: next
+   With ``top_k=None`` the arrays were as wide as the class list.
 
 .. _scores-transfer:
 

@@ -21,6 +21,10 @@ On the main branch and in no release yet (:ref:`changelog-unreleased`).
 * :bdg-warning:`experimental` ``device="GPU"`` **on a Mac with Apple silicon** runs the
   official acoustic 3.0 ``onnx`` model through CoreML, where it raised before
   (:doc:`/deployment/mac-gpu`).
+* ``top_k=None`` **returns arrays as wide as the segment with the most detections
+  needs**, where they were as wide as the class list. Read their width from
+  :attr:`~birdnet.AcousticPredictionResultBase.top_k`; it differs from run to run
+  (:ref:`scores-top-k`).
 * **Folders include** ``.aif`` **files**, so a folder can give more inputs. Match
   results to recordings by path, not by position.
 * **TensorFlow installs on Python 3.14** with ``birdnet[tf]``
