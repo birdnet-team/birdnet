@@ -211,7 +211,12 @@ class AcousticPredictionResultBase(AcousticResultBase):
   def top_k(self) -> int:
     """Number of slots per segment (axis 2 of the arrays).
 
-    The ``top_k`` of the run, or ``n_species`` when it was ``None``.
+    The ``top_k`` of the run. When it was ``None``, the number of detections in
+    the segment with the most of them, and 1 when no segment has one; a result
+    passed to ``on_file_complete`` counts the segments of its file only.
+
+    .. versionchanged:: next
+       It was ``n_species`` when the ``top_k`` of the run was ``None``.
     """
     return int(self._species_ids.shape[2])
 
