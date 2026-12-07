@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <link rel="canonical" href="stable/">
+    <title>birdnet documentation</title>
+    <noscript><meta http-equiv="refresh" content="0; url=stable/"></noscript>
+</head>
+<body>
+    <p>Redirecting to the <a href="stable/">documentation of the current release</a>&hellip;</p>
+    <!-- Before the first release is deployed there is no stable/, so the refresh
+         above leads to a 404 without JavaScript. -->
+    <p><a href="dev/">Development documentation</a></p>
+    <script>
+        // Normally stable/. Before the first release there is none, so go to the
+        // newest version directory, then to dev, rather than into a 404.
+        (function () {
+            "use strict";
+            var base = location.pathname.replace(/[^/]*$/, "");
+            function go(target) {
+                location.replace(base + target + "/");
+            }
+            fetch(base + "versions.json")
+                .then(function (r) {
+                    return r.ok ? r.json() : null;
+                })
+                .then(function (versions) {
+                    if (!versions || !versions.length) return go("stable");
+                    var paths = versions.map(function (e) {
+                        return e.path;
+                    });
+                    if (paths.indexOf("stable") !== -1) return go("stable");
+                    for (var i = 0; i < paths.length; i++) {
+                        if (paths[i].charAt(0) === "v") return go(paths[i]);
+                    }
+                    go(paths[0]);
+                })
+                .catch(function () {
+                    go("stable");
+                });
+        })();
+    </script>
+</body>
+</html>
