@@ -10,6 +10,7 @@ batch size alone, so there every batch is filled up to it. Pinned on a session
 stand-in.
 """
 
+import threading
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -27,9 +28,11 @@ class _Session:
   def __init__(self) -> None:
     self.shapes: list[tuple[int, ...]] = []
     self.batches: list[np.ndarray] = []
+    self.asked_for: list[str] = []
 
   def run(self, output_names: list[str], feed: dict[str, np.ndarray]) -> list:
     [batch] = feed.values()
+    self.asked_for.extend(output_names)
     self.shapes.append(batch.shape)
     self.batches.append(batch.copy())
     # One row per input row, so a row of padding is told from a real one.
@@ -234,11 +237,13 @@ def test_a_row_for_every_thread_runs_the_rows_in_parallel_on_one_thread_each(
   backend, first_session = _backend("CPU", cpu_threads=3)
   reopened = _Session()
   threads_asked_for: list[int | None] = []
+  held_while_reopening: list[object] = []
 
   def fake_load_onnx_model(
     model_path: Path, device: str, cpu_threads: int | None = None
   ) -> _Session:
     threads_asked_for.append(cpu_threads)
+    held_while_reopening.append(backend._session)
     return reopened
 
   monkeypatch.setattr(backends, "load_onnx_model", fake_load_onnx_model)
@@ -247,6 +252,8 @@ def test_a_row_for_every_thread_runs_the_rows_in_parallel_on_one_thread_each(
   short = backend.predict(_SHORT)
 
   assert threads_asked_for == [1]
+  # A second session next to the first would hold the model twice.
+  assert held_while_reopening == [None]
   assert first_session.shapes == []
   assert reopened.shapes == [(1, 3)] * 6
   np.testing.assert_array_equal(result, _FULL[:, :2] * 2)
@@ -256,6 +263,53 @@ def test_a_row_for_every_thread_runs_the_rows_in_parallel_on_one_thread_each(
   backend.unload()
   with pytest.raises(RuntimeError, match="after shutdown"):
     pool.submit(len, [])
+
+
+class _SessionOfCallsThatMeet(_Session):
+  """A call returns once as many calls as there are parties are inside `run`."""
+
+  def __init__(self, parties: int) -> None:
+    super().__init__()
+    self._all_inside = threading.Barrier(parties, timeout=60)
+
+  def run(self, output_names: list[str], feed: dict[str, np.ndarray]) -> list:
+    self._all_inside.wait()
+    return super().run(output_names, feed)
+
+
+def test_as_many_rows_as_threads_are_inside_the_session_at_the_same_time(
+  monkeypatch: pytest.MonkeyPatch,
+) -> None:
+  threads = len(_FULL)
+  backend, _first_session = _backend("CPU", cpu_threads=threads)
+  reopened = _SessionOfCallsThatMeet(parties=threads)
+  monkeypatch.setattr(backends, "load_onnx_model", lambda *_args: reopened)
+
+  try:
+    result = backend.predict(_FULL)
+  finally:
+    backend.unload()
+
+  assert reopened.shapes == [(1, 3)] * threads
+  np.testing.assert_array_equal(result, _FULL[:, :2] * 2)
+
+
+def test_embeddings_of_a_row_for_every_thread_run_in_parallel_too(
+  monkeypatch: pytest.MonkeyPatch,
+) -> None:
+  backend, first_session = _backend("CPU", cpu_threads=3)
+  reopened = _Session()
+  monkeypatch.setattr(backends, "load_onnx_model", lambda *_args: reopened)
+
+  try:
+    result = backend.encode(_FULL)
+  finally:
+    backend.unload()
+
+  assert first_session.shapes == []
+  assert reopened.asked_for == ["embeddings"] * 4
+  assert reopened.shapes == [(1, 3)] * 4
+  assert result.shape == (4, 2)
 
 
 def test_fewer_rows_than_threads_run_as_one_batch(
