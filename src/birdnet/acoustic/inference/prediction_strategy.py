@@ -50,6 +50,7 @@ class PredictionStrategy(
       session_id,
       n_inputs,
       top_k=self.get_top_k(config, specific_config),
+      fit_width=self.fits_width(specific_config),
       n_species=config.model_conf.n_species,
       half_precision=config.processing_conf.half_precision,
       segment_indices_dtype=resources.ring_buffer_resources.rf_segment_indices.dtype,
@@ -66,6 +67,16 @@ class PredictionStrategy(
       else config.model_conf.n_species
     )
 
+  @staticmethod
+  def fits_width(specific_config: PredictionConfig) -> bool:
+    """Whether the result is only as wide as its segment with the most species needs.
+
+    Without a ``top_k`` every species at or above its threshold is returned. A
+    column per species would take 82 KB a segment with the 11,725 classes of
+    BirdNET 3.0.
+    """
+    return specific_config.top_k is None
+
   def create_workers(
     self,
     session_id: str,
@@ -81,6 +92,7 @@ class PredictionStrategy(
       PredictionWorker(
         **self._worker_kwargs(session_id, config, resources, i),
         top_k=top_k,
+        fit_width=self.fits_width(specific_config),
         species_thresholds=species_thresholds,
         species_blacklist=species_blacklist,
         apply_sigmoid=specific_config.apply_sigmoid,

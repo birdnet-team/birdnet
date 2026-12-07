@@ -16,7 +16,9 @@ def test_custom_from_analyzer_v2_4_tf_fp32() -> None:
     check_validity=False,
   )
 
-  res = model.predict(TEST_FILE_SHORT, top_k=None, n_workers=1)
+  res = model.predict(
+    TEST_FILE_SHORT, top_k=None, n_workers=1, default_confidence_threshold=-float("inf")
+  )
   assert res.species_probs.shape == (1, 3, 4)
 
 
@@ -34,5 +36,7 @@ def test_custom_from_analyzer_v2_4_litert_fp32() -> None:
     check_validity=False,
   )
 
-  res = model.predict(TEST_FILE_SHORT, top_k=None, n_workers=1)
+  res = model.predict(
+    TEST_FILE_SHORT, top_k=None, n_workers=1, default_confidence_threshold=-float("inf")
+  )
   assert res.species_probs.shape == (1, 3, 4)

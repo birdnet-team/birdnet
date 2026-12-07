@@ -20,7 +20,9 @@ def test_litert_fork() -> None:
   use_fork_or_skip()
 
   model = load("acoustic", "2.4", "tf", precision="fp32", library="litert")
-  result = model.predict(TEST_FILE_SHORT, n_workers=1, top_k=None)
+  result = model.predict(
+    TEST_FILE_SHORT, n_workers=1, top_k=None, default_confidence_threshold=-float("inf")
+  )
 
   assert result.species_probs.shape == TEST_FILE_SHORT_SCORE_SHAPE
 
@@ -30,7 +32,9 @@ def test_tf_fork() -> None:
   use_fork_or_skip()
 
   model = load("acoustic", "2.4", "tf", precision="fp32", library="tflite")
-  result = model.predict(TEST_FILE_SHORT, n_workers=1, top_k=None)
+  result = model.predict(
+    TEST_FILE_SHORT, n_workers=1, top_k=None, default_confidence_threshold=-float("inf")
+  )
 
   assert result.species_probs.shape == TEST_FILE_SHORT_SCORE_SHAPE
 
@@ -40,7 +44,9 @@ def test_pb_cpu_fork() -> None:
   use_fork_or_skip()
 
   model = load("acoustic", "2.4", "pb", precision="fp32")
-  result = model.predict(TEST_FILE_SHORT, n_workers=1, top_k=None)
+  result = model.predict(
+    TEST_FILE_SHORT, n_workers=1, top_k=None, default_confidence_threshold=-float("inf")
+  )
   assert result.species_probs.shape == TEST_FILE_SHORT_SCORE_SHAPE
 
 
@@ -51,7 +57,13 @@ def test_pb_gpu_fork() -> None:
   use_fork_or_skip()
 
   model = load("acoustic", "2.4", "pb", precision="fp32")
-  result = model.predict(TEST_FILE_SHORT, n_workers=1, top_k=None, device="GPU")
+  result = model.predict(
+    TEST_FILE_SHORT,
+    n_workers=1,
+    top_k=None,
+    device="GPU",
+    default_confidence_threshold=-float("inf"),
+  )
 
   assert result.species_probs.shape == TEST_FILE_SHORT_SCORE_SHAPE
 
@@ -62,7 +74,9 @@ def test_litert_forkserver() -> None:
   use_forkserver_or_skip()
 
   model = load("acoustic", "2.4", "tf", precision="fp32", library="litert")
-  result = model.predict(TEST_FILE_SHORT, n_workers=1, top_k=None)
+  result = model.predict(
+    TEST_FILE_SHORT, n_workers=1, top_k=None, default_confidence_threshold=-float("inf")
+  )
 
   assert result.species_probs.shape == TEST_FILE_SHORT_SCORE_SHAPE
 
@@ -71,7 +85,9 @@ def test_tf_forkserver() -> None:
   use_forkserver_or_skip()
 
   model = load("acoustic", "2.4", "tf", precision="fp32", library="tflite")
-  result = model.predict(TEST_FILE_SHORT, n_workers=1, top_k=None)
+  result = model.predict(
+    TEST_FILE_SHORT, n_workers=1, top_k=None, default_confidence_threshold=-float("inf")
+  )
 
   assert result.species_probs.shape == TEST_FILE_SHORT_SCORE_SHAPE
 
@@ -80,7 +96,13 @@ def test_pb_cpu_forkserver() -> None:
   use_forkserver_or_skip()
 
   model = load("acoustic", "2.4", "pb", precision="fp32")
-  result = model.predict(TEST_FILE_SHORT, n_workers=1, top_k=None, device="CPU")
+  result = model.predict(
+    TEST_FILE_SHORT,
+    n_workers=1,
+    top_k=None,
+    device="CPU",
+    default_confidence_threshold=-float("inf"),
+  )
 
   assert result.species_probs.shape == TEST_FILE_SHORT_SCORE_SHAPE
 
@@ -91,6 +113,12 @@ def test_pb_gpu_forkserver() -> None:
   use_forkserver_or_skip()
 
   model = load("acoustic", "2.4", "pb", precision="fp32")
-  result = model.predict(TEST_FILE_SHORT, n_workers=1, top_k=None, device="GPU")
+  result = model.predict(
+    TEST_FILE_SHORT,
+    n_workers=1,
+    top_k=None,
+    device="GPU",
+    default_confidence_threshold=-float("inf"),
+  )
 
   assert result.species_probs.shape == TEST_FILE_SHORT_SCORE_SHAPE
