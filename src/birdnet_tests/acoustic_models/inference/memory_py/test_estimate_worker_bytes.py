@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import pytest
@@ -145,6 +146,12 @@ def test_tensorflows_interpreter_on_windows_is_planned_with_its_copy_of_the_file
     platform="win32",
   )
   assert measured_mib * _MIB <= estimate <= 1.1 * measured_mib * _MIB
+
+
+def test_the_estimate_is_for_the_system_it_runs_on() -> None:
+  assert estimate_worker_bytes(_TF, _TFLITE, 328 * _MIB, 1) == estimate_worker_bytes(
+    _TF, _TFLITE, 328 * _MIB, 1, platform=sys.platform
+  )
 
 
 @pytest.mark.parametrize(("backend", "kwargs"), [(_TF, _LITERT), (_Onnx, {})])
