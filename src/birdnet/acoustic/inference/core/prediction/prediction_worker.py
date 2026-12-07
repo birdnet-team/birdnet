@@ -60,6 +60,7 @@ class PredictionWorker(WorkerBase):
     end_event: ChildSideEvent,
     start_method: str,
     failure_slot: FailureSlot | None = None,
+    fit_width: bool = False,
   ) -> None:
     assert species_thresholds.shape[0] == 1
     assert species_blacklist.shape[0] == 1
@@ -68,6 +69,7 @@ class PredictionWorker(WorkerBase):
     assert species_blacklist.flags.aligned
 
     self._top_k = top_k
+    self._fit_width = fit_width
     self._thresholds = species_thresholds
     self._blacklist = species_blacklist
     self._apply_sigmoid = apply_sigmoid
@@ -164,8 +166,18 @@ class PredictionWorker(WorkerBase):
     ].astype(self._species_dtype, copy=False)
 
     batch_idx = self._get_batch_idx(infer_result.shape[0])
-    top_k_scores = infer_result[batch_idx, top_k_species]
     top_k_mask = invalid_mask[batch_idx, top_k_species]
+    if self._fit_width and top_k_mask.any():
+      # Stable, so the unmasked entries keep the order top-k left them in.
+      n_columns = max(1, int(np.count_nonzero(~top_k_mask, axis=1).max()))
+      columns = np.argsort(top_k_mask, axis=1, kind="stable")[:, :n_columns]
+      top_k_species = top_k_species[batch_idx, columns]
+      top_k_mask = top_k_mask[batch_idx, columns]
+    top_k_scores = infer_result[batch_idx, top_k_species]
+    if self._fit_width:
+      # A row's content must not depend on how wide its batch made the block.
+      top_k_species[top_k_mask] = 0
+      top_k_scores[top_k_mask] = 0
     return (
       file_indices,
       segment_indices,
