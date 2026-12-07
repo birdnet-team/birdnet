@@ -165,10 +165,10 @@ dev = [
 ]
 docs = [
   "sphinx == 8.2.3",
-  "sphinx-autodoc-typehints == 3.5.2",
   "sphinx-autobuild == 2025.8.25",
-  "numpydoc == 1.10.0",
   "myst-parser == 4.0.1",
+  "sphinx-design == 0.8.0",
+  "sphinx-argparse == 0.6.1",
 ]
 
 [project.urls]
@@ -222,6 +222,8 @@ markers = [
 src = ["src/birdnet"]
 line-length = 88
 indent-width = 2
+# Shared with the BirdNET-Analyzer documentation and kept identical to its copies.
+extend-exclude = ["docs/_ext/bn_nav.py", "docs/_ext/bn_markup.py"]
 
 [tool.ruff.format]
 indent-style = "space"

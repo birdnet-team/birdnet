@@ -1,0 +1,177 @@
+<figure class="bn-fig">
+  <svg class="bn-fig-wide" viewBox="0 0 632 538" role="img"
+    aria-label="The processes and threads of an acoustic session and how they are
+    connected. In your process, the calling thread starts a run: it hands the list
+    of inputs to the FileAnalyzer thread, which reads the header of every file or the
+    length of every array while the producers work, and it puts every input with its
+    index on the input queue. Producer processes take one input at a time, cut and resample
+    it, and write batches of segments into free slots of a ring in shared memory.
+    Worker processes take filled slots, run the model on one batch at a time and send
+    one block per batch through the results queue. In your process, the ResultsReader
+    thread reads the blocks, and the calling thread, as the consumer, writes each
+    block into the result. The dashed parts run only when the settings ask for them:
+    the FileCompletionDispatcher thread builds the result of each finished file and
+    passes it to on_file_complete, the PerformanceTracker process collects the
+    timings, memory and CPU use and sends progress updates, and the ProgressDispatcher
+    thread calls progress_callback with the newest update.">
+    <rect class="bn-fig-you" x="0" y="0" width="632" height="254" rx="14"/>
+    <text class="bn-fig-band" x="12" y="24">Your process</text>
+    <rect class="bn-fig-box" x="12" y="36" width="170" height="98" rx="10"/>
+    <text class="bn-fig-name" x="24" y="61">&lt;h&gt;-FileAnalyzer</text>
+    <text class="bn-fig-text" x="24" y="83">reads every file header,</text>
+    <text class="bn-fig-text" x="24" y="101">or every array's length,</text>
+    <text class="bn-fig-text" x="24" y="119">as the producers work</text>
+    <rect class="bn-fig-box bn-fig-opt" x="202" y="36" width="228" height="98" rx="10"/>
+    <text class="bn-fig-name" x="214" y="61">&lt;h&gt;-FileCompletionDispatcher</text>
+    <text class="bn-fig-text" x="214" y="83">builds the result of each</text>
+    <text class="bn-fig-text" x="214" y="101">finished file and passes it</text>
+    <text class="bn-fig-text" x="214" y="119">to <tspan class="bn-fig-code">on_file_complete</tspan></text>
+    <rect class="bn-fig-box" x="450" y="36" width="170" height="98" rx="10"/>
+    <text class="bn-fig-title" x="462" y="61">consumer</text>
+    <text class="bn-fig-text" x="462" y="83">the calling thread</text>
+    <text class="bn-fig-text" x="462" y="101">writes each block into</text>
+    <text class="bn-fig-text" x="462" y="119">the result</text>
+    <rect class="bn-fig-box" x="12" y="160" width="170" height="80" rx="10"/>
+    <text class="bn-fig-name" x="24" y="185">run(…)</text>
+    <text class="bn-fig-text" x="24" y="207">the calling thread starts</text>
+    <text class="bn-fig-text" x="24" y="225">the run</text>
+    <rect class="bn-fig-box bn-fig-opt" x="202" y="160" width="228" height="80" rx="10"/>
+    <text class="bn-fig-name" x="214" y="185">&lt;h&gt;-ProgressDispatcher</text>
+    <text class="bn-fig-text" x="214" y="207">calls <tspan class="bn-fig-code">progress_callback</tspan> with</text>
+    <text class="bn-fig-text" x="214" y="225">the newest update</text>
+    <rect class="bn-fig-box" x="450" y="160" width="170" height="80" rx="10"/>
+    <text class="bn-fig-name" x="462" y="185">&lt;h&gt;-ResultsReader</text>
+    <text class="bn-fig-text" x="462" y="207">reads the blocks for</text>
+    <text class="bn-fig-text" x="462" y="225">the consumer</text>
+
+    <rect class="bn-fig-proc" x="0" y="302" width="632" height="236" rx="14"/>
+    <text class="bn-fig-band" x="12" y="326">Processes birdnet starts</text>
+    <rect class="bn-fig-box bn-fig-back" x="18" y="344" width="170" height="80" rx="10"/>
+    <rect class="bn-fig-box" x="12" y="338" width="170" height="80" rx="10"/>
+    <text class="bn-fig-name" x="24" y="363">&lt;h&gt;-Producer-&lt;i&gt;</text>
+    <text class="bn-fig-text" x="24" y="385">cuts and resamples</text>
+    <text class="bn-fig-text" x="24" y="403">one input at a time</text>
+    <rect class="bn-fig-box bn-fig-opt" x="202" y="338" width="228" height="80" rx="10"/>
+    <text class="bn-fig-name" x="214" y="363">&lt;h&gt;-PerformanceTracker</text>
+    <text class="bn-fig-text" x="214" y="385">collects the timings, memory</text>
+    <text class="bn-fig-text" x="214" y="403">and CPU use of the run</text>
+    <rect class="bn-fig-box bn-fig-back" x="456" y="344" width="170" height="80" rx="10"/>
+    <rect class="bn-fig-box" x="450" y="338" width="170" height="80" rx="10"/>
+    <text class="bn-fig-name" x="462" y="363">&lt;h&gt;-Worker-&lt;i&gt;</text>
+    <text class="bn-fig-text" x="462" y="385">runs the model on one</text>
+    <text class="bn-fig-text" x="462" y="403">batch at a time</text>
+    <rect class="bn-fig-box" x="12" y="462" width="608" height="62" rx="10"/>
+    <text class="bn-fig-title" x="316" y="487" text-anchor="middle">Ring of slots in shared memory</text>
+    <text class="bn-fig-text" x="316" y="509" text-anchor="middle">one batch of segments per slot</text>
+
+    <line class="bn-fig-line" x1="164" y1="160" x2="164" y2="144"/>
+    <polygon class="bn-fig-head" points="158,144 170,144 164,134"/>
+    <line class="bn-fig-line" x1="602" y1="160" x2="602" y2="144"/>
+    <polygon class="bn-fig-head" points="596,144 608,144 602,134"/>
+    <line class="bn-fig-line" x1="450" y1="85" x2="440" y2="85"/>
+    <polygon class="bn-fig-head" points="440,79 440,91 430,85"/>
+    <line class="bn-fig-line" x1="164" y1="240" x2="164" y2="328"/>
+    <polygon class="bn-fig-head" points="158,328 170,328 164,338"/>
+    <text class="bn-fig-label" x="154" y="274" text-anchor="end">input queue</text>
+    <text class="bn-fig-label" x="154" y="290" text-anchor="end">(index, input) pairs</text>
+    <line class="bn-fig-line" x1="412" y1="338" x2="412" y2="250"/>
+    <polygon class="bn-fig-head" points="406,250 418,250 412,240"/>
+    <text class="bn-fig-label" x="402" y="274" text-anchor="end">progress updates</text>
+    <line class="bn-fig-line" x1="602" y1="338" x2="602" y2="250"/>
+    <polygon class="bn-fig-head" points="596,250 608,250 602,240"/>
+    <text class="bn-fig-label" x="592" y="274" text-anchor="end">results queue</text>
+    <text class="bn-fig-label" x="592" y="290" text-anchor="end">one block per batch</text>
+    <line class="bn-fig-line" x1="164" y1="424" x2="164" y2="452"/>
+    <polygon class="bn-fig-head" points="158,452 170,452 164,462"/>
+    <text class="bn-fig-label" x="174" y="447">a producer writes a batch into a free slot</text>
+    <line class="bn-fig-line" x1="602" y1="462" x2="602" y2="434"/>
+    <polygon class="bn-fig-head" points="596,434 608,434 602,424"/>
+    <text class="bn-fig-label" x="592" y="447" text-anchor="end">a worker takes a filled slot</text>
+  </svg>
+  <svg class="bn-fig-narrow" viewBox="0 0 340 1174" role="img"
+    aria-label="The processes and threads of an acoustic session and how they are
+    connected. In your process, the calling thread starts a run: it hands the list
+    of inputs to the FileAnalyzer thread, which reads the header of every file or the
+    length of every array while the producers work, and it puts every input with its
+    index on the input queue. Producer processes take one input at a time, cut and resample
+    it, and write batches of segments into free slots of a ring in shared memory.
+    Worker processes take filled slots, run the model on one batch at a time and send
+    one block per batch through the results queue. In your process, the ResultsReader
+    thread reads the blocks, and the calling thread, as the consumer, writes each
+    block into the result. The dashed parts run only when the settings ask for them:
+    the FileCompletionDispatcher thread builds the result of each finished file and
+    passes it to on_file_complete, the PerformanceTracker process collects the
+    timings, memory and CPU use and sends progress updates, and the ProgressDispatcher
+    thread calls progress_callback with the newest update.">
+    <rect class="bn-fig-you" x="0" y="0" width="340" height="234" rx="12"/>
+    <text class="bn-fig-band" x="16" y="24">Your process</text>
+    <rect class="bn-fig-box" x="16" y="36" width="302" height="62" rx="10"/>
+    <text class="bn-fig-name" x="30" y="61">run(…)</text>
+    <text class="bn-fig-text" x="30" y="83">the calling thread starts the run</text>
+    <rect class="bn-fig-box" x="16" y="122" width="240" height="98" rx="10"/>
+    <text class="bn-fig-name" x="30" y="147">&lt;h&gt;-FileAnalyzer</text>
+    <text class="bn-fig-text" x="30" y="169">reads every file header,</text>
+    <text class="bn-fig-text" x="30" y="187">or every array's length,</text>
+    <text class="bn-fig-text" x="30" y="205">as the producers work</text>
+
+    <rect class="bn-fig-proc" x="0" y="278" width="340" height="428" rx="12"/>
+    <text class="bn-fig-band" x="16" y="302">Processes birdnet starts</text>
+    <rect class="bn-fig-box bn-fig-back" x="22" y="320" width="302" height="62" rx="10"/>
+    <rect class="bn-fig-box" x="16" y="314" width="302" height="62" rx="10"/>
+    <text class="bn-fig-name" x="30" y="339">&lt;h&gt;-Producer-&lt;i&gt;</text>
+    <text class="bn-fig-text" x="30" y="361">cuts and resamples one input at a time</text>
+    <rect class="bn-fig-box" x="16" y="420" width="302" height="62" rx="10"/>
+    <text class="bn-fig-title" x="30" y="445">Ring of slots in shared memory</text>
+    <text class="bn-fig-text" x="30" y="467">one batch of segments per slot</text>
+    <rect class="bn-fig-box bn-fig-back" x="22" y="526" width="302" height="62" rx="10"/>
+    <rect class="bn-fig-box" x="16" y="520" width="302" height="62" rx="10"/>
+    <text class="bn-fig-name" x="30" y="545">&lt;h&gt;-Worker-&lt;i&gt;</text>
+    <text class="bn-fig-text" x="30" y="567">runs the model on one batch at a time</text>
+    <rect class="bn-fig-box bn-fig-opt" x="16" y="612" width="240" height="80" rx="10"/>
+    <text class="bn-fig-name" x="30" y="637">&lt;h&gt;-PerformanceTracker</text>
+    <text class="bn-fig-text" x="30" y="659">collects the timings, memory</text>
+    <text class="bn-fig-text" x="30" y="677">and CPU use of the run</text>
+
+    <rect class="bn-fig-you" x="0" y="750" width="340" height="424" rx="12"/>
+    <text class="bn-fig-band" x="16" y="774">Your process</text>
+    <rect class="bn-fig-box bn-fig-opt" x="16" y="786" width="240" height="80" rx="10"/>
+    <text class="bn-fig-name" x="30" y="811">&lt;h&gt;-ProgressDispatcher</text>
+    <text class="bn-fig-text" x="30" y="833">calls <tspan class="bn-fig-code">progress_callback</tspan> with</text>
+    <text class="bn-fig-text" x="30" y="851">the newest update</text>
+    <rect class="bn-fig-box" x="16" y="890" width="302" height="62" rx="10"/>
+    <text class="bn-fig-name" x="30" y="915">&lt;h&gt;-ResultsReader</text>
+    <text class="bn-fig-text" x="30" y="937">reads the blocks for the consumer</text>
+    <rect class="bn-fig-box" x="16" y="976" width="302" height="80" rx="10"/>
+    <text class="bn-fig-title" x="30" y="1001">consumer</text>
+    <text class="bn-fig-text" x="30" y="1023">the calling thread writes each block</text>
+    <text class="bn-fig-text" x="30" y="1041">into the result</text>
+    <rect class="bn-fig-box bn-fig-opt" x="16" y="1080" width="302" height="80" rx="10"/>
+    <text class="bn-fig-name" x="30" y="1105">&lt;h&gt;-FileCompletionDispatcher</text>
+    <text class="bn-fig-text" x="30" y="1127">builds the result of each finished file</text>
+    <text class="bn-fig-text" x="30" y="1145">and passes it to <tspan class="bn-fig-code">on_file_complete</tspan></text>
+
+    <line class="bn-fig-line" x1="136" y1="98" x2="136" y2="112"/>
+    <polygon class="bn-fig-head" points="130,112 142,112 136,122"/>
+    <line class="bn-fig-line" x1="300" y1="98" x2="300" y2="304"/>
+    <polygon class="bn-fig-head" points="294,304 306,304 300,314"/>
+    <text class="bn-fig-label" x="290" y="253" text-anchor="end">input queue</text>
+    <text class="bn-fig-label" x="290" y="269" text-anchor="end">(index, input) pairs</text>
+    <line class="bn-fig-line" x1="300" y1="382" x2="300" y2="410"/>
+    <polygon class="bn-fig-head" points="294,410 306,410 300,420"/>
+    <text class="bn-fig-label" x="290" y="405" text-anchor="end">a producer writes a batch into a free slot</text>
+    <line class="bn-fig-line" x1="300" y1="482" x2="300" y2="510"/>
+    <polygon class="bn-fig-head" points="294,510 306,510 300,520"/>
+    <text class="bn-fig-label" x="290" y="505" text-anchor="end">a worker takes a filled slot</text>
+    <line class="bn-fig-line" x1="136" y1="692" x2="136" y2="776"/>
+    <polygon class="bn-fig-head" points="130,776 142,776 136,786"/>
+    <text class="bn-fig-label" x="126" y="732" text-anchor="end">progress updates</text>
+    <line class="bn-fig-line" x1="300" y1="588" x2="300" y2="880"/>
+    <polygon class="bn-fig-head" points="294,880 306,880 300,890"/>
+    <text class="bn-fig-label" x="290" y="724" text-anchor="end">results queue</text>
+    <text class="bn-fig-label" x="290" y="740" text-anchor="end">one block per batch</text>
+    <line class="bn-fig-line" x1="300" y1="952" x2="300" y2="966"/>
+    <polygon class="bn-fig-head" points="294,966 306,966 300,976"/>
+    <line class="bn-fig-line" x1="300" y1="1056" x2="300" y2="1070"/>
+    <polygon class="bn-fig-head" points="294,1070 306,1070 300,1080"/>
+  </svg>
+</figure>
