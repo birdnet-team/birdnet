@@ -13,9 +13,17 @@ from birdnet.acoustic.inference.memory import (
   cost_key,
   estimate_worker_bytes,
   model_bytes,
+  rows_at_once,
 )
-from birdnet.acoustic.models.v2_4.tf import AcousticTFBackendFP16V2_4
-from birdnet.acoustic.models.v3_0.onnx import AcousticOnnxBackendFP16V3_0
+from birdnet.acoustic.models.v2_4.pb import AcousticPBBackendFP32V2_4
+from birdnet.acoustic.models.v2_4.tf import (
+  AcousticTFBackendFP16V2_4,
+  AcousticTFBackendFP32V2_4,
+)
+from birdnet.acoustic.models.v3_0.onnx import (
+  AcousticOnnxBackendFP16V3_0,
+  AcousticOnnxBackendFP32V3_0,
+)
 from birdnet.acoustic.models.v3_0.tf import AcousticTFBackendFP16V3_0
 from birdnet.core.backends import (
   TF_BACKEND_LIB_ARG,
@@ -121,6 +129,55 @@ def test_the_estimate_for_a_half_precision_model_covers_a_measured_worker(
   assert measured_mib * _MIB <= estimate <= 1.05 * measured_mib * _MIB
 
 
+_TF_2_4 = (AcousticTFBackendFP32V2_4, _TFLITE, 49.3, 144_000)
+_TF_2_4_HALF = (AcousticTFBackendFP16V2_4, _TFLITE, 24.7, 144_000)
+_PB_2_4 = (AcousticPBBackendFP32V2_4, {}, 55.7, 144_000)
+_ONNX_3_0 = (AcousticOnnxBackendFP32V3_0, {}, 329.4, 96_000)
+_ONNX_3_0_HALF = (AcousticOnnxBackendFP16V3_0, {}, 165.8, 96_000)
+
+
+@pytest.mark.parametrize(
+  ("model", "batch_size", "cpu_threads", "measured_mib"),
+  [
+    # Max RssAnon of one worker on 12 cores (see _WORKER_COSTS), 3 s segments.
+    (_TF_2_4, 64, 1, 317),
+    (_TF_2_4, 256, 1, 359),
+    (_TF_2_4, 256, 12, 359),
+    (_TF_2_4_HALF, 256, 1, 410),
+    (_PB_2_4, 16, 1, 891),
+    (_PB_2_4, 64, 2, 1727),
+    (_ONNX_3_0, 256, 1, 545),
+    (_ONNX_3_0, 512, 2, 638),
+    (_ONNX_3_0, 256, 3, 577),
+    (_ONNX_3_0, 5, 6, 566),
+    (_ONNX_3_0, 256, 6, 601),
+    (_ONNX_3_0, 8, 12, 631),
+    (_ONNX_3_0, 11, 12, 696),
+    (_ONNX_3_0, 12, 12, 627),
+    (_ONNX_3_0, 256, 12, 694),
+    (_ONNX_3_0_HALF, 64, 6, 605),
+    (_ONNX_3_0_HALF, 11, 12, 694),
+  ],
+)
+def test_the_estimate_follows_a_measured_worker_by_batch_size_and_threads(
+  model: tuple[type, dict, float, int],
+  batch_size: int,
+  cpu_threads: int,
+  measured_mib: int,
+) -> None:
+  backend, kwargs, model_mib, segment_samples = model
+  estimate = estimate_worker_bytes(
+    backend,  # type: ignore[arg-type]
+    kwargs,
+    int(model_mib * _MIB),
+    batch_size,
+    platform="linux",
+    cpu_threads=cpu_threads,
+    slot_bytes=batch_size * segment_samples * 4,
+  )
+  assert 0.95 * measured_mib * _MIB <= estimate <= 1.35 * measured_mib * _MIB
+
+
 def test_a_backend_without_a_half_precision_row_keeps_its_row() -> None:
   assert estimate_worker_bytes(_HalfPB, {}, 100 * _MIB, 2) == estimate_worker_bytes(
     _PB, {}, 100 * _MIB, 2
@@ -192,6 +249,49 @@ def test_a_backend_not_measured_on_a_macs_gpu_keeps_its_row() -> None:
   ) == estimate_worker_bytes(_PB, {}, 100 * _MIB, 2)
 
 
+@pytest.mark.parametrize(
+  ("backend", "batch_size", "cpu_threads", "rows"),
+  [
+    (AcousticTFBackendFP32V2_4, 64, 1, 1),
+    (AcousticTFBackendFP32V2_4, 64, 12, 1),
+    (AcousticOnnxBackendFP32V3_0, 64, 1, 1),
+    (AcousticOnnxBackendFP32V3_0, 64, 6, 6),
+    (AcousticOnnxBackendFP32V3_0, 5, 6, 5),
+    (_TF, 64, 1, 64),
+    (_PB, 64, 1, 64),
+    (_Torch, 64, 12, 64),
+  ],
+)
+def test_the_rows_of_a_batch_a_cpu_worker_has_in_the_model_at_once(
+  backend: type, batch_size: int, cpu_threads: int, rows: int
+) -> None:
+  assert rows_at_once(backend, batch_size, cpu_threads) == rows  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("backend", [_PB, _Torch])
+def test_a_backend_that_runs_the_batch_as_one_is_planned_with_all_of_it(
+  backend: type,
+) -> None:
+  def planned(**cpu_worker: int) -> int:
+    return estimate_worker_bytes(backend, {}, 100 * _MIB, 16, **cpu_worker)  # type: ignore[arg-type]
+
+  assert planned(cpu_threads=4, slot_bytes=50 * _MIB) == planned()
+
+
+def test_a_worker_on_a_macs_gpu_is_planned_with_the_whole_batch() -> None:
+  def planned(**cpu_worker: int) -> int:
+    return estimate_worker_bytes(
+      _Onnx,  # type: ignore[arg-type]
+      {},
+      329 * _MIB,
+      16,
+      on_mac_gpu=True,
+      **cpu_worker,
+    )
+
+  assert planned(cpu_threads=4, slot_bytes=50 * _MIB) == planned()
+
+
 def test_estimate_is_runtime_plus_model_plus_batch() -> None:
   cost = WorkerCost(100 * _MIB, 1.5, 10 * _MIB)
   assert cost.estimate(model_bytes=200 * _MIB, batch_size=4) == 440 * _MIB
@@ -219,8 +319,8 @@ def test_estimate_uses_the_backends_row() -> None:
 def test_a_ring_slot_is_four_bytes_per_sample(
   tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-  # 1 GiB after the reserve (256 MiB plus the producer's 1.5 slots) and the
-  # 0.9 planning fraction is 683 MiB; with no worker memory at all, 2 slots of
+  # 1 GiB after the reserve (256 MiB plus the producer's 2 slots) and the
+  # 0.9 planning fraction is 680 MiB; with no worker memory at all, 2 slots of
   # batch 16 x 100 000 samples x 4 B each (12.2 MiB per worker) fit 55 times,
   # not the 225 that 1 byte per sample would give.
   monkeypatch.setattr(memory, "physical_cores", lambda: 1000)
