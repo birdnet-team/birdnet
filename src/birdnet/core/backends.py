@@ -227,17 +227,19 @@ _MAC_GPU = (
 )
 
 
-def cpu_threads_per_worker(n_workers: int) -> int:
+def cpu_threads_per_worker(n_workers: int, n_cores: int | None = None) -> int:
   """Intra-op threads for each of ``n_workers`` CPU inference processes.
 
   ONNX Runtime, PyTorch and TensorFlow size their thread pools to all cores in
   every process, so ``n_workers`` workers run ``n_workers`` times as many busy
   threads as there are cores. On 8 cores with 8 workers that made the 3.0 ONNX
-  model 8.6x slower than one thread per worker.
+  model 8.6x slower than one thread per worker. ``n_cores`` defaults to the
+  physical cores of this machine.
   """
-  import psutil
+  if n_cores is None:
+    import psutil
 
-  n_cores = psutil.cpu_count(logical=False) or 1
+    n_cores = psutil.cpu_count(logical=False) or 1
   return max(1, n_cores // n_workers)
 
 
