@@ -20,6 +20,7 @@ explicit ``n_workers`` is taken as given. A Mac's GPU gets one worker.
 
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -36,7 +37,7 @@ from birdnet.core.backends import (
   VersionedBackendProtocol,
   uses_mac_gpu,
 )
-from birdnet.globals import LIBRARY_LITERT
+from birdnet.globals import LIBRARY_LITERT, MODEL_PRECISION_FP16
 from birdnet.utils.logging_utils import get_logger_for_package
 
 _LOGGER = get_logger_for_package(__name__)
@@ -87,9 +88,9 @@ class WorkerCost:
 # model) and 579 MiB for 3.0 (328 MiB model), litert 99 and 374 MiB; onnx 3.0
 # 544 MiB (329 MiB model, onnxruntime 1.32). With onnxruntime 1.24: pb 2.4
 # ~700 MiB (56 MiB model) and pb 3.0 ~1800 MiB (520 MiB model); batch 8 added
-# 12-18 MiB per segment. Not measured: pt, fp16 and int8 files (which the
-# runtimes may widen to fp32), Perch V2 and GPU devices. "other" is any backend
-# outside this module's classes, such as the test stub.
+# 12-18 MiB per segment. An int8 file (2.4, 39 MiB) held less than its estimate:
+# 246 MiB on tflite, 42 on litert. Not measured: pt, Perch V2 and GPU devices.
+# "other" is any backend outside this module's classes, such as the test stub.
 _WORKER_COSTS: dict[str, WorkerCost] = {
   "tflite": WorkerCost(235 * _MIB, 1.2, 15 * _MIB),
   "litert": WorkerCost(60 * _MIB, 1.2, 15 * _MIB),
@@ -98,6 +99,21 @@ _WORKER_COSTS: dict[str, WorkerCost] = {
   "pt": WorkerCost(300 * _MIB, 1.2, 15 * _MIB),
   "other": WorkerCost(30 * _MIB, 1.2, 15 * _MIB),
 }
+
+# A worker of a half-precision model holds more than one of the full-precision
+# model, from a file of half the size. In the setup above: tflite 394 MiB for
+# 2.4 (25 MiB file) and 607 MiB for 3.0 (164 MiB file), litert 194 and 403 MiB,
+# onnx 3.0 573 MiB (166 MiB file).
+_FP16_WORKER_COSTS: dict[str, WorkerCost] = {
+  "tflite": WorkerCost(340 * _MIB, 1.6, 15 * _MIB),
+  "litert": WorkerCost(145 * _MIB, 1.5, 15 * _MIB),
+  "onnx": WorkerCost(150 * _MIB, 2.5, 12 * _MIB),
+}
+
+# TensorFlow's interpreter holds the model file in private memory on Windows.
+# Unique set per worker there (Windows 11, TensorFlow 2.21, 12 workers): 900 MiB
+# for 3.0 and 340 MiB for 2.4, where a LiteRT worker holds 380 and 100 MiB.
+_TFLITE_FILE_COPIES_ON_WINDOWS = 1.0
 
 # A Mac's GPU shares the host's memory. One onnx worker on CoreML peaked at 603,
 # 705 and 842 MiB at batch size 1, 8 and 16 (3.0 fp32, M1).
@@ -249,13 +265,19 @@ def estimate_worker_bytes(
   model_bytes: int,
   batch_size: int,
   on_mac_gpu: bool = False,
+  platform: str = sys.platform,
 ) -> int:
   """Peak private memory of one worker: runtime import, model, one batch."""
   key = cost_key(backend_type, backend_kwargs)
   cost = _WORKER_COSTS[key]
+  if backend_type.precision() == MODEL_PRECISION_FP16:
+    cost = _FP16_WORKER_COSTS.get(key, cost)
   if on_mac_gpu:
     cost = _MAC_GPU_WORKER_COSTS.get(key, cost)
-  return cost.estimate(model_bytes, batch_size)
+  estimate = cost.estimate(model_bytes, batch_size)
+  if key == "tflite" and platform == "win32":
+    estimate += int(_TFLITE_FILE_COPIES_ON_WINDOWS * model_bytes)
+  return estimate
 
 
 def per_worker_bytes(worker_bytes: int, slot_bytes: int, prefetch_ratio: int) -> int:
