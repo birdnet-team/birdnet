@@ -5,6 +5,7 @@ import multiprocessing.synchronize
 import os
 import time
 from collections.abc import Callable, Generator, Iterable
+from fractions import Fraction
 from functools import partial
 from itertools import count, islice
 from multiprocessing import Queue, shared_memory
@@ -43,7 +44,9 @@ from birdnet.utils.dtypes import UIntCType, max_value_for_uint_dtype
 from birdnet.utils.segments import (
   apply_speed_to_samples,
   duration_as_samples,
-  get_n_segments_speed,
+  get_hop_samples,
+  get_n_segments,
+  get_segment_start_samples,
 )
 
 
@@ -239,8 +242,12 @@ class Producer(bn_logging.LogableProcessBase):
     audio_duration_s = audio_n_samples / audio_sample_rate
     self._current_input_duration_s = audio_duration_s
 
-    file_n_segments = get_n_segments_speed(
-      audio_duration_s, self._segment_duration_s, self._overlap_duration_s, self._speed
+    file_n_segments = get_n_segments(
+      audio_n_samples,
+      get_hop_samples(
+        self._segment_duration_s, self._overlap_duration_s, audio_sample_rate
+      ),
+      self._speed,
     )
     file_max_segment_index = file_n_segments - 1
 
@@ -809,7 +816,7 @@ def get_segments_with_overlap(
     return
 
   n_samples_orig_seg = duration_as_samples(segment_duration_s, audio_sr)
-  n_samples_orig_overlap = duration_as_samples(overlap_duration_s, audio_sr)
+  hop_samples = get_hop_samples(segment_duration_s, overlap_duration_s, audio_sr)
   n_samples_target_seg = duration_as_samples(segment_duration_s, target_sample_rate)
 
   if not 1 / round(segment_duration_s * audio_sr) <= speed:
@@ -831,7 +838,7 @@ def get_segments_with_overlap(
   ) in get_segments_with_overlap_samples(
     audio_n_samples,
     segment_samples=n_samples_orig_seg,
-    overlap_samples=n_samples_orig_overlap,
+    hop_samples=hop_samples,
     speed=speed,
   ):
     audio = audio_read_fn(start_samples_scaled, end_samples_scaled)
@@ -851,31 +858,30 @@ def get_segments_with_overlap(
 def get_segments_with_overlap_samples(
   n_samples: int,
   segment_samples: int,
-  overlap_samples: int,
+  *,
+  hop_samples: Fraction | int,
   speed: float = 1.0,
 ) -> Generator[tuple[int, int, int], None, None]:
   """
   returns tuples of (start_samples_scaled, end_samples_scaled, target_n_samples)
   samples lie in range [0, n_samples]
   target_n_samples is the number of samples after speed adjustment
+  hop_samples is the exact hop on the sped-up axis, see get_hop_samples
   """
   assert 1 / segment_samples <= speed <= n_samples
+  assert hop_samples > 0
 
   n_samples_orig = n_samples
   n_samples_orig_scaled = apply_speed_to_samples(n_samples_orig, 1 / speed)
 
-  timestamps_orig_samples = get_segments_with_overlap_all_int(
-    n_samples_orig_scaled,
-    segment_samples,
-    overlap_samples,
-  )
-
-  # Each cut in the file is scaled from its cut on the sped-up axis, so it lies on
-  # the segment's reported time and the count is that axis's. A hop rounded to
-  # whole samples drifts and can add up to one segment more or less.
-  for start_samples_orig, end_samples_orig in timestamps_orig_samples:
-    assert start_samples_orig < n_samples_orig_scaled
-    assert end_samples_orig <= n_samples_orig_scaled
+  # Each cut in the file is scaled from its cut on the sped-up axis, which starts
+  # at the sample nearest to the segment's reported time. The cuts are the ones
+  # get_n_segments counts.
+  for segment_index in count():
+    start_samples_orig = get_segment_start_samples(segment_index, hop_samples)
+    if start_samples_orig >= n_samples_orig_scaled:
+      break
+    end_samples_orig = min(start_samples_orig + segment_samples, n_samples_orig_scaled)
 
     start_samples_scaled = min(
       apply_speed_to_samples(start_samples_orig, speed), n_samples_orig - 1
@@ -891,26 +897,6 @@ def get_segments_with_overlap_samples(
     target_n_samples = end_samples_orig - start_samples_orig
 
     yield start_samples_scaled, end_samples_scaled, target_n_samples
-
-
-def get_segments_with_overlap_all_int(
-  total_duration: int,
-  segment_duration: int,
-  overlap_duration: int,
-) -> Generator[tuple[int, int], None, None]:
-  assert isinstance(total_duration, int)
-  assert isinstance(segment_duration, int)
-  assert isinstance(overlap_duration, int)
-  assert total_duration > 0
-  assert segment_duration > 0
-  assert 0 <= overlap_duration < segment_duration
-
-  step_duration = segment_duration - overlap_duration
-  for start in count(0, step=step_duration):
-    if start >= total_duration:
-      break
-    end = min(start + segment_duration, total_duration)
-    yield start, end
 
 
 def resample_array_by_sr(

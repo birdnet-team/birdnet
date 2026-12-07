@@ -1,13 +1,19 @@
 import pytest
 
 from birdnet.acoustic.inference.core.producer import get_segments_with_overlap_samples
-from birdnet.utils.segments import get_hop_duration_s, get_n_segments_speed
+from birdnet.utils.segments import (
+  get_hop_duration_s,
+  get_hop_samples,
+  get_n_segments_speed,
+)
 
 pytestmark = pytest.mark.no_tf
 
 
 def test_n_samples_smaller_than_segment() -> None:
-  result = list(get_segments_with_overlap_samples(10_000, 15_000, 0, speed=1.0))
+  result = list(
+    get_segments_with_overlap_samples(10_000, 15_000, hop_samples=15_000, speed=1.0)
+  )
 
   assert result[0][0] == 0
   assert result[-1][1] == 10_000
@@ -17,7 +23,9 @@ def test_n_samples_smaller_than_segment() -> None:
 
 
 def test_n_samples_smaller_than_segment_with_overlap() -> None:
-  result = list(get_segments_with_overlap_samples(10_000, 15_000, 5_000, speed=1.0))
+  result = list(
+    get_segments_with_overlap_samples(10_000, 15_000, hop_samples=10_000, speed=1.0)
+  )
 
   assert result[0][0] == 0
   assert result[-1][1] == 10_000
@@ -27,7 +35,9 @@ def test_n_samples_smaller_than_segment_with_overlap() -> None:
 
 
 def test_overlap_larger_n_samples() -> None:
-  result = list(get_segments_with_overlap_samples(10_000, 15_000, 14_999, speed=1.0))
+  result = list(
+    get_segments_with_overlap_samples(10_000, 15_000, hop_samples=1, speed=1.0)
+  )
 
   assert result[0][0] == 0
   assert result[-1][1] == 10_000
@@ -35,7 +45,9 @@ def test_overlap_larger_n_samples() -> None:
 
 
 def test_smallest_overlap() -> None:
-  result = list(get_segments_with_overlap_samples(10_000, 15_000, 1, speed=1.0))
+  result = list(
+    get_segments_with_overlap_samples(10_000, 15_000, hop_samples=14_999, speed=1.0)
+  )
 
   assert result[0][0] == 0
   assert result[-1][1] == 10_000
@@ -45,7 +57,9 @@ def test_smallest_overlap() -> None:
 
 
 def test_no_speedup() -> None:
-  result = list(get_segments_with_overlap_samples(40_000, 15_000, 0, speed=1.0))
+  result = list(
+    get_segments_with_overlap_samples(40_000, 15_000, hop_samples=15_000, speed=1.0)
+  )
 
   assert result[0][0] == 0
   assert result[-1][1] == 40_000
@@ -57,7 +71,9 @@ def test_no_speedup() -> None:
 
 
 def test_no_speedup_with_overlap() -> None:
-  result = list(get_segments_with_overlap_samples(40_000, 15_000, 5_000, speed=1.0))
+  result = list(
+    get_segments_with_overlap_samples(40_000, 15_000, hop_samples=10_000, speed=1.0)
+  )
 
   assert result[0][0] == 0
   assert result[-1][1] == 40_000
@@ -70,7 +86,9 @@ def test_no_speedup_with_overlap() -> None:
 
 
 def test_double_time() -> None:
-  result = list(get_segments_with_overlap_samples(40_000, 15_000, 0, speed=2.0))
+  result = list(
+    get_segments_with_overlap_samples(40_000, 15_000, hop_samples=15_000, speed=2.0)
+  )
 
   assert result[0][0] == 0
   assert result[-1][1] == 40_000
@@ -81,7 +99,9 @@ def test_double_time() -> None:
 
 
 def test_double_time_with_overlap() -> None:
-  result = list(get_segments_with_overlap_samples(40_000, 15_000, 5_000, speed=2.0))
+  result = list(
+    get_segments_with_overlap_samples(40_000, 15_000, hop_samples=10_000, speed=2.0)
+  )
 
   assert result[0][0] == 0
   assert result[-1][1] == 40_000
@@ -89,7 +109,9 @@ def test_double_time_with_overlap() -> None:
 
 
 def test_half_time() -> None:
-  result = list(get_segments_with_overlap_samples(40_000, 15_000, 0, speed=0.5))
+  result = list(
+    get_segments_with_overlap_samples(40_000, 15_000, hop_samples=15_000, speed=0.5)
+  )
 
   assert result[0][0] == 0
   assert result[-1][1] == 40_000
@@ -104,7 +126,9 @@ def test_half_time() -> None:
 
 
 def test_half_time_with_overlap() -> None:
-  result = list(get_segments_with_overlap_samples(40_000, 15_000, 5_000, speed=0.5))
+  result = list(
+    get_segments_with_overlap_samples(40_000, 15_000, hop_samples=10_000, speed=0.5)
+  )
 
   assert result[0][0] == 0
   assert result[-1][1] == 40_000
@@ -121,7 +145,9 @@ def test_half_time_with_overlap() -> None:
 
 
 def test_speed_0_1() -> None:
-  result = list(get_segments_with_overlap_samples(40_000, 15_000, 0, speed=0.1))
+  result = list(
+    get_segments_with_overlap_samples(40_000, 15_000, hop_samples=15_000, speed=0.1)
+  )
 
   assert result[0][0] == 0
   assert result[-1][1] == 40_000
@@ -161,7 +187,9 @@ def test_speed_0_1() -> None:
 
 
 def test_speed_10() -> None:
-  result = list(get_segments_with_overlap_samples(40_000, 15_000, 0, speed=10.0))
+  result = list(
+    get_segments_with_overlap_samples(40_000, 15_000, hop_samples=15_000, speed=10.0)
+  )
 
   assert result[0][0] == 0
   assert result[-1][1] == 40_000
@@ -171,7 +199,9 @@ def test_speed_10() -> None:
 
 
 def test_odd_samples() -> None:
-  result = list(get_segments_with_overlap_samples(41_005, 15_003, 0, speed=2.0))
+  result = list(
+    get_segments_with_overlap_samples(41_005, 15_003, hop_samples=15_003, speed=2.0)
+  )
 
   assert result[0][0] == 0
   assert result[-1][1] == 41_005
@@ -184,7 +214,9 @@ def test_odd_samples() -> None:
 def test_floating_speed_round_down_seg_len() -> None:
   # 7500.15 samples per segment; each cut is i * 7500.15 rounded, so the
   # fractions add up instead of being dropped once per segment
-  result = list(get_segments_with_overlap_samples(40_000, 15_000, 0, speed=0.50001))
+  result = list(
+    get_segments_with_overlap_samples(40_000, 15_000, hop_samples=15_000, speed=0.50001)
+  )
 
   assert result[0][0] == 0
   assert result[-1][1] == 40000
@@ -201,7 +233,9 @@ def test_floating_speed_round_down_seg_len() -> None:
 def test_floating_speed_round_up_seg_len() -> None:
   # 7500.6 samples per segment; each cut is i * 7500.6 rounded, so the cuts
   # do not run ahead by the rounding of every segment before them
-  result = list(get_segments_with_overlap_samples(40_000, 15_000, 0, speed=0.50004))
+  result = list(
+    get_segments_with_overlap_samples(40_000, 15_000, hop_samples=15_000, speed=0.50004)
+  )
 
   assert result[0][0] == 0
   assert result[-1][1] == 40000
@@ -216,7 +250,11 @@ def test_floating_speed_round_up_seg_len() -> None:
 
 
 def test_long_floating_speed_has_no_effect_of_n_samples_15000() -> None:
-  result = list(get_segments_with_overlap_samples(40_000, 15_000, 0, speed=1.12646987))
+  result = list(
+    get_segments_with_overlap_samples(
+      40_000, 15_000, hop_samples=15_000, speed=1.12646987
+    )
+  )
 
   assert result[0][0] == 0
   assert result[-1][1] == 40000
@@ -230,7 +268,9 @@ def test_long_floating_speed_has_no_effect_of_n_samples_15000() -> None:
 def test_minimun_speedup() -> None:
   speedup_for_seg_size_1 = 1 / 15_000
   result = list(
-    get_segments_with_overlap_samples(40_000, 15_000, 0, speed=speedup_for_seg_size_1)
+    get_segments_with_overlap_samples(
+      40_000, 15_000, hop_samples=15_000, speed=speedup_for_seg_size_1
+    )
   )
 
   assert result[0][0] == 0
@@ -243,7 +283,10 @@ def test_minimun_speedup_with_overlap() -> None:
   overlap_samples = 1 / speedup_for_seg_size_1
   result = list(
     get_segments_with_overlap_samples(
-      40_000, 15_000, int(overlap_samples), speed=speedup_for_seg_size_1
+      40_000,
+      15_000,
+      hop_samples=15_000 - int(overlap_samples),
+      speed=speedup_for_seg_size_1,
     )
   )
 
@@ -253,7 +296,9 @@ def test_minimun_speedup_with_overlap() -> None:
 
 
 def test_very_high_speedup() -> None:
-  result = list(get_segments_with_overlap_samples(40_000, 15_000, 0, speed=10_000))
+  result = list(
+    get_segments_with_overlap_samples(40_000, 15_000, hop_samples=15_000, speed=10_000)
+  )
 
   assert result[0][0] == 0
   assert result[-1][1] == 40000
@@ -264,7 +309,11 @@ def test_very_high_speedup() -> None:
 
 def test_max_speedup() -> None:
   max_speedup = 40_000
-  result = list(get_segments_with_overlap_samples(40_000, 15_000, 0, speed=max_speedup))
+  result = list(
+    get_segments_with_overlap_samples(
+      40_000, 15_000, hop_samples=15_000, speed=max_speedup
+    )
+  )
 
   assert result[0][0] == 0
   assert result[-1][1] == 40000
@@ -276,7 +325,9 @@ def test_max_speedup() -> None:
 def test_slow_down_by_7_at_48_khz() -> None:
   # 144000 / 7 = 20571.43 samples of the file per segment
   sr = 48_000
-  result = list(get_segments_with_overlap_samples(sr * 60, sr * 3, 0, speed=1 / 7))
+  result = list(
+    get_segments_with_overlap_samples(sr * 60, sr * 3, hop_samples=sr * 3, speed=1 / 7)
+  )
 
   assert len(result) == 140
   assert result[1] == (20_571, 41_143, 144_000)
@@ -301,7 +352,7 @@ def test_slow_down_matches_the_reported_segments(
   n_samples = sr * duration_s
   result = list(
     get_segments_with_overlap_samples(
-      n_samples, sr * 3, round(overlap_s * sr), speed=speed
+      n_samples, sr * 3, hop_samples=get_hop_samples(3, overlap_s, sr), speed=speed
     )
   )
 

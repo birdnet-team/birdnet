@@ -12,12 +12,14 @@ import soundfile
 import birdnet.acoustic.inference.core.logs as bn_logging
 from birdnet.acoustic.inference.core.producer import (
   get_audio_duration_from_sf,
+  get_audio_n_samples_from_sf,
+  get_sample_rate_from_sf,
   get_sf_info,
 )
 from birdnet.acoustic.inference.core.shm import RingField
 from birdnet.acoustic.inference.core.sync import SharedFlag
 from birdnet.utils.dtypes import UIntCType, max_value_for_uint_dtype
-from birdnet.utils.segments import get_n_segments_speed
+from birdnet.utils.segments import get_hop_samples, get_n_segments
 
 
 class InputAnalyzer:
@@ -130,10 +132,14 @@ class InputAnalyzer:
         return
 
       audio_duration_s: float = 0.0
+      audio_n_samples = 0
+      audio_sample_rate = 0
       if isinstance(inp_data, Path):
         try:
           sf_info = get_sf_info(inp_data)
           audio_duration_s = get_audio_duration_from_sf(sf_info)
+          audio_n_samples = get_audio_n_samples_from_sf(sf_info)
+          audio_sample_rate = get_sample_rate_from_sf(sf_info)
         except (
           soundfile.LibsndfileError,
           soundfile.SoundFileRuntimeError,
@@ -157,17 +163,23 @@ class InputAnalyzer:
         assert len(inp_data) == 2
         assert isinstance(inp_data[0], np.ndarray)
         assert isinstance(inp_data[1], int)
-        audio_array, sample_rate = inp_data
-        audio_duration_s = audio_array.shape[0] / sample_rate
+        audio_array, audio_sample_rate = inp_data
+        audio_n_samples = audio_array.shape[0]
+        audio_duration_s = audio_n_samples / audio_sample_rate
 
       durations.append(audio_duration_s)
 
-      input_n_segments = get_n_segments_speed(
-        audio_duration_s,
-        self._segment_duration_s,
-        self._overlap_duration_s,
-        self._speed,
-      )
+      # Counted as the producer cuts: a count of its own announces segments that
+      # never arrive, or too few.
+      input_n_segments = 0
+      if audio_n_samples > 0:
+        input_n_segments = get_n_segments(
+          audio_n_samples,
+          get_hop_samples(
+            self._segment_duration_s, self._overlap_duration_s, audio_sample_rate
+          ),
+          self._speed,
+        )
       input_max_segment_index = input_n_segments - 1
       n_segments += input_n_segments
 
