@@ -9,7 +9,7 @@ from birdnet_tests.conftest import (
 )
 
 # Pure Python: the watchdog is part of the harness itself, so these cover it on
-# the TensorFlow-free 3.14 lane too.
+# the TensorFlow-free lanes too.
 pytestmark = [pytest.mark.no_tf]
 
 _NOW = 1000.0

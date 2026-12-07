@@ -686,15 +686,32 @@ class PerformanceTracker(bn_logging.LogableProcessBase):
 
 @dataclass
 class WorkerStats:
-  # x real time
+  """The workers' part of an :class:`~birdnet.AcousticProgressStats`.
+
+  Attributes:
+    speed_xrt: The workers' combined speed, as a multiple of real time, with every
+      segment counted as in ``speed_xrt`` of the
+      :class:`~birdnet.AcousticProgressStats`.
+    speed_seg_per_s: The workers' combined speed, in segments per second.
+    wait_ms: Median time a worker waits for a filled slot, in milliseconds, over
+      the last ten batches, as every ``*_ms`` value here.
+    search_ms: Median time a worker takes to claim a filled slot.
+    job_ms: Median time a worker takes to read the batch's indices from its slot.
+    copy_ms: Median time a worker takes to copy a batch to the device.
+    inference_ms: Median time the model takes for a batch.
+    add_ms: Median time a worker takes to turn the model's output into a result
+      block and put it on the queue to the calling process.
+    workers: The number of workers.
+    busy: The median number of workers busy with a batch, over the last five
+      samples.
+  """
+
   speed_xrt: float
 
   speed_seg_per_s: float
 
-  # median wait time for a filled slot in ms
   wait_ms: float
 
-  # median search time for a filled slot in ms
   search_ms: float
 
   job_ms: float
@@ -704,61 +721,123 @@ class WorkerStats:
 
   workers: int
 
-  # median number of busy workers
   busy: float
 
 
 @dataclass(frozen=True)
 class ProducerStats:
-  # x real time
+  """The producers' part of an :class:`~birdnet.AcousticProgressStats`.
+
+  Attributes:
+    speed_xrt: The producers' combined speed, as a multiple of real time, with every
+      segment counted as in ``speed_xrt`` of the
+      :class:`~birdnet.AcousticProgressStats`.
+    speed_seg_per_s: The producers' combined speed, in segments per second.
+    wait_ms: Median time a producer waits for a free slot, in milliseconds, over
+      the last ten batches, as every ``*_ms`` value here.
+    batch_ms: Median time a producer takes to read and cut a batch of audio.
+    search_ms: Median time a producer takes to claim a free slot.
+    flush_ms: Median time a producer takes to write a batch into its slot.
+  """
+
   speed_xrt: float
 
   speed_seg_per_s: float
 
-  # median wait time for a free slot in buffer in ms
   wait_ms: float
 
-  # median batch loading time in ms
   batch_ms: float
 
-  # median search time for a free slot in ms
   search_ms: float
 
-  # median flush time in ms
   flush_ms: float
 
 
 @dataclass(frozen=True)
 class BufferStats:
+  """The slots' part of an :class:`~birdnet.AcousticProgressStats`.
+
+  The slots carry batches from the producers to the workers. The three medians
+  are taken over the last five samples.
+
+  Attributes:
+    slots: The number of slots, ``n_workers * (1 + prefetch_ratio)``.
+    free_slots: The median number of slots ready to be filled.
+    busy_slots: The median number of slots a worker is reading.
+    preloaded_slots: The median number of filled slots that wait for a worker.
+  """
+
   slots: int
 
-  # median number of free slots which can be written to
   free_slots: float
 
-  # median number of slots which are being filled
   busy_slots: float
 
-  # median number of slots which are prepared for reading
   preloaded_slots: float
 
-  # slots minus the median free count
   @property
   def filled_slots(self) -> float:
+    """``slots`` minus ``free_slots``."""
     return self.slots - self.free_slots
 
 
 @dataclass(frozen=True)
 class AcousticProgressStats:
+  """A progress update of a run, passed to a session's ``progress_callback``.
+
+  The session calls the callback on a background thread of the calling process:
+  about once a second during a run, starting when a worker has finished its first
+  batch, and once more with ``finished`` set when the run completes, also for a
+  run with nothing to analyze; a run that is cancelled or fails can end without
+  that update. Updates that arrive together reach it as the newest one only.
+
+  Counts, speeds and maxima cover the current run; a median is taken over
+  the last five samples, which are taken about once a second, or over the last
+  ten batches. A median is NaN while it has no sample, such as the producers'
+  medians in the closing update of a run in which no audio could be read.
+
+  Attributes:
+    finished: True on the update that closes a completed run, False on every
+      update before it.
+    buffer_stats: The use of the shared-memory slots that carry batches from the
+      producers to the workers.
+    producer_stats: The producers' speed and the time their steps take.
+    worker_stats: The workers' speed and the time their steps take, or ``None``
+      until a worker has finished a batch in this run.
+    wall_time_s: Seconds since the run started.
+    memory_usage_MiB: Memory in use by the calling process and all its descendant
+      processes, in MiB, as the median over the last five samples. A process
+      counts with its unique set size (USS) where the system allows reading it,
+      with its resident set size (RSS) otherwise; the update does not record which.
+    memory_usage_max_MiB: The largest of those samples in this run, in MiB.
+    cpu_usage_pct: CPU usage of the whole system, every process included, in
+      percent from 0 to 100, as the median over the last five samples.
+    cpu_usage_max_pct: The largest of those samples in this run, in percent.
+    progress_pct: ``processed_segments`` as a percentage of ``total_segments``,
+      from 0 to 100; 0.0 while ``total_segments`` is ``None``.
+    est_remaining_time_s: Estimated seconds until the run is done, from its
+      average speed so far, or ``None`` while ``total_segments`` is ``None``.
+    processed_segments: Segments the workers have finished in this run; 0 while
+      ``total_segments`` is ``None``.
+    processed_batches: Batches the workers have finished in this run.
+    total_segments: Segments in the run, or ``None`` until the length of every
+      input is known and a worker has finished a batch.
+    speed_xrt: Seconds of segments analyzed per second of ``wall_time_s``, or
+      ``None`` while ``total_segments`` is ``None``. Every segment counts with
+      the segment length of the run (``segment_size_s`` of a 3.0 model),
+      whatever ``overlap_duration_s`` and ``speed`` are.
+    speed_seg_per_s: Segments analyzed per second of ``wall_time_s``, or ``None``
+      while ``total_segments`` is ``None``.
+  """
+
   finished: bool
 
   buffer_stats: BufferStats
 
   producer_stats: ProducerStats
 
-  # worker stats, or None if no worker has processed data yet
   worker_stats: WorkerStats | None
 
-  # wall time since start in seconds
   wall_time_s: float
 
   memory_usage_MiB: float
@@ -767,17 +846,20 @@ class AcousticProgressStats:
 
   cpu_usage_pct: float
 
-  # total maximum CPU usage in percentage
   cpu_usage_max_pct: float
 
-  # percentage of progress [0-100]
   progress_pct: float
 
-  # estimated remaining time in seconds, or None if still unknown
   est_remaining_time_s: float | None
 
   @property
   def est_remaining_time_hhmmss(self) -> str | None:
+    """``est_remaining_time_s`` rounded up to whole seconds, as text.
+
+    In the form ``H:MM:SS``, such as ``0:02:05``, and from 24 hours on with the
+    days in front, such as ``1 day, 1:01:01``; ``None`` while the estimate is
+    unknown.
+    """
     if self.est_remaining_time_s is None:
       return None
     return str(datetime.timedelta(seconds=math.ceil(self.est_remaining_time_s)))
@@ -786,7 +868,6 @@ class AcousticProgressStats:
 
   processed_batches: int
 
-  # total segments to process, or None if still unknown
   total_segments: int | None
 
   speed_xrt: float | None

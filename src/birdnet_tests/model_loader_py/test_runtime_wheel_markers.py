@@ -46,11 +46,10 @@ def _minors_installed(
   return [m for m in _MINORS if any(applies(req, m) for req in requirements)]
 
 
-# Not macOS x86_64: the tf marker admits 3.13, which has no TensorFlow 2.16 wheel.
 @pytest.mark.parametrize(
   ("package", "group", "platforms"),
   [
-    ("tensorflow", "tf", ["linux", "macos-arm64", "windows-amd64"]),
+    ("tensorflow", "tf", list(_ENVIRONMENTS)),
     ("tensorflow", "and-cuda", ["linux"]),
     ("onnxruntime", "dependencies", list(_ENVIRONMENTS)),
     ("onnxruntime", "onnx", list(_ENVIRONMENTS)),

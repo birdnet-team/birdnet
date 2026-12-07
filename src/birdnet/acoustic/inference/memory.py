@@ -9,20 +9,17 @@ default, says nothing about what fits. The estimate a session plans with is
          + n_workers * (worker + (1 + prefetch_ratio) * slot)
   slot = batch_size * segment_samples * 4 bytes          (the audio ring)
   producer = producer_base + 1.5 * slot                  (the batch it builds)
-  worker = runtime + model_factor * model_bytes + rows
-  rows = batch_size * per_segment                        (a batch run as one)
-       = per_segment + (batch_size - 1) * row_output     (run a row at a time)
+  worker = runtime + model_factor * model_bytes + batch_size * per_segment
 
 with ``runtime``, ``model_factor`` and ``per_segment`` per backend from
 ``_WORKER_COSTS``. ``n_workers=None`` becomes the largest count whose peak fits
 90 % of the memory available to this process after the reserve for the parent
 and the producers, capped at the physical core count and never below one; an
-explicit ``n_workers`` is taken as given.
+explicit ``n_workers`` is taken as given. A Mac's GPU gets one worker.
 """
 
 from __future__ import annotations
 
-import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -35,8 +32,9 @@ from birdnet.core.backends import (
   PBBackend,
   TFBackend,
   TorchBackend,
+  VersionedAcousticBackendProtocol,
   VersionedBackendProtocol,
-  cpu_threads_per_worker,
+  uses_mac_gpu,
 )
 from birdnet.globals import LIBRARY_LITERT
 from birdnet.utils.logging_utils import get_logger_for_package
@@ -67,15 +65,6 @@ _PRODUCER_SLOTS = 1.5
 # The estimates below are 3-5 % under the largest measured worker, and a worker
 # with more intra-op threads (fewer workers share the cores) needs more.
 _PLANNING_FRACTION = 0.9
-# What every further row adds to a worker that runs its batch one row at a time:
-# the row's output, since the activations are those of one row. Max RssAnon of
-# a worker at batch size 64 against 1, 12 workers, Linux: 11 MiB more for 2.4
-# (tflite 317 against 306, litert 112 against 100), none for 3.0 onnx (545).
-_ROW_OUTPUT_BYTES = 2 * _MIB
-# TensorFlow's interpreter holds the model file in private memory on Windows.
-# Unique set per worker there (Windows 11, TensorFlow 2.21, 12 workers): 900 MiB
-# for 3.0 and 340 MiB for 2.4, where LiteRT 2.4 holds 380 and 100 MiB.
-_TFLITE_FILE_COPIES_ON_WINDOWS = 1.0
 
 
 @dataclass(frozen=True)
@@ -84,15 +73,12 @@ class WorkerCost:
   model_factor: float
   per_segment_bytes: int
 
-  def estimate(
-    self, model_bytes: int, batch_size: int, row_by_row: bool = False
-  ) -> int:
-    rows = (
-      self.per_segment_bytes + (batch_size - 1) * _ROW_OUTPUT_BYTES
-      if row_by_row
-      else batch_size * self.per_segment_bytes
+  def estimate(self, model_bytes: int, batch_size: int) -> int:
+    return int(
+      self.runtime_bytes
+      + self.model_factor * model_bytes
+      + batch_size * self.per_segment_bytes
     )
-    return int(self.runtime_bytes + self.model_factor * model_bytes + rows)
 
 
 # Max RssAnon of one worker, Linux x86_64, spawn, Python 3.13, TensorFlow 2.21,
@@ -112,6 +98,16 @@ _WORKER_COSTS: dict[str, WorkerCost] = {
   "pt": WorkerCost(300 * _MIB, 1.2, 15 * _MIB),
   "other": WorkerCost(30 * _MIB, 1.2, 15 * _MIB),
 }
+
+# A Mac's GPU shares the host's memory. One onnx worker on CoreML peaked at 603,
+# 705 and 842 MiB at batch size 1, 8 and 16 (3.0 fp32, M1).
+_MAC_GPU_WORKER_COSTS: dict[str, WorkerCost] = {
+  "onnx": WorkerCost(240 * _MIB, 1.1, 14 * _MIB),
+}
+
+# 3.0 fp32 onnx on CoreML on an M1 ran 96, 138 and 129 times real time at batch
+# size 1, 8 and 16.
+_MAC_GPU_BATCH_SIZE = 8
 
 
 def _read_int(path: Path) -> int | None:
@@ -237,17 +233,14 @@ def cost_key(
   return "other"
 
 
-def runs_rows_one_by_one(
-  backend_type: type[VersionedBackendProtocol], device: str, n_workers: int
-) -> bool:
-  """Whether each of ``n_workers`` workers runs a batch one row at a time."""
-  if "GPU" in device:
-    return False
-  if issubclass(backend_type, TFBackend):
-    return backend_type.runs_rows_one_by_one()
-  if issubclass(backend_type, OnnxBackend):
-    return cpu_threads_per_worker(n_workers) == 1
-  return False
+def default_batch_size(
+  backend_type: type[VersionedAcousticBackendProtocol], device: str | list[str]
+) -> int:
+  """The batch size for ``batch_size=None``."""
+  if not uses_mac_gpu(device):
+    return 1
+  limit = backend_type.max_batch_size()
+  return _MAC_GPU_BATCH_SIZE if limit is None else min(limit, _MAC_GPU_BATCH_SIZE)
 
 
 def estimate_worker_bytes(
@@ -255,14 +248,14 @@ def estimate_worker_bytes(
   backend_kwargs: dict[str, Any],
   model_bytes: int,
   batch_size: int,
-  row_by_row: bool = False,
+  on_mac_gpu: bool = False,
 ) -> int:
   """Peak private memory of one worker: runtime import, model, one batch."""
   key = cost_key(backend_type, backend_kwargs)
-  estimate = _WORKER_COSTS[key].estimate(model_bytes, batch_size, row_by_row)
-  if key == "tflite" and sys.platform == "win32":
-    estimate += int(_TFLITE_FILE_COPIES_ON_WINDOWS * model_bytes)
-  return estimate
+  cost = _WORKER_COSTS[key]
+  if on_mac_gpu:
+    cost = _MAC_GPU_WORKER_COSTS.get(key, cost)
+  return cost.estimate(model_bytes, batch_size)
 
 
 def per_worker_bytes(worker_bytes: int, slot_bytes: int, prefetch_ratio: int) -> int:
@@ -314,28 +307,26 @@ def default_n_workers(
   n_cores = physical_cores()
   available, source = available_memory()
   model = model_bytes(model_path)
-  slot = batch_size * segment_samples * 4
-
-  def fit(row_by_row: bool) -> tuple[int, int]:
+  if uses_mac_gpu(device):
+    # A second onnx worker ran 12 % faster on an M1, for twice the memory.
     worker = estimate_worker_bytes(
-      backend_type, backend_kwargs, model, batch_size, row_by_row=row_by_row
+      backend_type, backend_kwargs, model, batch_size, on_mac_gpu=True
     )
-    fitting = fit_n_workers(
-      n_cores=n_cores,
-      available_bytes=available,
-      n_producers=n_producers,
-      worker_bytes=worker,
-      slot_bytes=slot,
-      prefetch_ratio=prefetch_ratio,
+    _LOGGER.info(
+      f"n_workers defaulted to 1 (one for the Mac's GPU): it needs about "
+      f"{worker // _MIB} MiB, {available // _MIB} MiB available ({source})."
     )
-    return worker, fitting
-
-  row_by_row = runs_rows_one_by_one(backend_type, device, n_cores)
-  worker, n_workers = fit(row_by_row)
-  if row_by_row and not runs_rows_one_by_one(backend_type, device, n_workers):
-    # So few onnx workers fit that each gets several threads and runs its
-    # batch as one.
-    worker, n_workers = fit(False)
+    return 1
+  worker = estimate_worker_bytes(backend_type, backend_kwargs, model, batch_size)
+  slot = batch_size * segment_samples * 4
+  n_workers = fit_n_workers(
+    n_cores=n_cores,
+    available_bytes=available,
+    n_producers=n_producers,
+    worker_bytes=worker,
+    slot_bytes=slot,
+    prefetch_ratio=prefetch_ratio,
+  )
   per_worker = per_worker_bytes(worker, slot, prefetch_ratio)
   decision = (
     "one per physical core"

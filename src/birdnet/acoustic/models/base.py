@@ -1,3 +1,4 @@
+import math
 import numbers
 from abc import ABC, abstractmethod
 from pathlib import Path
@@ -86,12 +87,13 @@ def validate_segment_size_for_backend(
   sample_rate: int,
   backend_type: type[VersionedAcousticBackendProtocol],
 ) -> None:
-  """Reject a segment length the backend's export cannot process.
-
-  Anything but a number is left to the session's own validation.
-  """
+  """Reject a segment length that is not positive, or that the export cannot process."""
+  if not isinstance(segment_size_s, numbers.Real):
+    raise TypeError("segment_size_s must be a number")
+  if not 0 < float(segment_size_s) < math.inf:
+    raise ValueError("segment_size_s must be a positive, finite number")
   fixed_samples = backend_type.fixed_input_samples()
-  if fixed_samples is None or not isinstance(segment_size_s, numbers.Real):
+  if fixed_samples is None:
     return
   # The model's input width, rounded as ModelConfig.segment_size_samples does.
   if duration_as_samples(cast(float, segment_size_s), sample_rate) != fixed_samples:
@@ -120,10 +122,19 @@ class AcousticModelBase(ModelBase, ABC):
 
   @property
   def backend_type(self) -> type[VersionedAcousticBackendProtocol]:
+    """Backend class the worker processes run the model with.
+
+    Backend classes are internal to birdnet and not part of its public API.
+    """
     return self._backend_type
 
   @property
   def backend_kwargs(self) -> dict[str, Any]:
+    """Options the backend is created with.
+
+    For the ``tf`` backend they name the TFLite library chosen at load time, otherwise
+    they are empty. Internal to birdnet, like ``backend_type``.
+    """
     return self._backend_kwargs
 
   @classmethod
@@ -179,36 +190,41 @@ class AcousticModelBase(ModelBase, ABC):
   @classmethod
   @abstractmethod
   def get_version(cls) -> ACOUSTIC_MODEL_VERSIONS:  # noqa: ANN002
-    """Return the string label that identifies the acoustic model version.
+    """Return the version of the model, ``"2.4"`` or ``"3.0"``.
 
-    Returns:
-      ACOUSTIC_MODEL_VERSIONS: Registered enum constant for the supported version.
+    The results of the model record it as ``model_version``.
     """
     ...
 
   @classmethod
   @abstractmethod
-  def get_sig_fmin(cls) -> int: ...
+  def get_sig_fmin(cls) -> int:
+    """Return the lowest frequency, in Hz, that ``bandpass_fmin`` accepts."""
 
   @classmethod
   @abstractmethod
-  def get_sig_fmax(cls) -> int: ...
+  def get_sig_fmax(cls) -> int:
+    """Return the highest frequency, in Hz, that ``bandpass_fmax`` accepts."""
 
   @classmethod
   @abstractmethod
-  def get_sample_rate(cls) -> int: ...
+  def get_sample_rate(cls) -> int:
+    """Return the sample rate, in Hz, that every input is resampled to."""
 
   @classmethod
   @abstractmethod
-  def get_segment_size_s(cls) -> float: ...
+  def get_segment_size_s(cls) -> float:
+    """Return the length, in seconds, of the segments analyzed."""
 
   @classmethod
   @abstractmethod
-  def get_segment_size_samples(cls) -> int: ...
+  def get_segment_size_samples(cls) -> int:
+    """Return the length of a segment in samples at ``get_sample_rate()``."""
 
   @classmethod
   @abstractmethod
-  def get_embeddings_dim(cls) -> int: ...
+  def get_embeddings_dim(cls) -> int:
+    """Return the number of values in one embedding that ``encode`` returns."""
 
   @abstractmethod
   def predict(self, *args, **kwargs) -> AcousticPredictionResultBase:  # noqa: ANN002, ANN003

@@ -1,7 +1,7 @@
 """Issue #55: the TensorFlow-free surface.
 
 TensorFlow is an optional dependency (``birdnet[tf]``) and has no wheels for
-Python 3.14, so a base install runs without it. This module documents and pins
+Python 3.15, so a base install runs without it. This module documents and pins
 what works there:
 
 - ``import birdnet`` works without TensorFlow installed.
@@ -17,8 +17,8 @@ what works there:
   ``pb``, and the Perch model) fails with a clear, actionable ``ValueError``
   instead of a bare ``ModuleNotFoundError``.
 
-The tests only run when TensorFlow is absent (the py314 and py313-notf lanes);
-they are skipped where TensorFlow is installed.
+The tests only run when TensorFlow is absent (the py313-notf, py314-notf and
+py315 lanes); they are skipped where TensorFlow is installed.
 """
 
 from pathlib import Path

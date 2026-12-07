@@ -1,13 +1,17 @@
 import multiprocessing as mp
 import os
+import pickle
+import signal
 import sys
+import threading
 import time
+from pathlib import Path
 
 import psutil
 import pytest
 
 from birdnet.core import backends
-from birdnet.core.backends import run_in_subprocess
+from birdnet.core.backends import SubprocessDiedError, run_in_subprocess
 from birdnet.core.child_env import OPENBLAS_THREADS_VAR
 from birdnet_tests.fake_acoustic_backend import raise_foreign_load_error
 
@@ -65,6 +69,62 @@ def test_a_hanging_function_is_killed_at_the_timeout() -> None:
   assert _workers() - before == set()
 
 
+def _report_and_write_a_second_later(marker: str) -> str:
+  """The process ends only once this thread has, as one closing a model does."""
+
+  def write() -> None:
+    time.sleep(1)
+    Path(marker).write_text("ended by itself")
+
+  threading.Thread(target=write).start()
+  return "reported"
+
+
+def test_a_process_that_has_reported_is_killed_at_once_by_default(
+  tmp_path: Path,
+) -> None:
+  marker = tmp_path / "marker"
+  before = _workers()
+
+  found = run_in_subprocess(
+    _report_and_write_a_second_later, (str(marker),), timeout_s=60
+  )
+
+  assert found == "reported"
+  assert _workers() - before == set()
+  assert not marker.exists()
+
+
+def test_a_process_that_has_reported_is_given_the_time_asked_for_to_end(
+  tmp_path: Path,
+) -> None:
+  marker = tmp_path / "marker"
+  started = time.monotonic()
+
+  found = run_in_subprocess(
+    _report_and_write_a_second_later, (str(marker),), timeout_s=60, exit_grace_s=120
+  )
+
+  assert found == "reported"
+  assert marker.read_text() == "ended by itself"
+  # It waits for the end of the process, not for the time it may take.
+  assert time.monotonic() - started < 60
+
+
+def test_a_process_that_does_not_end_in_the_time_given_is_killed(
+  tmp_path: Path,
+) -> None:
+  marker = tmp_path / "marker"
+  before = _workers()
+
+  run_in_subprocess(
+    _report_and_write_a_second_later, (str(marker),), timeout_s=60, exit_grace_s=0.1
+  )
+
+  assert _workers() - before == set()
+  assert not marker.exists()
+
+
 def test_a_function_that_cannot_be_pickled_starts_nothing() -> None:
   """On Windows a process whose start fails after creation stays alive and can
   answer the next call in its place."""
@@ -86,10 +146,22 @@ def test_a_child_that_exits_with_code_1_points_a_script_at_its_main_guard() -> N
 
 
 def test_a_child_that_exits_with_another_code_gets_no_such_hint() -> None:
-  with pytest.raises(RuntimeError, match=r"exited with code 3 before") as raised:
+  with pytest.raises(SubprocessDiedError, match=r"exited with code 3 before") as raised:
     run_in_subprocess(os._exit, (3,), timeout_s=60)
 
   assert "__main__" not in str(raised.value)
+
+
+@pytest.mark.skipif(os.name == "nt", reason="exit codes of signals are POSIX")
+def test_a_child_killed_by_a_signal_reports_it_as_its_exit_code() -> None:
+  with pytest.raises(SubprocessDiedError) as raised:
+    run_in_subprocess(os.abort, (), timeout_s=60)
+  assert raised.value.exitcode == -signal.SIGABRT
+
+
+def test_the_error_of_a_dead_child_survives_pickling() -> None:
+  error = pickle.loads(pickle.dumps(SubprocessDiedError("gone", -6)))
+  assert (str(error), error.exitcode) == ("gone", -6)
 
 
 def test_under_fork_exit_code_1_gets_no_such_hint(

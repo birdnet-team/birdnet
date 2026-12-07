@@ -4,7 +4,7 @@ Guidance for AI coding agents working in this repository.
 
 ## Project
 
-Python library (`src` layout) for identifying bird species by their sounds (BirdNET). Python 3.11–3.15 (3.14 is the TensorFlow-free surface only: onnx/pt backends, the `tf` backend on ai-edge-litert via `library="litert"`, and friendly errors on the remaining TF paths; 3.15 has no onnxruntime or ai-edge-litert wheels either, so only the `pt` backend runs there).
+Python library (`src` layout) for identifying bird species by their sounds (BirdNET). Python 3.11–3.15 (TensorFlow has wheels up to 3.14, there from 2.22 on, and on macOS x86_64 up to 3.12; 3.15 has no TensorFlow, onnxruntime or ai-edge-litert wheels, so only the `pt` backend runs there, with friendly errors on the other paths).
 
 - `src/birdnet` — the library
 - `src/birdnet_tests` — pytest suite (not shipped)
@@ -14,7 +14,7 @@ Python library (`src` layout) for identifying bird species by their sounds (Bird
 ## Environment setup
 
 - System dependency: libsndfile (`apt-get install libsndfile1` / `brew install libsndfile` / `choco install libsndfile`).
-- Install: `uv pip install -e '.[tests,tf]'` (or plain pip). TensorFlow is optional (`tf` extra; `and-cuda` implies it) and most of the suite needs it — without it only the `no_tf`/`litert` tests run, the rest is skipped by `conftest.py`. Other extras: `pt` (torch); `onnx` is a no-op alias (onnxruntime is a base dependency); the `repro` extra pins exact versions and conflicts with normal dev. On Python 3.14 add `ai-edge-litert` by hand (tox does) or the litert `no_tf` tests skip.
+- Install: `uv pip install -e '.[tests,tf]'` (or plain pip). TensorFlow is optional (`tf` extra; `and-cuda` implies it) and most of the suite needs it — without it only the `no_tf`/`litert` tests run, the rest is skipped by `conftest.py`. Other extras: `pt` (torch); `onnx` is a no-op alias (onnxruntime is a base dependency); the `repro` extra pins exact versions and conflicts with normal dev. On Python 3.14 add `ai-edge-litert` by hand (tox does) or the litert tests skip.
 - Official models auto-download on first load (~4 GB for the full set). The cache location is controlled by the `BIRDNET_APP_DATA` env var — set it to a persistent path in ephemeral environments. The test harness sets `BIRDNET_OFFLINE=1` for every test without `load_model`, so a test that needs a download carries that marker, and a test of the downloader itself takes the `allow_downloads` fixture. `pytest -m "load_model" -n auto` prefetches everything the tests need (in a TensorFlow-free env: `-m "load_model and (no_tf or litert)"`).
 - The custom classifier tests (`model_loader_py/acoustic/custom_exports/`) build BirdNET-Analyzer exports from the official SavedModels on first use: ~3 min and ~0.7 GB, with TensorFlow 2.18 or newer (a TensorFlow-free env reuses what is cached and skips otherwise). They are cached under `BIRDNET_APP_DATA`; `BIRDNET_TEST_EXPORTS_DIR` moves them, which CI uses to keep them out of its model cache.
 
@@ -32,7 +32,7 @@ pytest -m "not load_model and not litert and not gpu and not fork" -n auto
 # single test
 pytest src/birdnet_tests/path/to/test_file.py::test_name
 
-# full matrix (py311-315 + py312-repro + py313-notf), used by CI
+# full matrix (py311-315 + py312-repro + py313-notf + py314-notf), used by CI
 tox
 ```
 
@@ -42,7 +42,7 @@ tox
 - `litert` — must run in a separate pytest process: `ai_edge_litert` cannot be imported after TensorFlow (`pytest -m litert -n auto`).
 - `gpu` — run sequentially (`-n 1`); a gpu test that also forks runs in its own `-n 0` lane.
 - `fork` — forces the fork start method; must run serially and in-process (`-n 0`), never in the parallel phase: forking after TensorFlow is loaded can wedge or segfault the child (see `conftest.py`). Fork support is best-effort — a hung fork test on macOS is likely the known TF limitation, not your change.
-- `no_tf` — the TensorFlow-free surface; the only tests that run on Python 3.14 and 3.15, and (with `litert`) in the TF-free `py313-notf` lane. Anything not marked `no_tf` or `litert` is skipped when TensorFlow is not installed.
+- `no_tf` — the TensorFlow-free surface; the only tests that run on Python 3.15, and (with `litert`) in the TF-free `py313-notf` and `py314-notf` lanes. Anything not marked `no_tf` or `litert` is skipped when TensorFlow is not installed.
 - `tf` — a `litert`-marked test that needs TensorFlow after all (e.g. reaches the `pb` guard); skipped in the TF-free lanes.
 
 The tox lanes partition the suite by marker, which `test_tox_lanes_partition_the_markers.py` pins; a `litert` test that also needs a GPU has no lane, and that file fails while one is collected.
@@ -63,6 +63,7 @@ Per-test timeout is 600 s (thread method, kills the process on hang); worker res
 - Two model domains with parallel structure: `acoustic/` (species classification + embeddings from audio) and `geo/` (species presence from lat/lon/week). Each has `models/` (per version: `v2_4`, `v3_0`, plus acoustic-only `perch_v2`) and `inference/`.
 - Public API is exported from `birdnet/__init__.py`. Entry points are `birdnet.load(model_type, version, backend)`, `load_custom`, and `load_perch_v2` in `model_loader.py` — keep the `model_loader.pyi` stub in sync when changing signatures.
 - `core/backends.py` holds the backend abstraction: `TFBackend` (TFLite/LiteRT), `PBBackend` (ProtoBuf SavedModel), `TorchBackend`, `OnnxBackend`, plus `BackendLoader` and TF/torch/onnx device + import helpers. Torch and ONNX are optional extras (`pt`, `onnx`); LiteRT availability is platform-dependent.
+- On a Mac's GPU the official acoustic 3.0 `onnx` `fp32` model runs through CoreML (`core/coreml.py`). A session calls `coreml.prepare` before its workers start: it starts the model once in a process of its own and replaces a cache folder that no longer starts, because a damaged copy in macOS's own cache aborts the process. macOS marks that copy's files as purgeable and deletes them when the disk runs low, wherever the copy lies; the next start builds it again. The workers open their sessions with `coreml.open_session`, the call that trial start uses, so session settings change there and nowhere else. Tests fake a Mac by patching `backends.mac_machine`; `test_mac_gpu_v3_0.py` runs the real model, on Apple silicon only (gpu lane, about 2 GB of temporary disk).
 - Acoustic inference runs through session objects (`AcousticPredictionSession`, `AcousticEncodingSession`) driven by prediction/encoding strategies and multiprocessing (`acoustic/inference/process_manager.py`). Result objects export to CSV/Parquet/Arrow/etc.
 - Official models auto-download on first load (what `load_model` tests exercise).
 - The model runtimes (onnxruntime, ai-edge-litert, tensorflow) have no sdist, so each requirement's marker stops at the last Python it has wheels for; an open-ended one makes pip on a newer Python fall back to an old birdnet release. When a runtime publishes new wheels, move its marker and its `_WHEEL_MINORS` row in `model_loader.py` (which drives the missing-runtime errors) together; `test_runtime_wheel_markers.py` fails until they agree.

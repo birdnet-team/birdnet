@@ -67,6 +67,12 @@ class AcousticOnnxBackendFP32V3_0(_AcousticOnnxBackendV3_0):
   def precision(cls) -> MODEL_PRECISIONS:
     return MODEL_PRECISION_FP32
 
+  @classmethod
+  def coreml_input_samples(cls) -> int | None:
+    # With 2 s and 5 s segments CoreML does not load the model: "Invalid shape
+    # for output feature 'clamp_14'" (M1, macOS 15.1, onnxruntime 1.27).
+    return AcousticModelV3_0.get_segment_size_samples()
+
 
 class AcousticOnnxBackendFP16V3_0(_AcousticOnnxBackendV3_0):
   @classmethod

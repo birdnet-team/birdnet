@@ -73,6 +73,7 @@ from birdnet.core.backends import (
   VersionedGeoBackendProtocol,
   check_is_intel_macos,
   litert_installed,
+  onnxruntime_install_problem,
   onnxruntime_installed,
   tf_installed,
   torch_installed,
@@ -103,6 +104,8 @@ from birdnet.geo.models.v3_0.tf import (
   GeoTFDownloaderV3_0,
   check_tf_library_for_v3_0,  # noqa: F401  # importable from here
   check_tf_runtime_compatibility_for_v3_0,
+  supported_tf_unavailable_on,
+  supported_tf_versions_for_v3_0,
 )
 from birdnet.globals import (
   ACOUSTIC_MODEL_VERSION_AUTO,
@@ -352,10 +355,10 @@ def _validate_library(
 # onnxruntime rows must match pyproject.toml (test_runtime_wheel_markers.py).
 _WHEEL_MINORS: dict[str, dict[str, range]] = {
   "tensorflow": {
-    "linux": range(11, 14),
-    "macos-arm64": range(11, 14),
+    "linux": range(11, 15),
+    "macos-arm64": range(11, 15),
     "macos-x86_64": range(11, 13),
-    "windows-amd64": range(11, 14),
+    "windows-amd64": range(11, 15),
   },
   "onnxruntime": {
     "linux": range(11, 15),
@@ -461,6 +464,10 @@ def _validate_optional_backend_runtime(backend: MODEL_BACKENDS) -> None:
     raise ValueError(
       f"Parameter 'backend': Backend '{MODEL_BACKEND_PT}' is not available. {advice}"
     )
+  elif backend == MODEL_BACKEND_ONNX and (problem := onnxruntime_install_problem()):
+    raise ValueError(
+      f"Parameter 'backend': Backend '{MODEL_BACKEND_ONNX}' is not available: {problem}"
+    )
   elif backend == MODEL_BACKEND_ONNX and not onnxruntime_installed():
     if _has_wheels("onnxruntime"):
       advice = "('pip install onnxruntime', or 'onnxruntime-gpu' for GPU support)."
@@ -475,7 +482,10 @@ def _validate_optional_backend_runtime(backend: MODEL_BACKENDS) -> None:
 
 
 def _validate_tf_backend_runtime(
-  backend: MODEL_BACKENDS, model_kwargs: dict[str, object]
+  backend: MODEL_BACKENDS,
+  model_kwargs: dict[str, object],
+  model_type: MODEL_TYPES,
+  version: object,
 ) -> None:
   """Fail early when TensorFlow is missing but the requested backend needs it.
 
@@ -495,11 +505,33 @@ def _validate_tf_backend_runtime(
   elif backend != MODEL_BACKEND_PB:
     return
   if not tf_installed():
-    raise ValueError(_tensorflow_missing_message(backend))
+    geo_v3_0_tf = (model_type, version, backend) == (
+      MODEL_TYPE_GEO,
+      GEO_MODEL_VERSION_V3_0,
+      MODEL_BACKEND_TF,
+    )
+    raise ValueError(_tensorflow_missing_message(backend, geo_v3_0_tf=geo_v3_0_tf))
+
+
+def _geo_v3_0_tf_install_advice() -> str:
+  # 'pip install birdnet[tf]' installs a TensorFlow this backend refuses.
+  unavailable_on = supported_tf_unavailable_on()
+  no_wheels = (
+    "" if unavailable_on is None else f", which have no wheels for {unavailable_on}"
+  )
+  return (
+    f"For the geo 3.0 model this backend needs TensorFlow "
+    f"{supported_tf_versions_for_v3_0()}{no_wheels}; 'pip install birdnet[tf]' "
+    f"installs another version, which runs the model with the '{MODEL_BACKEND_PB}' "
+    "backend. "
+  )
 
 
 def _tensorflow_missing_message(
-  backend: str, subject: str | None = None, alternatives: bool = True
+  backend: str,
+  subject: str | None = None,
+  alternatives: bool = True,
+  geo_v3_0_tf: bool = False,
 ) -> str:
   if subject is None:
     if backend == MODEL_BACKEND_TF:
@@ -510,7 +542,9 @@ def _tensorflow_missing_message(
     else:
       subject = f"Parameter 'backend': Backend '{backend}'"
   base = f"{subject} requires TensorFlow, which is not installed. "
-  if _has_wheels("tensorflow"):
+  if _has_wheels("tensorflow") and geo_v3_0_tf:
+    reason = _geo_v3_0_tf_install_advice()
+  elif _has_wheels("tensorflow"):
     reason = (
       "Install it with 'pip install birdnet[tf]' (on Linux 'birdnet[and-cuda]' "
       "for GPU support). "
@@ -535,12 +569,13 @@ def _tensorflow_missing_message(
     "by the geo 3.0 model)"
   )
   options = []
-  if litert_installed():
+  # ai-edge-litert does not run the geo 3.0 model.
+  if not geo_v3_0_tf and litert_installed():
     options.append(
       f"{how} to run the TFLite model on ai-edge-litert, which is installed and "
       f"needs no TensorFlow{litert_example}"
     )
-  elif _has_wheels("ai-edge-litert"):
+  elif not geo_v3_0_tf and _has_wheels("ai-edge-litert"):
     options.append(
       f"install ai-edge-litert ('pip install ai-edge-litert') and {how} to run the "
       f"TFLite model without TensorFlow{litert_example}"
@@ -617,6 +652,55 @@ def _validate_device(device: Any) -> Literal["CPU", "GPU"]:  # noqa: ANN401
 
 
 def load_perch_v2(device: str = "CPU") -> AcousticModelPerchV2:
+  """Load Google's Perch v2 model, downloading it on first use.
+
+  Perch v2 is a TensorFlow SavedModel: it needs TensorFlow 2.20 or newer, which
+  this function imports into the calling process to read its version, and it
+  does not run on Intel Macs. The first call for a ``device`` downloads that
+  build of the model with its labels into the model cache, in the calling thread
+  and reporting to :func:`birdnet.set_download_progress_callback`; later calls
+  read the cache. The model itself is opened only when an analysis runs.
+
+  :meth:`birdnet.AcousticModelPerchV2.predict` and the model's other prediction
+  methods return logits by default; ``apply_sigmoid=True`` gives scores.
+
+  .. versionchanged:: 1.1.0
+     ``device`` defaults to ``"CPU"``.
+
+  Args:
+    device: The build of the model to download and load, ``"CPU"`` or ``"GPU"``,
+      written exactly so; each is a download of its own. The model does not keep
+      this choice: an analysis runs on the ``device`` passed to the method or
+      session that runs it, ``"CPU"`` by default.
+
+  Returns:
+    The model.
+
+  Raises:
+    OSError: The machine is an Intel Mac; also a network error that outlasts the
+      download's retries, a cache directory that cannot be written, or a
+      timed-out wait for another process that downloads the same files
+      (:exc:`TimeoutError`).
+    ValueError: ``device`` is not ``"CPU"`` or ``"GPU"``, or TensorFlow is not
+      installed. A download that fails or that ``BIRDNET_OFFLINE`` refuses raises
+      ``DownloadError`` from ``birdnet.utils.downloads``, a subclass of
+      :exc:`ValueError` that is not part of the public API.
+    RuntimeError: The installed TensorFlow is older than 2.20, or the cached
+      label file fails its check.
+
+  Example:
+    .. code-block:: python
+
+      from pathlib import Path
+
+      import birdnet
+
+      if __name__ == "__main__":
+        model = birdnet.load_perch_v2()
+        result = model.predict("soundscape.wav", apply_sigmoid=True)
+        Path("results").mkdir(exist_ok=True)
+        result.to_csv("results/detections.csv")
+  """
   if check_is_intel_macos():
     # intel macos is not supported
     # it would raise "Graph execution error" as XlaCallModule cannot be deserialized
@@ -656,9 +740,76 @@ def load(
   lang: str = MODEL_LANGUAGE_EN_US,
   **model_kwargs: object,
 ) -> ModelBase:
+  """Load an official BirdNET model, downloading it on first use.
+
+  Checks the arguments and that the runtime the backend needs is installed,
+  downloads the files that are missing from the model cache, reads the species
+  names in ``lang`` and returns the model. The first call for a model, backend
+  and precision downloads; later calls read the cache. Downloads run in the
+  calling thread and report to the callback registered with
+  :func:`birdnet.set_download_progress_callback`; ``BIRDNET_APP_DATA`` moves the
+  cache and ``BIRDNET_OFFLINE`` refuses downloads.
+
+  The runtime is not started: no interpreter or session opens the model until an
+  analysis runs. Which backends and precisions each model offers is listed in
+  the support matrix in the documentation. Perch v2 is loaded with
+  :func:`birdnet.load_perch_v2`, a model of your own with
+  :func:`birdnet.load_custom`.
+
+  Args:
+    model_type: ``"acoustic"`` for a model that identifies species in audio,
+      ``"geo"`` for a model that predicts the species expected at a location and
+      week.
+    version: The model release, ``"2.4"`` or ``"3.0"``, as a string.
+    backend: The format of the model file and the runtime that runs it:
+      ``"tf"`` (TFLite, see ``library``), ``"pb"`` (TensorFlow SavedModel),
+      ``"pt"`` (PyTorch) or ``"onnx"`` (ONNX Runtime). The 2.4 models come as
+      ``"tf"`` and ``"pb"`` only.
+    precision: The numeric precision of the model file, ``"fp32"`` (offered for
+      every model and backend), ``"fp16"`` or ``"int8"``. Each precision is a
+      file and a download of its own.
+    lang: The language of the species names in the model's ``species_list``, as
+      a code such as ``"en_us"`` or ``"de"``. The codes differ between the
+      versions: :data:`birdnet.VALID_MODEL_LANGUAGES_V2_4` and
+      :data:`birdnet.VALID_MODEL_LANGUAGES_V3_0` list them.
+    **model_kwargs: Only ``library``, and only with ``backend="tf"``: the
+      interpreter that runs the TFLite file, ``"tflite"`` (the default, part of
+      TensorFlow) or ``"litert"`` (the ``ai-edge-litert`` package, which needs no
+      TensorFlow). The geo 3.0 model runs on ``"tflite"`` only, with TensorFlow
+      2.18 or 2.19.
+
+  Returns:
+    AcousticModelV2_4 | AcousticModelV3_0 | GeoModelV2_4 | GeoModelV3_0: The
+    model of ``model_type`` and ``version``.
+
+  Raises:
+    ValueError: An argument is not one of the accepted values, the model does not
+      offer the backend or the precision, a keyword argument other than
+      ``library`` is passed or ``library`` is passed with a backend other than
+      ``"tf"``, or the runtime the backend needs is not installed. A
+      download that fails or that ``BIRDNET_OFFLINE`` refuses raises
+      ``DownloadError`` from ``birdnet.utils.downloads``, a subclass of
+      :exc:`ValueError` that is not part of the public API.
+    RuntimeError: The geo 3.0 model with ``backend="tf"`` gets
+      ``library="litert"`` or a TensorFlow other than 2.18 or 2.19; or a
+      downloaded file does not match its checksum, or a label file fails its
+      check.
+    OSError: A network error outlasts the download's retries, the cache
+      directory cannot be written, or the wait for another process that
+      downloads the same files times out (:exc:`TimeoutError`).
+
+  Example:
+    .. code-block:: python
+
+      import birdnet
+
+      model = birdnet.load("acoustic", "3.0", "onnx", lang="de")
+      geo_model = birdnet.load("geo", "3.0", "onnx")
+      tflite_model = birdnet.load("acoustic", "2.4", "tf", library="litert")
+  """
   model_type = _validate_model_type(model_type)
   backend = _validate_backend(backend)
-  _validate_tf_backend_runtime(backend, model_kwargs)
+  _validate_tf_backend_runtime(backend, model_kwargs, model_type, version)
   precision = _validate_precision(precision)
 
   if model_type == MODEL_TYPE_ACOUSTIC:
@@ -884,23 +1035,46 @@ def inspect_custom_tflite(
 ) -> CustomTFLiteInfo:
   """Describe a custom TFLite classifier exported by BirdNET-Analyzer.
 
-  Reports the BirdNET version the classifier was trained on ("2.4" or "3.0"),
-  whether it replaces the official species or appends to them, its number of
-  species (the length its labels file must have), whether it applies the
-  sigmoid itself, whether it exposes embeddings for `encode(..)` and the input
+  Reports the BirdNET version the classifier was trained on, whether it replaces
+  the official classes or appends to them, its number of output classes, whether
+  it applies the sigmoid itself, whether it exposes embeddings and the input
   length it fixes, if any. The version is read from the input length and the
-  embeddings width, not from the file name. The file is opened, with its tensors
-  allocated, in a subprocess: a file the interpreter cannot run is rejected, and
-  TensorFlow (or LiteRT) is never imported into the calling process.
+  embeddings width, not from the file name.
+
+  The file is opened, with its tensors allocated, in a subprocess, so a file the
+  interpreter cannot run is rejected and the calling process does not import
+  TensorFlow or LiteRT. The call blocks until the subprocess reports, for at most
+  180 s. The subprocess starts the way birdnet starts its worker processes
+  (``spawn`` unless ``BIRDNET_START_METHOD`` or a start method the application
+  fixed says otherwise), so a script calls this function under
+  ``if __name__ == "__main__":``.
+
+  .. versionadded:: 1.2.0
 
   Args:
-    model: Path to the ``.tflite`` file.
-    library: Interpreter to open it with, ``"tflite"`` (TensorFlow) or
-      ``"litert"``.
+    model: The path of the ``.tflite`` file, with the suffix in lowercase.
+    library: The interpreter that opens the file, ``"tflite"`` (the default,
+      part of TensorFlow) or ``"litert"`` (the ``ai-edge-litert`` package, which
+      needs no TensorFlow).
+
+  Returns:
+    What the file holds, read from its tensors.
 
   Raises:
-    ValueError: The file is not a BirdNET classifier, e.g. a detached head that
-      takes embeddings instead of audio.
+    ValueError: The file does not exist or has another suffix, ``library`` is
+      not one of the accepted values or its package is not installed, the file
+      is not a BirdNET classifier (for example a detached head that takes
+      embeddings instead of audio) or cannot be opened, with the subprocess's
+      error as the cause, or the inspection takes longer than 180 s.
+
+  Example:
+    .. code-block:: python
+
+      import birdnet
+
+      if __name__ == "__main__":
+        info = birdnet.inspect_custom_tflite("CustomClassifier.tflite")
+        print(info.version, info.mode, info.n_species, info.supports_encoding)
   """
   model = _validate_tf_file(model)
   library = _validate_library(library)
@@ -976,17 +1150,120 @@ def load_custom(
   check_validity: bool = True,
   **model_kwargs: object,
 ) -> ModelBase:
-  """Load a custom model, e.g. a classifier trained with BirdNET-Analyzer.
+  """Load a model from your own files, such as a custom classifier.
 
-  For acoustic ``tf`` (TFLite) classifiers ``version`` may be ``"auto"``: the
-  BirdNET version the classifier was trained on is then read from the file (see
-  `inspect_custom_tflite`). With ``check_validity`` (the default) the file is
-  inspected in a subprocess before loading, which also rejects a version that
-  does not match the file and a species list of the wrong length.
+  The model and its labels come from ``model`` and ``species_list``, for example
+  a classifier trained with BirdNET-Analyzer; nothing is downloaded.
+
+  With ``check_validity`` (the default), and also with ``version="auto"``, the model
+  is opened in a subprocess before this function returns, and the call blocks
+  until that subprocess reports; each such check waits at most 180 s. The
+  subprocess starts the way birdnet starts its worker processes (``spawn``
+  unless ``BIRDNET_START_METHOD`` or a start method the application fixed says
+  otherwise), so a script calls this function under
+  ``if __name__ == "__main__":``. The calling process does
+  not import the model's runtime for these checks. Which backends and precisions
+  each version takes is listed in the support matrix in the documentation.
+
+  .. versionchanged:: 1.2.0
+     Accepts ``version="auto"``, and classifiers on the 3.0 base load and run;
+     ``classifier_type`` has no effect. The checks run in a process of their own,
+     started the way birdnet starts its worker processes.
+
+  Args:
+    model_type: ``"acoustic"`` for a model that identifies species in audio,
+      ``"geo"`` for a model that predicts the species expected at a location and
+      week.
+    version: The official release the model is built on, ``"2.4"`` or ``"3.0"``.
+      For an acoustic model with ``backend="tf"``, ``"auto"`` reads it from the
+      file, which is then inspected as by :func:`birdnet.inspect_custom_tflite`
+      even with ``check_validity=False``.
+    backend: The format of ``model``: ``"tf"`` (TFLite), ``"pb"`` (TensorFlow
+      SavedModel), ``"pt"`` (PyTorch) or ``"onnx"``. Models on the 2.4 base take
+      ``"tf"`` and ``"pb"`` only.
+    model: The path of a ``.tflite``, ``.pt`` or ``.onnx`` file for ``"tf"``,
+      ``"pt"`` and ``"onnx"``, with the suffix in lowercase, or of a SavedModel
+      folder (``saved_model.pb`` and ``variables/``) for ``"pb"``.
+    species_list: The path of a UTF-8 text file with one label per line, in the
+      order of the model's outputs. It becomes the model's ``species_list``.
+      Keep every line unique: a line that repeats an earlier one is dropped, so
+      the file gives fewer labels than the model has outputs. The validity check
+      fails on the count; with ``check_validity=False`` the model loads and a
+      later analysis or export fails. A file named ``label_names.csv``, as in a
+      Raven export, is read as rows of ``id,label`` and gives the labels.
+    precision: The numeric precision of the file, ``"fp32"``, ``"fp16"`` or
+      ``"int8"``. For an acoustic 2.4 model with ``backend="tf"``, ``"fp16"`` and
+      ``"int8"`` read the file with the tensor layout of the official quantized
+      2.4 models instead of inspecting it.
+    check_validity: If ``True``, open the model in a subprocess and check that
+      it has as many outputs as ``species_list`` has labels. An acoustic TFLite
+      classifier is inspected as by :func:`birdnet.inspect_custom_tflite` and must
+      be built on ``version``; any other model is opened by its runtime on the
+      CPU. If ``False``, only the species list is read and a faulty file fails
+      when an analysis runs; ``version="auto"`` still inspects the file but does
+      not count its outputs. A TFLite classifier with an explicit ``version`` is
+      then not inspected at all: it is taken to expose embeddings and to take any
+      input length, so encoding with a file that has no embeddings, or a
+      ``segment_size_s`` other than 3.0 with a 3.0 file that fixes its input,
+      fails during the run.
+    **model_kwargs: The keyword arguments below. Each applies to some model
+      types and backends only; one passed elsewhere, or any other, raises
+      :exc:`ValueError`.
+
+  Keyword Args:
+    library: With ``backend="tf"`` only: the interpreter that runs the file,
+      ``"tflite"`` (the default, part of TensorFlow) or ``"litert"`` (the
+      ``ai-edge-litert`` package, which needs no TensorFlow). The geo 3.0 model
+      runs on ``"tflite"`` only, with TensorFlow 2.18 or 2.19.
+    is_raven: With an acoustic model and ``backend="pb"`` only, ``True`` or
+      ``False``. ``True`` loads a Raven export of BirdNET-Analyzer: a SavedModel
+      that outputs scores and no embeddings, so the model cannot encode.
+      ``False`` loads a SavedModel in the layout of the official model. The
+      default is ``True`` for version ``"2.4"`` and ``False`` for ``"3.0"``.
+    classifier_type: With an acoustic model and ``backend="tf"`` only. Accepted
+      and checked against :data:`birdnet.VALID_CUSTOM_CLASSIFIER_TYPES` but
+      without effect: the layout of the classifier is read from the file.
+
+  Returns:
+    AcousticModelV2_4 | AcousticModelV3_0 | GeoModelV2_4 | GeoModelV3_0: The
+    model of ``model_type`` and of the version given or read from the file, with
+    ``is_custom_model`` set to ``True``.
+
+  Raises:
+    ValueError: An argument is not one of the accepted values, the version does
+      not take the backend or the precision, a path does not exist, a file has
+      the wrong suffix, a SavedModel folder is incomplete, the species list
+      cannot be read or is empty, a keyword argument does not apply to the
+      backend, or the runtime the backend needs is not installed. With the
+      checks: the file is not a BirdNET classifier or cannot be opened, with the
+      subprocess's error as the cause, takes longer than 180 s to open, is built
+      on another version than ``version``, or has another number of outputs than
+      ``species_list`` has labels.
+    RuntimeError: The geo 3.0 model with ``backend="tf"`` gets
+      ``library="litert"`` or a TensorFlow other than 2.18 or 2.19.
+
+  Example:
+    .. code-block:: python
+
+      from pathlib import Path
+
+      import birdnet
+
+      if __name__ == "__main__":
+        model = birdnet.load_custom(
+          "acoustic",
+          "auto",
+          "tf",
+          "CustomClassifier.tflite",
+          "CustomClassifier_Labels.txt",
+        )
+        result = model.predict("soundscape.wav")
+        Path("results").mkdir(exist_ok=True)
+        result.to_csv("results/detections.csv")
   """
   model_type = _validate_model_type(model_type)
   backend = _validate_backend(backend)
-  _validate_tf_backend_runtime(backend, model_kwargs)
+  _validate_tf_backend_runtime(backend, model_kwargs, model_type, version)
   model = _validate_path(model)
   species_list = _validate_species_list_path(species_list)
   precision = _validate_precision(precision)

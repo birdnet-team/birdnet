@@ -246,21 +246,47 @@ class _GeoSingleFileDownloaderV3_0(GeoDownloaderBaseV3_0):
 
 
 class GeoModelV3_0(GeoModelBase):
+  """The BirdNET 3.0 geo model.
+
+  It predicts the species to expect at a location in a week of the year, or over the
+  whole year: for a latitude and a longitude it returns a score for each of its 14,082
+  species of birds, insects, amphibians and mammals. Its labels are not those of the
+  acoustic 3.0 model (:class:`birdnet.AcousticModelV3_0`), which has fewer classes
+  and names some species differently: to restrict an acoustic analysis to the species
+  of a place, match the labels by scientific name first and by English name for the
+  rest.
+
+  Get an instance from :func:`birdnet.load`, for example
+  ``birdnet.load("geo", "3.0", "onnx")``, with the ``tf``, ``pb``, ``pt`` or ``onnx``
+  backend; a custom geo model trained for 3.0 loads into this class with
+  :func:`birdnet.load_custom`. The ``tf`` backend needs TensorFlow 2.18 or 2.19.
+  Predictions run in the calling process. For the whole year the model runs once for
+  each of the 48 weeks, in one batch, and ``year_round_aggregation`` combines the 48
+  scores of each species.
+  """
+
   @classmethod
   @final
   def get_version(cls) -> GEO_MODEL_VERSIONS:
+    """Return ``"3.0"``, the version of the BirdNET 3.0 geo model.
+
+    The results of the model record it as ``model_version``.
+    """
     return GEO_MODEL_VERSION_V3_0
 
   @classmethod
   @final
   def get_model_type(cls) -> MODEL_TYPES:
+    """Return the model type, ``"geo"``, as :func:`birdnet.load` takes it."""
     return MODEL_TYPE_GEO
 
   @classmethod
   @final
   def get_n_classes(cls) -> int:
-    """Return the 14,082 classes of the official 3.0 output.
+    """Return the number of classes of the official 3.0 output, 14,082.
 
     All of them species: birds, insects, amphibians and mammals.
+
+    .. versionadded:: 1.4.0
     """
     return 14_082
