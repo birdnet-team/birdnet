@@ -68,41 +68,45 @@ GPU, so it needs TensorFlow and onnxruntime-gpu in one venv without PyTorch; its
      delegate, with the same fixed worker count on both sides. The gain is the
      platform's: a factor of 2.1 to 3.1 for 3.0 and 7 to 32 % for 2.4 on Linux
      x86-64, 3.0 to 3.3 and 69 to 91 % on Windows x86-64, about 5 % and nothing
-     on an Apple M1. The memory is the same on all three: 50 to 60 MiB more per
-     worker for 2.4 and about 300 for 3.0, which is why #185 leaves the delegate
-     off on Apple silicon. The digest of a `tf` leg sits 3e-4 to 4e-4 below the
-     `onnx` leg's, with and without the delegate.
+     on an Apple M1, measured with four workers and inside that machine's
+     spread between two runs. The memory is the same on all three: 50 to 60 MiB
+     more per worker for 2.4 and about 300 for 3.0. The digest of a `tf` leg
+     sits 3e-4 to 4e-4 below the `onnx` leg's, with and without the delegate.
    - **Worker scaling** (`cpu-workers`): where throughput stops growing. Here
      the 3.0 ONNX model stops at 4 to 6 workers of 12 cores, because memory
      bandwidth is used up; a machine with more memory channels per core (Apple
      silicon, servers) should scale further, and hybrid CPUs get little from
      their efficiency cores.
    - **One `onnx` worker with a large batch** (`3.0-onnx-cpu-w1-b64-p1`)
-     against a worker per core (`3.0-onnx-cpu-w<cores>-b1-p1`), on the branch
-     of #182, where that worker runs a row of the batch on every thread: 3 %
-     faster on magpie, level on the M1, 3 to 4 % slower on the Windows laptop,
-     in a sixth to an eighth of the memory. That is a way to save memory, not a
-     default. The first version of #182 chose it by itself from four rows per
-     core on, which is why the `wauto-b64` legs in the sections below ran one
-     worker; on the branch as it is now they run a worker per core. One pair of
-     legs does not resolve 3 %: run both several times in alternating order.
+     against a worker per core (`3.0-onnx-cpu-w<cores>-b1-p1`). Since #182
+     that worker runs a row of the batch on every thread: 4 % faster on the
+     Linux desktop, level on the M1, 3 to 4 % slower on the Windows laptop, in
+     a sixth to an eighth of the memory. That is a way to save memory, which
+     the caller asks for with `n_workers=1`, not a default. The trees measured
+     below chose it by themselves from four rows per core on, which is why
+     their `wauto-b64` legs ran one worker; on `main` such a leg starts as many
+     workers as the memory holds. One pair of legs does not resolve 3 %: run
+     both several times in alternating order.
    - **startup s**: process start is cheap on Linux. On Windows (spawn, virus
      scanner) and macOS it decides how long a single short file takes.
    - **uss MiB** per worker against the estimates in
      `src/birdnet/acoustic/inference/memory.py`; they were measured on Linux.
-     The two laptops found two that were off, which #184 corrects. On Windows
-     a TFLite worker in TensorFlow's interpreter holds the model file once
-     more: 900 MiB for 3.0 where 629 were planned. And every row of a batch was
+     The two laptops found two that were off. On Windows a TFLite worker in
+     TensorFlow's interpreter holds the model file once more: 900 MiB for 3.0
+     where 644 were planned; #184 plans with it. And every row of a batch was
      planned at 12 to 15 MiB, which a batch run row by row does not hold: the
-     largest of 12 workers on magpie grows by 11 MiB from batch size 1 to 64
-     (2.4 tflite and litert) and not at all for 3.0 onnx. The 4.5 MiB per row
-     in the M1's footprints match the audio ring, shared memory that a
+     largest of 12 workers on the Linux desktop grows by 11 MiB from batch size
+     1 to 64 (2.4 tflite and litert) and not at all for 3.0 onnx; since #208 a
+     CPU worker is planned with the rows it has in the model at the same time.
+     Neither correction has been measured on Windows or macOS. The 4.5 MiB
+     per row in the M1's footprints match the audio ring, shared memory that a
      footprint or a resident set counts in every worker that touches it (see
      the M1's memory section). macOS does not hand out the unique set of a
      child process: the column shows the resident sum there.
    - **A laptop runs its first legs fast.** Both laptops ran the first leg
-     after a pause 10 to 15 % above the same leg later in a suite, and the
-     fastest of three passes keeps that. Start a suite with `--warmup-legs 2`
+     after a pause 10 to 15 % above the same leg later in a suite, the M1 once
+     24 %, and the fastest of three passes keeps that. Start a suite with
+     `--warmup-legs 2`
      and compare two settings in alternating order.
    - **Producers**: one producer decodes FLAC and MP3 at 300 to 400 segments
      per second here and WAV at 1000 to 4400. A leg whose *cpu %* or *gpu %* is
@@ -316,22 +320,24 @@ pass `n_workers`.
 | The `onnx` backend on a GPU fills a short batch up to the size of the largest one before it | The CUDA provider sets its convolutions up again at every change of the input shape, 1.25 s per change for 3.0 (2.6 s for the fp16 file), also back to a shape it has seen. A run ends with one short batch per producer, so every run lost 2 to 2.5 s: a fifth of a 10 s run (510 → 652 seg/s), 5 % of a 45 s run (622 → 655), nothing of a long one |
 | On a CPU the acoustic `tf` backends, and `onnx` with one thread per worker, run the rows of a batch one by one | A batch gains nothing on one thread and costs the caches the workers share: see the batch table |
 | An `onnx` worker with several CPU threads runs the rows of a batch in parallel, once the batch has a row for every thread | One worker, 12 threads: 59 → 67 seg/s at batch 16, 74 at batch 64, in 0.9 GiB; 12 workers reach 71 in 5.8 GiB. Raw: one session with one thread per call, called from 12 threads, 79 seg/s, against 61 for 12 threads inside the operators |
-| `n_workers=None` starts that one worker for `onnx` on a CPU from four rows per core on | One worker: 63 seg/s at batch 12, 68 at 24, 73 at 48, 74 at 64, 75 at 128; the threads idle while the last rows of a batch finish, so it passes the 71 of a worker per core between 24 and 48 |
 | A session validates `device` when it is created; with `n_workers=None` a device list starts one worker per entry | `"gpu"`, `"cuda"` and a GPU for the `tf` backend used to fail in a worker with an `AssertionError` without text, a device list shorter than `n_workers` with an `IndexError`; a longer list, whose extra entries were ignored, is rejected now too |
 | `pb` on a GPU that TensorFlow does not see raises `No GPU found! ..` | used to be an `AssertionError` without text |
 | `birdnet-benchmark`: `--model-version 3.0`, the `onnx` and `pt` backends, and `--use-perch` runs | Perch was loaded and never run; anything but 2.4 `tf`/`pb` was an `AssertionError` |
 | tflite worker memory estimate 180 → 235 MiB plus the model | measured 304 MiB (2.4) and 579 MiB (3.0) per worker with XNNPACK |
 
 #180 (the GPU and device fixes, `birdnet-benchmark`, this harness) and #181
-(XNNPACK and batches on a CPU) are on `main`. #182 (parallel rows in one `onnx`
-worker) is open: the two table rows above about an `onnx` worker with several
-threads, and the rows of the batch table for one worker, describe its branch.
-Its first version also started one worker by itself for a large batch; the
-rows for workers left to the library at batch size 64 were measured with that
-and no longer describe the branch. #184 (the memory plan of the default worker
-count) and #185 (no XNNPACK on Apple silicon) are open and come from the two
-laptops' sections. Verified on Linux x86-64; the sections of the other
-machines hold what they measured.
+(XNNPACK and batches on a CPU) are in release 1.6.0. #182 (parallel rows in
+one `onnx` worker) is on `main`: the table row above about an `onnx` worker
+with several threads, and the rows of the batch table for one worker, describe
+it. The tree measured here also started that one worker by itself from four
+rows per core on: 63 seg/s at batch 12, 68 at 24, 73 at 48, 74 at 64 and 75 at
+128, where a worker per core runs 71. #182 was merged without that rule, since
+neither laptop gained from it, so the rows for workers left to the library at
+batch size 64 no longer describe `main`. The two laptops' sections also led to
+#184 and #208, which correct the memory plan of the default worker count, and
+to #185 (no XNNPACK on Apple silicon), which was closed without a merge.
+Verified on Linux x86-64; the sections of the other machines hold what they
+measured.
 XNNPACK was checked on TensorFlow
 2.20 and 2.21 and on LiteRT 2.0.2 and 2.4; TensorFlow 2.12 and 2.16 do not apply
 it to these files and run as before.
@@ -340,17 +346,18 @@ it to these files and run as before.
 
 - **One process, many inference threads, for `onnx` on a CPU by default.** One
   ONNX Runtime session called from 12 threads runs 79 to 81 seg/s in 0.7 GiB;
-  12 worker processes run 72 to 76 in 5.9 GiB and load the model 12 times. The
-  tree gets most of it when asked: `n_workers=1` with `batch_size=64` on the
-  branch of #182 runs 73 to 74 seg/s in 0.9 GiB, and loses a little at every
-  batch boundary, where the threads wait for the slowest row. Making it the default, and closing that
-  gap, means a worker that takes several ring slots at a time, which touches
-  the pipeline's crash handling and was left alone. An application can choose
-  it today for the 3.0 model.
+  12 worker processes run 72 to 76 in 5.9 GiB and load the model 12 times.
+  `main` gets most of it when asked: `n_workers=1` with `batch_size=64` runs 73
+  to 74 seg/s in 0.9 GiB since #182, and loses a little at every batch
+  boundary, where the threads wait for the slowest row. Closing that gap means
+  a worker that takes several ring slots at a time, which touches the
+  pipeline's crash handling and was left alone. As a default it would also
+  cost the Windows laptop 3 to 4 %. An application can choose it for the 3.0
+  model from the release after 1.6.0 on.
 - **The single `onnx` worker beyond 12 cores.** Its 12 threads on one session
   are measured; 32 or 64 are not, and neither is `n_workers=1` on a machine
-  where 12 processes still scale. Compare `3.0-onnx-cpu-wauto-b64-p1` with
-  `3.0-onnx-cpu-w<cores>-b1-p1` (both in `cpu-batch` and `cpu-workers`).
+  where 12 processes still scale. Compare `3.0-onnx-cpu-w1-b64-p1` (in
+  `cpu-batch`) with `3.0-onnx-cpu-w<cores>-b1-p1` (in `cpu-workers`).
 - **A default worker count for a GPU.** A worker per CPU core runs out of device
   memory with a batch, and one worker is 2.5 to 4.4 times slower for the `pb`
   backends at batch size 1 (table in the GPU section). A good default needs the
@@ -382,13 +389,13 @@ it to these files and run as before.
 
 Measured 2026-11-24, Python 3.13.7, onnxruntime 1.32.0, TensorFlow 2.21.0, LiteRT
 2.4.0, numpy 2.5.5, scipy 1.18.1, libsndfile 1.2.2: the runtime versions of the
-magpie run. No PyTorch (installed with the `tf` extra only), so the `pt` leg
+Linux run. No PyTorch (installed with the `tf` extra only), so the `pt` leg
 failed on both sides and has no row. On mains, power mode "best performance",
 the virus scanner's real-time protection on. `tree` is `onnx-parallel-rows` at
-148f940: main with #180 and #181, plus #182. `1.5.1` is the release from PyPI
-with the same pins. Corpus and method as for magpie: the fastest of three passes
-of about 12 s in a warm session. At 34 seg/s such a pass is two files, 400
-segments.
+148f940: main with #180 and #181, plus #182 as it was then. `1.5.1` is the
+release from PyPI with the same pins. Corpus and method as on Linux: the
+fastest of three passes of about 12 s in a warm session. At 34 seg/s such a
+pass is two files, 400 segments.
 
 Three things about this machine stand behind every number below:
 
@@ -471,7 +478,7 @@ Reading it:
 
 - The 3.0 ONNX model is level from 6 workers with 2 threads each (32.7 seg/s,
   2.4 GiB) to 14 (33.9): the default of 12 holds twice the memory for 2 % more,
-  as on magpie. 8 workers are below 6 because they leave four cores idle (one
+  as on Linux. 8 workers are below 6 because they leave four cores idle (one
   thread each, CPU at 62 %).
 - 2.4 TFLite scales to 12 workers and gains nothing from the two hyper-threads.
   One worker alone runs 35.6 seg/s, twelve run 11.7 each: ten of the twelve
@@ -517,12 +524,13 @@ Reading it:
 | startup s | 2.3 | 4.1 |
 | CPU % | 80 | 85 |
 
-Here the single worker is 3 to 4 % slower, where magpie had it 3 % faster: -4 %
-in 12 s passes (32.3 against 33.7 on average), -3 % in 48 s passes, and in no
-pairing ahead. It runs in a seventh of the memory and a call starts 2 s sooner.
-`n_workers=None` picked the one worker at batch 64 as intended. Two of these
-legs were flagged `busy-machine` (33.3 at 12 workers, 33.3 at one worker with
-48 s passes); both sit inside the others. Batch 48, where the rule starts on 12
+Here the single worker is 3 to 4 % slower, where the Linux desktop had it 4 %
+faster: -4 % in 12 s passes (32.3 against 33.7 on average), -3 % in 48 s
+passes, and in no pairing ahead. It runs in a seventh of the memory and a call
+starts 2 s sooner. `n_workers=None` picked the one worker at batch 64, by the
+rule of the measured tree that `main` does not have. Two of these legs were
+flagged `busy-machine` (33.3 at 12 workers, 33.3 at one worker with 48 s
+passes); both sit inside the others. Batch 48, where that rule started on 12
 cores, was not measured.
 
 ### CPU, inputs (3.0 onnx unless noted, tree)
@@ -549,25 +557,26 @@ As on Linux the input does not matter at this rate: everything is within 3 % for
 
 Unique set per worker in MiB: the slope over 4 to 14 workers where the worker
 suite gives one, otherwise the total of the default leg less 70 MiB for the
-parent and the producer, divided by its workers. The magpie column is the
+parent and the producer, divided by its workers. The estimate is what the
+measured tree planned for a worker at batch size 1. The Linux column is the
 largest worker's anonymous resident set, from the comment in `memory.py`.
 
-| backend, model | estimate | here | magpie |
+| backend, model | estimate | here | Linux |
 |---|---|---|---|
-| onnx, 3.0 | 512 | 400 | 544 |
-| tflite with XNNPACK, 2.4 | 294 | 340 | 304 |
-| tflite with XNNPACK, 3.0 | 629 | 900 | 579 |
-| litert with XNNPACK, 2.4 | 119 | 100 | 99 |
-| litert with XNNPACK, 3.0 | 454 | 380 | 374 |
-| pb, 2.4 | 684 | 670 | ~700 |
-| pb, 3.0 (333 MiB model, 9 workers) | 1349 | 1190 | |
-| pb, Perch v2 (8 workers) | 1490 | 1210 | |
+| onnx, 3.0 | 524 | 400 | 544 |
+| tflite with XNNPACK, 2.4 | 309 | 340 | 304 |
+| tflite with XNNPACK, 3.0 | 644 | 900 | 579 |
+| litert with XNNPACK, 2.4 | 134 | 100 | 99 |
+| litert with XNNPACK, 3.0 | 469 | 380 | 374 |
+| pb, 2.4 | 702 | 670 | ~700 |
+| pb, 3.0 (333 MiB model, 9 workers) | 1367 | 1190 | |
+| pb, Perch v2 (8 workers) | 1508 | 1210 | |
 
 The estimates hold or are on the safe side, except for TFLite in TensorFlow's
-interpreter: 16 % over for 2.4 and 43 % over for 3.0, where 12 workers hold
-10.6 GiB and the plan counts 7.4. Without XNNPACK that worker already holds
+interpreter: 10 % over for 2.4 and 40 % over for 3.0, where 12 workers hold
+10.6 GiB and the plan counts 7.5. Without XNNPACK that worker already holds
 606 MiB (1.5.1), where a LiteRT worker holds 60. That is about the 328 MiB of
-the model file more than magpie's numbers give for Linux (579 less the 300 of
+the model file more than the Linux numbers give (579 less the 300 of
 XNNPACK), as if this interpreter kept a private copy of the file on Windows. Not
 looked into; #184 plans with it. These are unique sets, not the commit charge.
 
@@ -583,6 +592,11 @@ looked into; #184 plans with it. These are unique sets, not the commit charge.
   compare two settings in alternating order.
 - Close what holds memory, or pass `--workers`: the default worker count of the
   `pb` and Perch legs follows the free memory.
+- The records of this machine carry another corpus id than the Linux and Mac
+  ones for the same recordings (`wav48k_240x10min#ae5ce483` against
+  `#cb8da607`): the id hashes `corpus.json` as it is written, and Windows
+  writes it with CRLF line endings. `compare` pairs records of one host only,
+  so nothing depends on it.
 
 ### Not measured here
 
@@ -596,9 +610,10 @@ looked into; #184 plans with it. These are unique sets, not the commit charge.
 
 ## m1-air: macOS 15.1, MacBook Air M1 (4 P + 4 E cores), 8 GiB, no fan
 
-Measured 2026-11-24 with magpie's runtimes (Python 3.13.14, onnxruntime 1.32.0,
-TensorFlow 2.21.0, LiteRT 2.4.0, numpy 2.5.5, scipy 1.18.1, libsndfile 1.2.2),
-corpus and method. `tree` is 148f940: main with #180 and #181, plus #182.
+Measured 2026-11-24 with the runtimes of the Linux run (Python 3.13.14,
+onnxruntime 1.32.0, TensorFlow 2.21.0, LiteRT 2.4.0, numpy 2.5.5, scipy 1.18.1,
+libsndfile 1.2.2), its corpus and its method. `tree` is 148f940: main with #180
+and #181, plus #182 as it was then.
 `1.5.1` is the release from PyPI with the same pins. No PyTorch in the venvs, so
 the `3.0-pt` leg failed on both sides, and no GPU legs. The 3.0 model is slow
 enough here that a pass is the smallest the harness takes (two files): 17 to
@@ -608,9 +623,10 @@ Three things decide how to read this machine's numbers:
 
 - **It heats up.** The first leg after a pause, 40 s are enough, runs 10 to
   15 % faster than the same leg inside a suite, and its passes slow down one
-  after the other (16.7, 17.7, 18.2 s). seg/s is the fastest pass, so a cool
-  first pass sets it. Two legs compare only when they ran next to each other,
-  in both orders.
+  after the other (16.7, 17.7, 18.2 s). Once it was 24 %: 3.0 onnx with four
+  workers ran 23.6 seg/s after a pause and 19.1 inside a suite. seg/s is the
+  fastest pass, so a cool first pass sets it. Two legs compare only when they
+  ran next to each other, in both orders.
 - **Free memory sets the default worker count, not the cores.** An editor, a
   browser and Docker stayed open: 2.9 to 4.5 GiB were available, 4.5 to 5.6 GiB
   of swap in use, the idle CPU at 6 to 11 %. `n_workers=None` started 5 or 6
@@ -649,14 +665,17 @@ two columns compare; the next table holds the count fixed.
 | 3.0 tf (TensorFlow Lite) | 14.8 to 17.3 (4 runs) | 15.4 to 16.7 (5 runs) | 310 → 584 MiB |
 | 3.0 tf, `library="litert"` | 15.0, 15.3 | 15.9, 16.0 | 117 → 391 MiB |
 | 2.4 tf (TensorFlow Lite) | 78.5, 81.0 | 80.4, 81.4, 82.6 | 255 → 303 MiB |
-| 2.4 tf, `library="litert"` | 80.7, 83.3 | 80.2, 83.0, 85.3 | 57 → 109 MiB |
+| 2.4 tf, `library="litert"` | 80.7, 83.3 | 80.2, 83.0 | 57 → 109 MiB |
 
 - **XNNPACK gains next to nothing on this CPU**: within 2 % for 2.4, about 5 %
   for 3.0, where x86-64 gained a factor of 2.1 to 3.1. The 3.0 TensorFlow leg
   moves more between two runs of one side than between the sides.
-- **It costs the same memory as on magpie**: +274 MiB per worker for 3.0, +50
+- **It costs the same memory as on Linux**: +274 MiB per worker for 3.0, +50
   for 2.4. So the delegate is applied; the builtin kernels are just not slow
-  on this CPU. #185 leaves it off on Apple silicon for that.
+  on this CPU. #185 proposed to leave it off on Apple silicon for that and was
+  closed without a merge: four workers on both sides do not resolve 5 % on
+  this machine, and with the workers the default started the tree was ahead
+  (first table). Whether the delegate pays for its memory here is open.
 - Scores: the 3.0 score sum over 430 detections moves by 3e-5 (TensorFlow) and
   1e-5 (LiteRT) against the builtin kernels, the 2.4 sum by 2e-5; detections
   and species are the same on every backend and both versions. The 3.0 TFLite
@@ -668,8 +687,8 @@ two columns compare; the next table holds the count fixed.
 
 ### One `onnx` worker with a large batch against a worker per core (#182)
 
-`3.0-onnx-cpu-wauto-b64-p1` (the library starts one worker) and
-`3.0-onnx-cpu-w8-b1-p1`, four rounds, the order swapped each round:
+`3.0-onnx-cpu-wauto-b64-p1` (the measured tree started one worker by itself)
+and `3.0-onnx-cpu-w8-b1-p1`, four rounds, the order swapped each round:
 
 | round | ran first | one worker, batch 64 seg/s | eight workers, batch 1 seg/s |
 |---|---|---|---|
@@ -687,14 +706,15 @@ two columns compare; the next table holds the count fixed.
 | swap while it ran | unchanged or falling | grew by 0.1 to 0.9 GiB |
 
 - **It holds here: the same throughput in an eighth of the footprint**, and a
-  call is back 2 s sooner because one model loads instead of eight. Not the 3 %
-  gain of magpie, and no loss. The 10 % lead in the suite (22.8 against 20.7)
-  was the order of the legs.
+  call is back 2 s sooner because one model loads instead of eight. Not the 4 %
+  gain of the Linux desktop, and no loss. The 10 % lead in the suite (22.8
+  against 20.7) was the order of the legs.
 - One worker is level from batch 16 on (21.1, 20.9 at 64, measured one after the
-  other), so starting it from 32 rows on (four per core, the efficiency cores
-  counted) is on the safe side here.
+  other), so the rule of the measured tree, one worker from 32 rows on (four
+  per core, the efficiency cores counted), was on the safe side here. `main`
+  does not have that rule.
 - Without a batch size the default is 5 or 6 workers at 17.5 to 19.9 seg/s in
-  2.4 to 2.9 GiB resident; `batch_size=64` gives 21 in 1.2 GiB.
+  2.4 to 2.9 GiB resident; one worker with `batch_size=64` gives 21 in 1.2 GiB.
 
 ### CPU, worker count (tree)
 
@@ -737,14 +757,16 @@ two columns compare; the next table holds the count fixed.
 
 - Producers and inputs change nothing that the worker count (5 or 6) and the
   order of the legs do not explain; the first three rows ran first and cool.
-- **The default lost three workers and 20 % at batch 16 for 2.4 tf.** The
-  estimate adds 15 MiB per row of the batch, and the rows run one by one now:
-  see the next table.
+- **The default lost three of eight workers at batch 16 for 2.4 tf**, and
+  that leg ran 82.9 seg/s against 104.6 at batch 4. How much of that is the
+  worker count is open: four workers at batch 16 ran 108.8 in the footprint
+  run, after a pause. The estimate added 15 MiB per row of the batch, and the
+  rows run one by one: see the next table.
 
 ### Memory per worker against `memory.py`
 
 Peak footprint of a worker (the kernel's lifetime maximum), four workers unless
-noted, against `WorkerCost.estimate`:
+noted, against `WorkerCost.estimate` of the measured tree:
 
 | worker | measured MiB | estimate MiB |
 |---|---|---|
@@ -766,10 +788,11 @@ noted, against `WorkerCost.estimate`:
   60 to 72 MiB over the first 15 s, and the audio ring of that run is 70 MiB
   (8 slots of 16 segments at 0.55 MiB). Every worker maps the ring, so that
   growth is what a footprint shows if it counts shared memory in each process
-  that touches it. On magpie the resident set of a worker grows the same way
+  that touches it. On Linux the resident set of a worker grows the same way
   and its anonymous memory does not (306 MiB at batch sizes 1 and 16). So the
   4.5 MiB are most likely the ring, once, and not the workers' own; not
-  checked on a Mac. #184 plans such a batch at 2 MiB per further row.
+  checked on a Mac. Since #208 such a worker is planned with one row of the
+  batch and one ring slot.
 - The parent holds 38 to 41 MiB, a producer 48 to 96 MiB at batch size 1 and
   124 to 157 MiB at 16 and 64.
 - Four `onnx` workers held 1.6 GiB through one run and 0.8 GiB through another

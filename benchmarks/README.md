@@ -130,8 +130,8 @@ for a GPU it does not know (DirectML).
   suite or a build. The table flags `noisy` (passes more than 10 % apart) and
   `busy-machine` (CPU already in use before the leg): measure those again.
 - **A laptop runs its first legs fast.** After a pause the first leg ran 10 to
-  15 % above the same leg later in the suite on both laptops measured, and the
-  fastest of three passes keeps that. `--warmup-legs 2` runs the first leg twice
+  15 % above the same leg later in the suite on both laptops measured, once
+  24 %, and the fastest of three passes keeps that. `--warmup-legs 2` runs the first leg twice
   before the suite and drops the results; compare two settings in alternating
   order, not one after the other.
 - **Never edit what is being measured.** A suite takes an hour, and every leg

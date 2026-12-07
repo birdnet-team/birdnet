@@ -291,17 +291,10 @@ def _corpus_files(corpus: Path) -> list[str]:
 
 def _corpus_id(corpus: Path) -> str:
   manifest = corpus / "corpus.json"
-  if not manifest.is_file():
-    return corpus.name
-  # Hashed as parsed: the line endings of the file and 10 written as 10.0 are
-  # the same corpus.
-  values = json.loads(manifest.read_text(encoding="utf-8"))
-  canonical = {
-    key: int(value) if isinstance(value, float) and value.is_integer() else value
-    for key, value in values.items()
-  }
-  digest = hashlib.sha256(json.dumps(canonical, indent=2).encode()).hexdigest()[:8]
-  return f"{corpus.name}#{digest}"
+  if manifest.is_file():
+    digest = hashlib.sha256(manifest.read_bytes()).hexdigest()[:8]
+    return f"{corpus.name}#{digest}"
+  return corpus.name
 
 
 # -------------------------------------------------------------------------- legs
