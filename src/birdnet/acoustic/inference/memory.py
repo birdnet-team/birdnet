@@ -8,11 +8,15 @@ default, says nothing about what fits. The estimate a session plans with is
   peak ~ parent + n_producers * producer
          + n_workers * (worker + (1 + prefetch_ratio) * slot)
   slot = batch_size * segment_samples * 4 bytes          (the audio ring)
-  producer = producer_base + 1.5 * slot                  (the batch it builds)
-  worker = runtime + model_factor * model_bytes + batch_size * per_segment
+  producer = producer_base + 2 * slot                    (the batch it builds)
+  worker = runtime + model_factor * model_bytes + rows * per_segment + rest
+  rows = the rows of a batch that are in the model at the same time
+  rest = slot where rows < batch_size       (its growth with the batch size)
 
 with ``runtime``, ``model_factor`` and ``per_segment`` per backend from
-``_WORKER_COSTS``. ``n_workers=None`` becomes the largest count whose peak fits
+``_WORKER_COSTS`` and ``rows`` from ``rows_at_once``, which depends on the
+threads a worker gets and so on the worker count itself.
+``n_workers=None`` becomes the largest count whose peak fits
 90 % of the memory available to this process after the reserve for the parent
 and the producers, capped at the physical core count and never below one; an
 explicit ``n_workers`` is taken as given. A Mac's GPU gets one worker.
@@ -35,6 +39,7 @@ from birdnet.core.backends import (
   TorchBackend,
   VersionedAcousticBackendProtocol,
   VersionedBackendProtocol,
+  cpu_threads_per_worker,
   uses_mac_gpu,
 )
 from birdnet.globals import LIBRARY_LITERT, MODEL_PRECISION_FP16
@@ -61,10 +66,11 @@ _PARENT_RESERVE_BYTES = 128 * _MIB
 _PRODUCER_RESERVE_BYTES = 128 * _MIB
 # Ring slots a producer holds privately while it builds a batch: the stacked
 # batch and the resample temporaries. Measured 1.2 slots of growth from batch
-# size 1 to 256 in the setup above, resampling or not.
-_PRODUCER_SLOTS = 1.5
-# The estimates below are 3-5 % under the largest measured worker, and a worker
-# with more intra-op threads (fewer workers share the cores) needs more.
+# size 1 to 256 in the setup above, resampling or not, and 2.0 slots on Linux
+# from 1 to 64, 256 and 512 (max RssAnon; 2.4 from 25 MiB, 3.0 from 73 MiB).
+_PRODUCER_SLOTS = 2.0
+# The estimates below are up to 5 % under the largest measured worker, except
+# for pt with a batch.
 _PLANNING_FRACTION = 0.9
 
 
@@ -89,13 +95,17 @@ class WorkerCost:
 # 544 MiB (329 MiB model, onnxruntime 1.32). With onnxruntime 1.24: pb 2.4
 # ~700 MiB (56 MiB model) and pb 3.0 ~1800 MiB (520 MiB model); batch 8 added
 # 12-18 MiB per segment. An int8 file (2.4, 39 MiB) held less than its estimate:
-# 246 MiB on tflite, 42 on litert. Not measured: pt, Perch V2 and GPU devices.
+# 246 MiB on tflite, 42 on litert. By batch size, one thread: pb 2.4 891 MiB at
+# 16 and 1714 at 64; onnx 3.0 with 12 threads 631 MiB at 8 and 696 at 11. A pt
+# worker (3.0, 329 MiB model, torch 2.15) holds more than its row gives between
+# batch size 4 and 64: 729, 860, 1367, 1731, 1865, 2093 and 3195 MiB at 1, 4, 16,
+# 32, 64, 128 and 256. Not measured: Perch V2 and GPU devices.
 # "other" is any backend outside this module's classes, such as the test stub.
 _WORKER_COSTS: dict[str, WorkerCost] = {
   "tflite": WorkerCost(235 * _MIB, 1.2, 15 * _MIB),
   "litert": WorkerCost(60 * _MIB, 1.2, 15 * _MIB),
   "pb": WorkerCost(550 * _MIB, 2.4, 18 * _MIB),
-  "onnx": WorkerCost(150 * _MIB, 1.1, 12 * _MIB),
+  "onnx": WorkerCost(150 * _MIB, 1.1, 15 * _MIB),
   "pt": WorkerCost(300 * _MIB, 1.2, 15 * _MIB),
   "other": WorkerCost(30 * _MIB, 1.2, 15 * _MIB),
 }
@@ -107,13 +117,19 @@ _WORKER_COSTS: dict[str, WorkerCost] = {
 _FP16_WORKER_COSTS: dict[str, WorkerCost] = {
   "tflite": WorkerCost(345 * _MIB, 1.6, 15 * _MIB),
   "litert": WorkerCost(145 * _MIB, 1.5, 15 * _MIB),
-  "onnx": WorkerCost(150 * _MIB, 2.5, 12 * _MIB),
+  "onnx": WorkerCost(150 * _MIB, 2.5, 15 * _MIB),
 }
 
 # TensorFlow's interpreter holds the model file in private memory on Windows.
 # Unique set per worker there (Windows 11, TensorFlow 2.21, 12 workers): 900 MiB
 # for 3.0 and 340 MiB for 2.4, where a LiteRT worker holds 380 and 100 MiB.
 _TFLITE_FILE_COPIES_ON_WINDOWS = 1.0
+
+# A worker that does not have all rows of a batch in the model at once still
+# grows with the batch size when it predicts, by up to half a ring slot in the
+# setup above: tflite 2.4 from 305 MiB at batch size 1 to 359 at 256 and 409 at
+# 512, onnx 3.0 with two threads from 545 to 638 at 512.
+_BATCH_SLOTS = 1.0
 
 # A Mac's GPU shares the host's memory. One onnx worker on CoreML peaked at 603,
 # 705 and 842 MiB at batch size 1, 8 and 16 (3.0 fp32, M1).
@@ -259,6 +275,21 @@ def default_batch_size(
   return _MAC_GPU_BATCH_SIZE if limit is None else min(limit, _MAC_GPU_BATCH_SIZE)
 
 
+def rows_at_once(
+  backend_type: type[VersionedBackendProtocol], batch_size: int, cpu_threads: int
+) -> int:
+  """How many rows of a batch a CPU worker has in the model at the same time.
+
+  A tflite worker runs them one by one. An onnx worker runs a batch with fewer
+  rows than it has threads as one, and of a larger one a row on every thread.
+  """
+  if issubclass(backend_type, TFBackend) and backend_type.runs_rows_one_by_one():
+    return 1
+  if issubclass(backend_type, OnnxBackend):
+    return min(batch_size, cpu_threads)
+  return batch_size
+
+
 def estimate_worker_bytes(
   backend_type: type[VersionedBackendProtocol],
   backend_kwargs: dict[str, Any],
@@ -266,15 +297,27 @@ def estimate_worker_bytes(
   batch_size: int,
   on_mac_gpu: bool = False,
   platform: str = sys.platform,
+  cpu_threads: int | None = None,
+  slot_bytes: int = 0,
 ) -> int:
-  """Peak private memory of one worker: runtime import, model, one batch."""
+  """Peak private memory of one worker: runtime import, model, one batch.
+
+  With the ``cpu_threads`` of a CPU worker the batch counts by its rows in the
+  model at once, plus ``_BATCH_SLOTS`` of ``slot_bytes`` where those are fewer
+  than the batch. Without them the whole batch is in the model.
+  """
   key = cost_key(backend_type, backend_kwargs)
   cost = _WORKER_COSTS[key]
   if backend_type.precision() == MODEL_PRECISION_FP16:
     cost = _FP16_WORKER_COSTS.get(key, cost)
   if on_mac_gpu:
     cost = _MAC_GPU_WORKER_COSTS.get(key, cost)
-  estimate = cost.estimate(model_bytes, batch_size)
+  rows = batch_size
+  if cpu_threads is not None and not on_mac_gpu:
+    rows = rows_at_once(backend_type, batch_size, cpu_threads)
+  estimate = cost.estimate(model_bytes, rows)
+  if rows < batch_size:
+    estimate += int(_BATCH_SLOTS * slot_bytes)
   if key == "tflite" and platform == "win32":
     estimate += int(_TFLITE_FILE_COPIES_ON_WINDOWS * model_bytes)
   return estimate
@@ -339,21 +382,36 @@ def default_n_workers(
       f"{worker // _MIB} MiB, {available // _MIB} MiB available ({source})."
     )
     return 1
-  worker = estimate_worker_bytes(backend_type, backend_kwargs, model, batch_size)
   slot = batch_size * segment_samples * 4
-  n_workers = fit_n_workers(
-    n_cores=n_cores,
+
+  def worker_of(n_workers: int) -> int:
+    threads = None if "GPU" in device else cpu_threads_per_worker(n_workers, n_cores)
+    return estimate_worker_bytes(
+      backend_type,
+      backend_kwargs,
+      model,
+      batch_size,
+      cpu_threads=threads,
+      slot_bytes=slot,
+    )
+
+  # Fewer workers get more threads each, which can make each of them larger.
+  n_workers = n_cores
+  while n_workers > 1 and n_workers > fit_n_workers(
+    n_cores=n_workers,
     available_bytes=available,
     n_producers=n_producers,
-    worker_bytes=worker,
+    worker_bytes=worker_of(n_workers),
     slot_bytes=slot,
     prefetch_ratio=prefetch_ratio,
-  )
-  per_worker = per_worker_bytes(worker, slot, prefetch_ratio)
+  ):
+    n_workers -= 1
+  per_worker = per_worker_bytes(worker_of(n_workers), slot, prefetch_ratio)
+  at_cores = n_cores * per_worker_bytes(worker_of(n_cores), slot, prefetch_ratio)
   decision = (
     "one per physical core"
     if n_workers == n_cores
-    else f"{n_cores} would need ~{n_cores * per_worker // _MIB} MiB"
+    else f"{n_cores} would need ~{at_cores // _MIB} MiB"
   )
   producers = "1 producer" if n_producers == 1 else f"{n_producers} producers"
   _LOGGER.info(

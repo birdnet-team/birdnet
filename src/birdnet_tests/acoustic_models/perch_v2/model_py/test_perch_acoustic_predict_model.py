@@ -26,7 +26,9 @@ def test_cpu() -> None:
   ensure_not_intel_macos_or_skip()
 
   model = load_perch_v2("CPU")
-  with model.predict_session(n_workers=1, top_k=None, device="CPU") as session:
+  with model.predict_session(
+    n_workers=1, top_k=None, device="CPU", default_confidence_threshold=-numpy.inf
+  ) as session:
     res = session.run(TEST_FILE_SHORT)
   assert res.species_probs.shape == (1, 2, 14795)
 
@@ -37,7 +39,9 @@ def test_gpu() -> None:
   ensure_gpu_or_skip()
 
   model = load_perch_v2("GPU")
-  with model.predict_session(n_workers=1, top_k=None, device="GPU") as session:
+  with model.predict_session(
+    n_workers=1, top_k=None, device="GPU", default_confidence_threshold=-numpy.inf
+  ) as session:
     res = session.run(TEST_FILE_SHORT)
   assert res.species_probs.shape == (1, 2, 14795)
 
