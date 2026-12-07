@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import pytest
@@ -13,6 +14,9 @@ from birdnet.acoustic.inference.memory import (
   estimate_worker_bytes,
   model_bytes,
 )
+from birdnet.acoustic.models.v2_4.tf import AcousticTFBackendFP16V2_4
+from birdnet.acoustic.models.v3_0.onnx import AcousticOnnxBackendFP16V3_0
+from birdnet.acoustic.models.v3_0.tf import AcousticTFBackendFP16V3_0
 from birdnet.core.backends import (
   TF_BACKEND_LIB_ARG,
   OnnxBackend,
@@ -41,6 +45,16 @@ class _Onnx(OnnxBackend):
 
 class _Torch(TorchBackend):
   pass
+
+
+class _HalfPB(_PB):
+  @classmethod
+  def precision(cls) -> str:
+    return "fp16"
+
+
+_TFLITE = {TF_BACKEND_LIB_ARG: "tflite"}
+_LITERT = {TF_BACKEND_LIB_ARG: "litert"}
 
 
 @pytest.mark.parametrize(
@@ -81,6 +95,73 @@ def test_the_estimate_is_at_most_five_percent_under_a_measured_worker(
 ) -> None:
   estimate = memory._WORKER_COSTS[key].estimate(model_mib * _MIB, batch_size=1)
   assert estimate >= 0.95 * measured_mib * _MIB
+
+
+@pytest.mark.parametrize(
+  ("backend", "kwargs", "model_mib", "measured_mib"),
+  [
+    # Max RssAnon of one of 12 workers at batch size 1 (see _FP16_WORKER_COSTS).
+    (AcousticTFBackendFP16V2_4, _TFLITE, 24.7, 396),
+    (AcousticTFBackendFP16V3_0, _TFLITE, 164.3, 607),
+    (AcousticTFBackendFP16V2_4, _LITERT, 24.7, 194),
+    (AcousticTFBackendFP16V3_0, _LITERT, 164.3, 403),
+    (AcousticOnnxBackendFP16V3_0, {}, 165.8, 573),
+  ],
+)
+def test_the_estimate_for_a_half_precision_model_covers_a_measured_worker(
+  backend: type, kwargs: dict, model_mib: float, measured_mib: int
+) -> None:
+  estimate = estimate_worker_bytes(
+    backend,  # type: ignore[arg-type]
+    kwargs,
+    int(model_mib * _MIB),
+    batch_size=1,
+    platform="linux",
+  )
+  assert measured_mib * _MIB <= estimate <= 1.05 * measured_mib * _MIB
+
+
+def test_a_backend_without_a_half_precision_row_keeps_its_row() -> None:
+  assert estimate_worker_bytes(_HalfPB, {}, 100 * _MIB, 2) == estimate_worker_bytes(
+    _PB, {}, 100 * _MIB, 2
+  )
+
+
+@pytest.mark.parametrize(
+  ("model_mib", "measured_mib"),
+  [
+    # Unique set of one of 12 workers (see _TFLITE_FILE_COPIES_ON_WINDOWS).
+    (49.3, 340),
+    (328.2, 900),
+  ],
+)
+def test_tensorflows_interpreter_on_windows_is_planned_with_its_copy_of_the_file(
+  model_mib: float, measured_mib: int
+) -> None:
+  estimate = estimate_worker_bytes(
+    _TF,
+    _TFLITE,
+    int(model_mib * _MIB),
+    batch_size=1,
+    platform="win32",
+  )
+  assert measured_mib * _MIB <= estimate <= 1.1 * measured_mib * _MIB
+
+
+def test_the_estimate_is_for_the_system_it_runs_on() -> None:
+  assert estimate_worker_bytes(_TF, _TFLITE, 328 * _MIB, 1) == estimate_worker_bytes(
+    _TF, _TFLITE, 328 * _MIB, 1, platform=sys.platform
+  )
+
+
+@pytest.mark.parametrize(("backend", "kwargs"), [(_TF, _LITERT), (_Onnx, {})])
+def test_other_runtimes_are_planned_on_windows_as_anywhere_else(
+  backend: type, kwargs: dict
+) -> None:
+  def on(platform: str) -> int:
+    return estimate_worker_bytes(backend, kwargs, 328 * _MIB, 1, platform=platform)  # type: ignore[arg-type]
+
+  assert on("win32") == on("linux")
 
 
 @pytest.mark.parametrize(
