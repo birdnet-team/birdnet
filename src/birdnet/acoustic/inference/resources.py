@@ -252,6 +252,9 @@ class ProducerResources:
   start_signals: list[multiprocessing.synchronize.Semaphore]
   finish_signals: list[FinishSignal]
   failure_slots: list[FailureSlot]
+  # Rows each producer published into the ring this run, written by that
+  # producer alone. No lock, so a producer killed mid-write wedges nothing.
+  rows_written: list[ctypes.c_uint64]
 
   _unprocessed_inputs: set[int] | None = None
 
@@ -270,6 +273,8 @@ class ProducerResources:
       finish_signal.clear()
     for slot in self.failure_slots:
       clear_failure(slot)
+    for rows in self.rows_written:
+      rows.value = 0
 
   @classmethod
   def create(cls, conf: InferenceConfig) -> ProducerResources:
@@ -290,6 +295,7 @@ class ProducerResources:
       start_signals=[ctx.Semaphore(0) for _ in range(n_producers)],
       finish_signals=[FinishSignal(ctx) for _ in range(n_producers)],
       failure_slots=[create_failure_slot(ctx) for _ in range(n_producers)],
+      rows_written=[ctx.RawValue(ctypes.c_uint64, 0) for _ in range(n_producers)],
       unprocessed_inputs_queue=ctx.Queue(),
     )
 
@@ -390,10 +396,9 @@ class InputAnalyzerResources:
 
   def collect_input_durations(self) -> None:
     durations: list[float] = self.analyzer_queue.get(block=True, timeout=None)
-    # Bulk array: magnitude-based dtype for memory efficiency on large file sets.
-    # Per-file rounding is acceptable here; precision-sensitive output paths
-    # (e.g. structured-array export) upgrade the dtype as needed.
-    dtype = get_float_dtype(max(durations))
+    # At least float32: float16 rounds lengths to 0.5 s from 512 s on, which
+    # clips the last segment's end time, down to a zero-length segment.
+    dtype = np.result_type(get_float_dtype(max(durations)), np.float32)
     file_durations = np.array(durations, dtype=dtype)
     object.__setattr__(self, "_input_durations", file_durations)
 

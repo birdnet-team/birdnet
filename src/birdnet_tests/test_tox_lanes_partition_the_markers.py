@@ -27,7 +27,7 @@ _COMBINATIONS = [
   for combination in itertools.combinations(_MARKERS, size)
 ]
 _TF_ENVS = {"testenv", "testenv:py312-repro", "testenv:py312-coverage"}
-_TF_FREE_ENVS = {"testenv:py314", "testenv:py315", "testenv:py313-notf"}
+_TF_FREE_ENVS = {"testenv:py315", "testenv:py313-notf", "testenv:py314-notf"}
 
 
 class _Lane(NamedTuple):

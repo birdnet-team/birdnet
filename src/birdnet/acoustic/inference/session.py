@@ -5,6 +5,7 @@ import sys
 from abc import ABC
 from collections.abc import Callable, Collection, Iterable
 from contextlib import AbstractContextManager
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, Generic, Literal, Self, cast
 
@@ -50,7 +51,7 @@ from birdnet.acoustic.inference.core.prediction.prediction_tensor import (
 from birdnet.acoustic.inference.encoding_strategy import (
   EncodingStrategy,
 )
-from birdnet.acoustic.inference.memory import default_n_workers
+from birdnet.acoustic.inference.memory import default_batch_size, default_n_workers
 from birdnet.acoustic.inference.prediction_strategy import (
   PredictionStrategy,
 )
@@ -63,9 +64,15 @@ from birdnet.acoustic.inference.resources import (
   ResourceManager,
 )
 from birdnet.acoustic.inference.strategy import InferenceStrategyBase
-from birdnet.core.backends import VersionedAcousticBackendProtocol
+from birdnet.core import coreml
+from birdnet.core.backends import (
+  COREML_ARG,
+  OnnxBackend,
+  VersionedAcousticBackendProtocol,
+  uses_mac_gpu,
+)
 from birdnet.core.base import SessionBase
-from birdnet.core.start_method import raise_if_importing_main
+from birdnet.core.start_method import raise_if_importing_main, resolve_start_method
 from birdnet.globals import ACOUSTIC_MODEL_VERSIONS
 from birdnet.utils.segments import duration_as_samples
 
@@ -88,6 +95,23 @@ def _page_file_hint(failure_text: str) -> str:
   )
 
 
+def _prepared_for_mac_gpu(conf: InferenceConfig) -> InferenceConfig:
+  """`conf` with the model prepared for CoreML, where a worker runs on a Mac's GPU.
+
+  The workers load the model as `coreml.prepare` found it to start.
+  """
+  model_conf, processing_conf = conf.model_conf, conf.processing_conf
+  if not uses_mac_gpu(processing_conf.device) or not issubclass(
+    model_conf.backend_type, OnnxBackend
+  ):
+    return conf
+  prepared = coreml.prepare(
+    model_conf.path, processing_conf.batch_size, model_conf.segment_size_samples
+  )
+  backend_kwargs = {**model_conf.backend_kwargs, COREML_ARG: prepared}
+  return replace(conf, model_conf=replace(model_conf, backend_kwargs=backend_kwargs))
+
+
 def _windows_error_text(code: int) -> str:
   """Windows' own message for an error code, in the system language."""
   if sys.platform != "win32":
@@ -100,6 +124,16 @@ def _windows_error_text(code: int) -> str:
 class AcousticSessionBase(
   Generic[ResultType, ConfigType, TensorType], SessionBase, ABC
 ):
+  """Base class of the acoustic prediction and encoding sessions.
+
+  Use it in type annotations of code that accepts either session and only cancels or
+  ends it. It holds what both share, :meth:`cancel` and :meth:`end`; what a session
+  is and how to use one is described on :class:`birdnet.AcousticPredictionSession`
+  and :class:`birdnet.AcousticEncodingSession`.
+
+  .. versionadded:: 1.4.0
+  """
+
   def __init__(
     self,
     conf: InferenceConfig,
@@ -130,7 +164,7 @@ class AcousticSessionBase(
     model_backend_custom_kwargs: dict[str, Any],
     n_producers: int,
     n_workers: int | None,
-    batch_size: int,
+    batch_size: int | None,
     prefetch_ratio: int,
     overlap_duration_s: float,
     speed: float,
@@ -155,7 +189,8 @@ class AcousticSessionBase(
       raise TypeError("on_file_complete must be callable")
 
     n_producers = ProcessingConfig.validate_n_producers(n_producers)
-    batch_size = ProcessingConfig.validate_batch_size(batch_size)
+    if batch_size is not None:
+      batch_size = ProcessingConfig.validate_batch_size(batch_size)
     prefetch_ratio = ProcessingConfig.validate_prefetch_ratio(prefetch_ratio)
     overlap_duration_s = ProcessingConfig.validate_overlap_duration(
       overlap_duration_s, model_segment_size_s
@@ -186,6 +221,17 @@ class AcousticSessionBase(
     max_n_files = ProcessingConfig.validate_max_n_files(max_n_files)
     device = ProcessingConfig.validate_device_names(device)
     ProcessingConfig.validate_device_for_backend(device, model_backend_type)
+    start_method = resolve_start_method()
+    ProcessingConfig.validate_mac_gpu(
+      device,
+      model_backend_type,
+      model_segment_size_s,
+      model_sample_rate,
+      model_is_custom,
+      start_method,
+    )
+    if batch_size is None:
+      batch_size = default_batch_size(model_backend_type, device)
 
     # Last, after every other check: it reads the host and logs its decision.
     if n_workers is None:
@@ -237,11 +283,19 @@ class AcousticSessionBase(
         progress_callback=progress_callback,
         file_completion_callback=on_file_complete,
       ),
+      start_method=start_method,
     )
 
   def __enter__(self) -> Self:
-    assert not self._is_initialized
+    if self._is_initialized:
+      raise RuntimeError(
+        "This session is already open: 'with session:' cannot be nested. Use the "
+        "open session, or create another one with predict_session(..) or "
+        "encode_session(..)."
+      )
     raise_if_importing_main(self._conf.start_method)
+    # Before anything is set up: it can fail, and leaves nothing to tear down.
+    self._conf = _prepared_for_mac_gpu(self._conf)
     self._resource_manager = ResourceManager(self._conf)
     res = self._resource_manager.create_resources(
       self._session_id, self._strategy.get_benchmark_dir_name()
@@ -292,7 +346,11 @@ class AcousticSessionBase(
     return self._run(data)
 
   def _run(self, inputs: list[Path] | list[tuple[np.ndarray, int]]) -> ResultType:
-    assert self._is_initialized
+    if not self._is_initialized:
+      raise RuntimeError(
+        "This session is not open: call run() and run_arrays() inside a "
+        "'with session:' block."
+      )
     assert self._process_manager is not None
     assert self._logger is not None
 
@@ -335,7 +393,7 @@ class AcousticSessionBase(
       len(inputs),
     )
 
-    self._process_manager.run_consumer(
+    rows_received = self._process_manager.run_consumer(
       result_tensor,
       cast(list[Path], inputs) if inputs_are_files else None,
       completion_active=completion_active,
@@ -386,6 +444,8 @@ class AcousticSessionBase(
         "unprocessed-input reports",
       )
     )
+    self._process_manager.check_all_rows_arrived(rows_received)
+    self._raise_if_cancelled()
     stats_res = self._resources.stats_resources
     if stats_res.track_performance:
       assert stats_res.perf_res_queue is not None
@@ -455,6 +515,20 @@ class AcousticSessionBase(
     raise RuntimeError(message)
 
   def cancel(self) -> None:
+    """Cancel the run in progress and stop the session's processes.
+
+    Sets a flag that the session's processes watch, and returns at once, without
+    waiting for them to stop. A run in progress then raises :exc:`RuntimeError`,
+    unless it was past its last check for a cancel. Do not run the session again inside
+    the same ``with`` block afterwards, also when no run was in progress when this
+    was called: leave the block and enter the session again to run more. Can be
+    called from any thread, for example from a progress callback or a user
+    interface.
+
+    Raises:
+      RuntimeError: The session is not open, that is, this is called outside its
+        ``with`` block.
+    """
     if not self._is_initialized:
       raise RuntimeError("Pipeline is not initialized.")
     assert self._resources is not None
@@ -462,6 +536,17 @@ class AcousticSessionBase(
     self._resources.processing_resources.cancel_event.set()
 
   def end(self) -> None:
+    """Tell the session's processes to exit; leaving the ``with`` block does this.
+
+    Returns at once, without waiting for the processes. Leaving the block calls it
+    and then waits for them, so there is rarely a reason to call it directly. Do
+    not run the session again inside the same block afterwards: leave the block
+    and enter the session again to run more.
+
+    Raises:
+      RuntimeError: The session is not open, that is, this is called outside its
+        ``with`` block.
+    """
     if not self._is_initialized:
       raise RuntimeError("Pipeline is not initialized.")
 
@@ -512,6 +597,54 @@ class AcousticEncodingSession(
     AcousticEncodingResultBase, EncodingConfig, AcousticEncodingTensor
   ]
 ):
+  """An encoding pipeline whose processes stay running across any number of runs.
+
+  A session starts the processes that read the audio and run the model when its
+  ``with`` block is entered, and keeps them for every run until the block ends, so
+  the time to start them and load the model is spent once per session, not once
+  per run. Obtain it from the
+  ``encode_session(..)`` method of an acoustic model
+  (:class:`birdnet.AcousticModelV2_4`, :class:`birdnet.AcousticModelV3_0` or
+  :class:`birdnet.AcousticModelPerchV2`); its constructor is internal. Its
+  settings are fixed when it is created, and only the inputs change from run to
+  run.
+
+  The life of a session:
+
+  - Creating it validates every setting and raises on an invalid one; no process
+    starts yet.
+  - Entering ``with session:`` starts ``n_producers`` producer processes, which
+    read and cut the audio, ``n_workers`` worker processes, which run the model,
+    and, with ``show_stats`` set to ``"progress"`` or ``"benchmark"``, one process
+    that tracks performance. Under the default ``spawn`` start method every
+    process birdnet starts imports the main script again, so in a script this has
+    to happen under ``if __name__ == "__main__":``.
+  - Inside the block, :meth:`run` and :meth:`run_arrays` can be called any number
+    of times, in any order. An error raised while the inputs are checked, before
+    the run starts, leaves the session ready for the next call.
+  - A run that is cancelled with :meth:`~birdnet.AcousticSessionBase.cancel` or
+    fails while processing raises :exc:`RuntimeError`, and the processes exit. Do
+    not run the session again in the same block after that: leave the block, and
+    enter the session again to start new processes.
+  - Leaving the block stops the processes and frees the memory they shared, in at
+    most about 30 seconds: a process that does not exit in time is terminated.
+    The session can be entered again later, which starts new processes.
+
+  Example:
+    Embeddings of the files in a folder and of audio already in memory::
+
+      import birdnet
+      import soundfile
+
+      if __name__ == "__main__":
+        model = birdnet.load("acoustic", "3.0", "onnx")
+        audio, sample_rate = soundfile.read("soundscape.wav", dtype="float32")
+        with model.encode_session() as session:
+          files = session.run("recordings")
+          array = session.run_arrays((audio, sample_rate))
+        print(files.embeddings.shape, array.embeddings.shape)
+  """
+
   def __init__(
     self,
     species_list: OrderedSet[str],
@@ -528,7 +661,7 @@ class AcousticEncodingSession(
     *,
     n_producers: int,
     n_workers: int | None,
-    batch_size: int,
+    batch_size: int | None,
     prefetch_ratio: int,
     overlap_duration_s: float,
     speed: float,
@@ -584,11 +717,70 @@ class AcousticEncodingSession(
   def run(
     self, inputs: Path | str | Iterable[Path | str]
   ) -> AcousticFileEncodingResult:
+    """Compute the embedding of every segment of audio files.
+
+    Blocks until the run is done, including every call of the session's callbacks
+    for it.
+
+    Args:
+      inputs: A path to an audio file or to a folder, or an iterable of such
+        paths, each a ``str`` or a :class:`~pathlib.Path`. A folder is searched
+        recursively for files with a supported audio suffix, and a file named
+        directly must have one. At most ``max_n_files`` files per run, the limit
+        the session was created with.
+
+    Returns:
+      The embedding of every segment of every file, one row per file. The rows
+      follow the files' sorted absolute paths, not the order given, and the same
+      path given twice counts once. A file that cannot be opened as audio does not
+      fail the run: the result marks it as unprocessable.
+
+    Raises:
+      ValueError: A path does not exist, a file has no supported audio suffix, no
+        audio file was found, or an input is not a ``str`` or path.
+      RuntimeError: More than ``max_n_files`` files were given, or the session is
+        not open, that is, this is called outside its ``with`` block. Also when the
+        run was cancelled or failed while processing, after which the session must
+        not run again in this block; the message names the cause where it is
+        known, and usually the session's log file.
+    """
     return cast(AcousticFileEncodingResult, self._run_files(inputs))
 
   def run_arrays(
     self, inputs: tuple[npt.NDArray, int] | Iterable[tuple[npt.NDArray, int]]
   ) -> AcousticDataEncodingResult:
+    """Compute the embedding of every segment of audio held in memory.
+
+    Blocks until the run is done, including every call of the session's callbacks
+    for it.
+
+    Args:
+      inputs: One ``(samples, sample_rate)`` tuple, or a list or other iterable of
+        such tuples; a tuple is always read as a single input. ``samples`` is a
+        NumPy array of an integer or floating-point dtype, either 1-D or 2-D as
+        ``(n_samples, n_channels)`` with at least two channels, which are
+        averaged. The first axis is always read as time, so transpose a
+        ``(n_channels, n_samples)`` array first. Integer samples are scaled by the
+        largest magnitude of their dtype. ``sample_rate`` is a positive Python
+        ``int``, in Hz; the audio is resampled to the model's rate. The session's
+        ``max_n_files`` is not checked, but more arrays than that are not supported
+        and can make the run fail.
+
+    Returns:
+      The embedding of every segment of every array, one row per array, in the
+      order given.
+
+    Raises:
+      ValueError: An input is not such a tuple, a sample rate is not a positive
+        ``int``, an array's dtype is neither integer nor floating-point, or no
+        input was given.
+      RuntimeError: The session was created with ``on_file_complete``, which works
+        with files only, or the session is not open, that is, this is called
+        outside its ``with`` block. Also when the run was cancelled or failed
+        while processing, after which the session must not run again in this
+        block; the message names the cause where it is known, and usually the
+        session's log file.
+    """
     return cast(AcousticDataEncodingResult, self._run_arrays(inputs))
 
 
@@ -597,6 +789,55 @@ class AcousticPredictionSession(
     AcousticPredictionResultBase, PredictionConfig, AcousticPredictionTensor
   ]
 ):
+  """A prediction pipeline whose processes stay running across any number of runs.
+
+  A session starts the processes that read the audio and run the model when its
+  ``with`` block is entered, and keeps them for every run until the block ends, so
+  the time to start them and load the model is spent once per session, not once
+  per run. Obtain it from the
+  ``predict_session(..)`` method of an acoustic model
+  (:class:`birdnet.AcousticModelV2_4`, :class:`birdnet.AcousticModelV3_0` or
+  :class:`birdnet.AcousticModelPerchV2`); its constructor is internal. Its
+  settings are fixed when it is created, and only the inputs change from run to
+  run.
+
+  The life of a session:
+
+  - Creating it validates every setting and raises on an invalid one; no process
+    starts yet.
+  - Entering ``with session:`` starts ``n_producers`` producer processes, which
+    read and cut the audio, ``n_workers`` worker processes, which run the model,
+    and, with ``show_stats`` set to ``"progress"`` or ``"benchmark"``, one process
+    that tracks performance. Under the default ``spawn`` start method every
+    process birdnet starts imports the main script again, so in a script this has
+    to happen under ``if __name__ == "__main__":``.
+  - Inside the block, :meth:`run` and :meth:`run_arrays` can be called any number
+    of times, in any order. An error raised while the inputs are checked, before
+    the run starts, leaves the session ready for the next call.
+  - A run that is cancelled with :meth:`~birdnet.AcousticSessionBase.cancel` or
+    fails while processing raises :exc:`RuntimeError`, and the processes exit. Do
+    not run the session again in the same block after that: leave the block, and
+    enter the session again to start new processes.
+  - Leaving the block stops the processes and frees the memory they shared, in at
+    most about 30 seconds: a process that does not exit in time is terminated.
+    The session can be entered again later, which starts new processes.
+
+  Example:
+    A folder and a single file analyzed by the same processes::
+
+      from pathlib import Path
+
+      import birdnet
+
+      if __name__ == "__main__":
+        model = birdnet.load("acoustic", "3.0", "onnx")
+        with model.predict_session(top_k=3) as session:
+          folder = session.run("recordings")
+          single = session.run("soundscape.wav")
+        Path("results").mkdir(exist_ok=True)
+        folder.to_csv("results/recordings.csv")
+  """
+
   def __init__(
     self,
     species_list: OrderedSet[str],
@@ -613,7 +854,7 @@ class AcousticPredictionSession(
     top_k: int | None,
     n_producers: int,
     n_workers: int | None,
-    batch_size: int = 1,
+    batch_size: int | None = None,
     prefetch_ratio: int = 1,
     overlap_duration_s: float,
     speed: float,
@@ -708,9 +949,70 @@ class AcousticPredictionSession(
   def run(
     self, inputs: Path | str | Iterable[Path | str]
   ) -> AcousticFilePredictionResult:
+    """Analyze audio files and return the values of every segment.
+
+    Blocks until the run is done, including every call of the session's callbacks
+    for it.
+
+    Args:
+      inputs: A path to an audio file or to a folder, or an iterable of such
+        paths, each a ``str`` or a :class:`~pathlib.Path`. A folder is searched
+        recursively for files with a supported audio suffix, and a file named
+        directly must have one. At most ``max_n_files`` files per run, the limit
+        the session was created with.
+
+    Returns:
+      The values of every segment of every file, scores by default and logits for
+      Perch v2, as the session's ``top_k``, thresholds and species list select them,
+      one row per file. The rows follow the files' sorted absolute paths, not the
+      order given, and the same path given twice counts once. A file that cannot be
+      opened as audio does not fail the run: the result marks it as unprocessable.
+
+    Raises:
+      ValueError: A path does not exist, a file has no supported audio suffix, no
+        audio file was found, or an input is not a ``str`` or path.
+      RuntimeError: More than ``max_n_files`` files were given, or the session is
+        not open, that is, this is called outside its ``with`` block. Also when the
+        run was cancelled or failed while processing, after which the session must
+        not run again in this block; the message names the cause where it is
+        known, and usually the session's log file.
+    """
     return cast(AcousticFilePredictionResult, self._run_files(inputs))
 
   def run_arrays(
     self, inputs: tuple[npt.NDArray, int] | Iterable[tuple[npt.NDArray, int]]
   ) -> AcousticDataPredictionResult:
+    """Analyze audio held in memory and return the values of every segment.
+
+    Blocks until the run is done, including every call of the session's callbacks
+    for it.
+
+    Args:
+      inputs: One ``(samples, sample_rate)`` tuple, or a list or other iterable of
+        such tuples; a tuple is always read as a single input. ``samples`` is a
+        NumPy array of an integer or floating-point dtype, either 1-D or 2-D as
+        ``(n_samples, n_channels)`` with at least two channels, which are
+        averaged. The first axis is always read as time, so transpose a
+        ``(n_channels, n_samples)`` array first. Integer samples are scaled by the
+        largest magnitude of their dtype. ``sample_rate`` is a positive Python
+        ``int``, in Hz; the audio is resampled to the model's rate. The session's
+        ``max_n_files`` is not checked, but more arrays than that are not supported
+        and can make the run fail.
+
+    Returns:
+      The values of every segment of every array, scores by default and logits for
+      Perch v2, as the session's ``top_k``, thresholds and species list select them,
+      one row per array, in the order given.
+
+    Raises:
+      ValueError: An input is not such a tuple, a sample rate is not a positive
+        ``int``, an array's dtype is neither integer nor floating-point, or no
+        input was given.
+      RuntimeError: The session was created with ``on_file_complete``, which works
+        with files only, or the session is not open, that is, this is called
+        outside its ``with`` block. Also when the run was cancelled or failed
+        while processing, after which the session must not run again in this
+        block; the message names the cause where it is known, and usually the
+        session's log file.
+    """
     return cast(AcousticDataPredictionResult, self._run_arrays(inputs))

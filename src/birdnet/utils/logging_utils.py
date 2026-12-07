@@ -12,6 +12,29 @@ from birdnet.globals import ENV_VAR_TF_VERBOSE, PKG_NAME
 
 
 def get_package_logger() -> logging.Logger:
+  """Return the ``birdnet`` logger, the parent of the loggers of birdnet's modules.
+
+  Importing birdnet sets its level to ``INFO`` and its ``propagate`` to ``False``
+  and attaches no handler. Its records therefore never reach the root logger, so
+  :func:`logging.basicConfig` does not show them, and Python's last-resort
+  handler prints only those at ``WARNING`` and above to stderr, as the bare
+  message. To see the ``INFO`` records too, such as the worker count chosen for
+  ``n_workers=None``, add a handler:
+  ``birdnet.get_package_logger().addHandler(logging.StreamHandler())``; or set
+  ``propagate`` to ``True`` to hand the records to the root logger's handlers.
+
+  An acoustic session writes the records it logs to its log file, by default
+  ``birdnet_session_*.log`` in the folder :func:`tempfile.gettempdir` names.
+  Those logged in the calling process also reach a handler added to this logger,
+  but never the last-resort handler. Those logged in the processes it starts, such
+  as its workers, reach only the file, unless they are started with ``fork`` and so
+  inherit this logger's handlers. Those processes keep the level this logger has
+  when the session is entered; the records of the calling process follow its level
+  at the time they are logged, in the file too.
+
+  Returns:
+    The logger named ``"birdnet"``.
+  """
   return logging.getLogger(PKG_NAME)
 
 

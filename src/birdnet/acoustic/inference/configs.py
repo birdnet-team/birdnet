@@ -15,11 +15,15 @@ from ordered_set import OrderedSet
 from birdnet.acoustic.inference.core.perf_tracker import AcousticProgressStats
 from birdnet.acoustic.inference.core.tensor import AcousticTensorBase
 from birdnet.core.backends import (
+  OnnxBackend,
   TFBackend,
   VersionedAcousticBackendProtocol,
   VersionedBackendProtocol,
+  on_apple_silicon,
+  uses_mac_gpu,
 )
 from birdnet.core.base import ResultBase
+from birdnet.core.coreml import COREML_PROVIDER
 from birdnet.core.start_method import resolve_start_method
 from birdnet.globals import ACOUSTIC_MODEL_VERSIONS
 from birdnet.utils.audio_files import (
@@ -198,6 +202,63 @@ class ProcessingConfig:
         )
 
   @classmethod
+  def validate_mac_gpu(
+    cls,
+    device: str | list[str],
+    backend_type: type[VersionedBackendProtocol],
+    segment_size_s: float,
+    sample_rate: int,
+    is_custom: bool,
+    start_method: str,
+  ) -> None:
+    """Reject what CoreML, which runs an onnx model on a Mac's GPU, cannot do.
+
+    The other backends look for a GPU of their own when they load.
+    """
+    if not uses_mac_gpu(device) or not issubclass(backend_type, OnnxBackend):
+      return
+    on_cpu = "Pass device='CPU' to run on the CPU."
+    names = device if isinstance(device, list) else [device]
+    gpu = next(name for name in names if "GPU" in name)
+    if not on_apple_silicon():
+      raise ValueError(
+        f"device '{gpu}' is not available on this Mac: birdnet runs a Mac's GPU "
+        f"through CoreML, on Apple silicon only. {on_cpu}"
+      )
+    for name in names:
+      if "GPU" in name and name not in ("GPU", "GPU:0"):
+        raise ValueError(
+          f"device '{name}' is not available: a Mac has one GPU, device 'GPU'."
+        )
+    samples = backend_type.coreml_input_samples()
+    if samples is None or is_custom:
+      raise ValueError(
+        f"device '{gpu}' is not available for this model on a Mac: with the "
+        "'onnx' backend, CoreML runs the official acoustic 3.0 model in 'fp32' "
+        f"only. {on_cpu}"
+      )
+    if duration_as_samples(segment_size_s, sample_rate) != samples:
+      fixed_s = samples / sample_rate
+      raise ValueError(
+        f"segment_size_s={segment_size_s} is not available on a Mac's GPU: CoreML "
+        f"runs this model with segments of {fixed_s} s only. Use "
+        f"segment_size_s={fixed_s}, or pass device='CPU' for other lengths."
+      )
+    if start_method != "spawn":
+      # macOS ends a forked process that uses CoreML.
+      raise ValueError(
+        f"device '{gpu}' on a Mac needs the 'spawn' start method, which is "
+        f"birdnet's default; the method in use is '{start_method}'. {on_cpu}"
+      )
+    import onnxruntime as ort
+
+    if COREML_PROVIDER not in ort.get_available_providers():
+      raise ValueError(
+        f"device '{gpu}' is not available: the installed ONNX Runtime "
+        f"{ort.__version__} has no '{COREML_PROVIDER}'. {on_cpu}"
+      )
+
+  @classmethod
   def validate_half_precision(cls, half_precision: Any) -> bool:  # noqa: ANN401
     if not isinstance(half_precision, bool):
       raise TypeError("half_precision must be a boolean")
@@ -236,9 +297,9 @@ class FilteringConfig:
     supported_fmax: int,
   ) -> tuple[int, int]:
     if bandpass_fmin is None:
-      raise ValueError("bandpass minimum frequence must be specified")
+      raise ValueError("bandpass minimum frequency must be specified")
     if bandpass_fmax is None:
-      raise ValueError("bandpass maximum frequence must be specified")
+      raise ValueError("bandpass maximum frequency must be specified")
 
     if not isinstance(bandpass_fmin, int) or not isinstance(bandpass_fmax, int):
       raise TypeError("bandpass frequencies must be integers")

@@ -46,10 +46,14 @@ def _in_species_order(
 
 def test_pb_cpu_fp32() -> None:
   model = load("acoustic", "2.4", "pb", precision="fp32")
-  with model.predict_session(n_workers=1, top_k=None, device="CPU") as session:
+  with model.predict_session(
+    n_workers=1, top_k=None, device="CPU", default_confidence_threshold=-numpy.inf
+  ) as session:
     res1 = session.run(TEST_FILE_SHORT)
     res2 = session.run(TEST_FILE_SHORT)
-  with model.predict_session(n_workers=1, top_k=None, device="CPU") as session:
+  with model.predict_session(
+    n_workers=1, top_k=None, device="CPU", default_confidence_threshold=-numpy.inf
+  ) as session:
     res3 = session.run(TEST_FILE_SHORT)
 
   assert res1.species_probs.shape == TEST_FILE_SHORT_SCORE_SHAPE
@@ -64,7 +68,9 @@ def test_pb_gpu_fp32() -> None:
   ensure_gpu_or_skip()
 
   model = load("acoustic", "2.4", "pb", precision="fp32")
-  with model.predict_session(n_workers=1, top_k=None, device="GPU") as session:
+  with model.predict_session(
+    n_workers=1, top_k=None, device="GPU", default_confidence_threshold=-numpy.inf
+  ) as session:
     res = session.run(TEST_FILE_SHORT)
   assert res.species_probs.shape == TEST_FILE_SHORT_SCORE_SHAPE
 
@@ -72,12 +78,16 @@ def test_pb_gpu_fp32() -> None:
 def test_tflite_fp32() -> None:
   model = load("acoustic", "2.4", "tf", precision="fp32", library="tflite")
   array = sf.read(TEST_FILE_SHORT)
-  with model.predict_session(n_workers=1, top_k=None) as session:
+  with model.predict_session(
+    n_workers=1, top_k=None, default_confidence_threshold=-numpy.inf
+  ) as session:
     from_file = session.run(TEST_FILE_SHORT)
     from_file_again = session.run(TEST_FILE_SHORT)
     from_array = session.run_arrays(array)
     from_two_arrays = session.run_arrays([array, array])
-  with model.predict_session(n_workers=1, top_k=None) as session:
+  with model.predict_session(
+    n_workers=1, top_k=None, default_confidence_threshold=-numpy.inf
+  ) as session:
     from_second_session = session.run(TEST_FILE_SHORT)
 
   assert from_file.species_probs.shape == TEST_FILE_SHORT_SCORE_SHAPE
@@ -159,7 +169,9 @@ def test_tflite_fp32_unreadable_inputs(tmp_path: Path) -> None:
 
 def test_tflite_fp16() -> None:
   model = load("acoustic", "2.4", "tf", precision="fp16", library="tflite")
-  with model.predict_session(n_workers=1, top_k=None) as session:
+  with model.predict_session(
+    n_workers=1, top_k=None, default_confidence_threshold=-numpy.inf
+  ) as session:
     res = session.run(TEST_FILE_SHORT)
   assert res.species_probs.shape == TEST_FILE_SHORT_SCORE_SHAPE
 
@@ -213,10 +225,14 @@ def test_litert_fp32() -> None:
   ensure_litert_or_skip()
 
   model = load("acoustic", "2.4", "tf", precision="fp32", library="litert")
-  with model.predict_session(n_workers=1, top_k=None) as session:
+  with model.predict_session(
+    n_workers=1, top_k=None, default_confidence_threshold=-numpy.inf
+  ) as session:
     res1 = session.run(TEST_FILE_SHORT)
     res2 = session.run(TEST_FILE_SHORT)
-  with model.predict_session(n_workers=1, top_k=None) as session:
+  with model.predict_session(
+    n_workers=1, top_k=None, default_confidence_threshold=-numpy.inf
+  ) as session:
     res3 = session.run(TEST_FILE_SHORT)
 
   assert res1.species_probs.shape == TEST_FILE_SHORT_SCORE_SHAPE
@@ -231,7 +247,9 @@ def test_litert_fp16() -> None:
   ensure_litert_or_skip()
 
   model = load("acoustic", "2.4", "tf", precision="fp16", library="litert")
-  with model.predict_session(n_workers=1, top_k=None) as session:
+  with model.predict_session(
+    n_workers=1, top_k=None, default_confidence_threshold=-numpy.inf
+  ) as session:
     res = session.run(TEST_FILE_SHORT)
   assert res.species_probs.shape == TEST_FILE_SHORT_SCORE_SHAPE
 
@@ -241,7 +259,9 @@ def test_litert_int8() -> None:
   ensure_litert_or_skip()
 
   model = load("acoustic", "2.4", "tf", precision="int8", library="litert")
-  with model.predict_session(n_workers=1, top_k=None) as session:
+  with model.predict_session(
+    n_workers=1, top_k=None, default_confidence_threshold=-numpy.inf
+  ) as session:
     res = session.run(TEST_FILE_SHORT)
   assert res.species_probs.shape == TEST_FILE_SHORT_SCORE_SHAPE
 
@@ -251,7 +271,9 @@ def run_session_process(
 ) -> None:
   model = load("acoustic", "2.4", "tf", precision="fp32", library="tflite")
   x.wait()
-  with model.predict_session(n_workers=1, top_k=None) as session:
+  with model.predict_session(
+    n_workers=1, top_k=None, default_confidence_threshold=-numpy.inf
+  ) as session:
     result = session.run(TEST_FILE_SHORT)
   queue.put(result)
 

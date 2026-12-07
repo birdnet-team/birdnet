@@ -4,10 +4,14 @@ import logging
 import multiprocessing
 import os
 import pickle
+import platform
 import re
+import sys
 import time
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Collection
+from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from pathlib import Path
 from typing import (
   TYPE_CHECKING,
@@ -57,6 +61,7 @@ if TYPE_CHECKING:
   from torch.jit import RecursiveScriptModule
 
   from birdnet.acoustic.models.custom_tflite import CustomTFLiteInfo
+  from birdnet.core.coreml import CoreMLModel
 
 BatchT = TypeVar("BatchT", np.ndarray, "Tensor", "TorchTensor")
 
@@ -197,19 +202,44 @@ class VersionedGeoBackendProtocol(VersionedBackendProtocol, Protocol):
 
 TF_BACKEND_LIB_ARG = "inference_library"
 CPU_THREADS_ARG = "cpu_threads"
+# The model as `coreml.prepare` found it to start, for an onnx worker on a Mac's GPU.
+COREML_ARG = "coreml"
 
 
-def cpu_threads_per_worker(n_workers: int) -> int:
+def mac_machine() -> str | None:
+  """The machine type of the Mac this runs on, None on any other system."""
+  return platform.machine() if sys.platform == "darwin" else None
+
+
+def on_apple_silicon() -> bool:
+  return mac_machine() == "arm64"
+
+
+def uses_mac_gpu(device: str | list[str]) -> bool:
+  names = device if isinstance(device, list) else [device]
+  return mac_machine() is not None and any("GPU" in name for name in names)
+
+
+# What does run on a Mac's GPU, for the errors of what does not.
+_MAC_GPU = (
+  "On a Mac with Apple silicon the 'onnx' backend runs the acoustic 3.0 model in "
+  "'fp32' on the GPU, through CoreML. Pass device='CPU' to run on the CPU."
+)
+
+
+def cpu_threads_per_worker(n_workers: int, n_cores: int | None = None) -> int:
   """Intra-op threads for each of ``n_workers`` CPU inference processes.
 
   ONNX Runtime, PyTorch and TensorFlow size their thread pools to all cores in
   every process, so ``n_workers`` workers run ``n_workers`` times as many busy
   threads as there are cores. On 8 cores with 8 workers that made the 3.0 ONNX
-  model 8.6x slower than one thread per worker.
+  model 8.6x slower than one thread per worker. ``n_cores`` defaults to the
+  physical cores of this machine.
   """
-  import psutil
+  if n_cores is None:
+    import psutil
 
-  n_cores = psutil.cpu_count(logical=False) or 1
+    n_cores = psutil.cpu_count(logical=False) or 1
   return max(1, n_cores // n_workers)
 
 
@@ -576,11 +606,22 @@ class OnnxBackend(Backend, ABC):
     self._output_names: list[str] | None = None
     self._n_species: int | None = None
     self._cpu_threads = cast(int | None, kwargs.get(CPU_THREADS_ARG))
+    self._coreml = (
+      cast("CoreMLModel | None", kwargs.get(COREML_ARG))
+      if "GPU" in device_name
+      else None
+    )
     self._largest_batch = 0
+    self._row_pool: ThreadPoolExecutor | None = None
 
   @classmethod
   def name(cls) -> str:
     return MODEL_BACKEND_ONNX
+
+  @classmethod
+  def coreml_input_samples(cls) -> int | None:
+    """The input length CoreML runs this model at, or None where none is known."""
+    return None
 
   @final
   @classmethod
@@ -603,8 +644,11 @@ class OnnxBackend(Backend, ABC):
     assert self._session is None
 
     self._session = load_onnx_model(
-      self._model_path, self._device_name, self._cpu_threads
+      self._model_path, self._device_name, self._cpu_threads, self._coreml
     )
+    if self._coreml is not None:
+      # The session takes this batch size and no other.
+      self._largest_batch = self._coreml.batch_size
     self._input_name = self._session.get_inputs()[0].name
     self._output_names = [output.name for output in self._session.get_outputs()]
 
@@ -614,6 +658,9 @@ class OnnxBackend(Backend, ABC):
     self._output_names = None
     self._n_species = None
     self._largest_batch = 0
+    if self._row_pool is not None:
+      self._row_pool.shutdown(wait=False)
+      self._row_pool = None
 
   @property
   def n_species(self) -> int:
@@ -633,14 +680,18 @@ class OnnxBackend(Backend, ABC):
     assert self._output_names is not None
 
     n_rows = batch.shape[0]
-    output_name = self._output_names[out_idx]
+    run = partial(self._run, self._output_names[out_idx])
     if "GPU" in self._device_name:
-      result = self._run(output_name, self._pad_to_largest_batch(batch))[:n_rows]
-    elif n_rows > 1 and self._cpu_threads == 1:
-      rows = [self._run(output_name, row) for row in _single_rows(batch)]
-      result = np.concatenate(rows)
+      result = run(self._pad_to_largest_batch(batch))[:n_rows]
+    elif n_rows == 1 or self._cpu_threads is None:
+      result = run(batch)
+    elif self._row_pool is not None or n_rows >= self._cpu_threads > 1:
+      rows = self._rows_in_parallel().map(run, _single_rows(batch))
+      result = np.concatenate(list(rows))
+    elif self._cpu_threads == 1:
+      result = np.concatenate([run(row) for row in _single_rows(batch)])
     else:
-      result = self._run(output_name, batch)
+      result = run(batch)
     assert isinstance(result, np.ndarray)
     assert result.dtype == np.float32
     return result
@@ -651,6 +702,28 @@ class OnnxBackend(Backend, ABC):
     [result] = self._session.run([output_name], {self._input_name: batch})
     return cast(np.ndarray, result)
 
+  def _rows_in_parallel(self) -> ThreadPoolExecutor:
+    """The pool that runs every row of a batch on a thread of its own.
+
+    A worker with several threads spends them inside the operators of one call,
+    which loses to as many calls of one row each: for the acoustic 3.0 model on
+    12 cores, 61 segments per second at batch size 16 against 79 with 12
+    one-row calls at a time (onnxruntime 1.32). The session is opened again
+    with one thread per call for it, so this starts with the first batch that
+    has a row for every thread and stays; a session shared with an operator
+    pool reached 66. A later batch of one row then has one thread: 84 ms
+    against 26 ms.
+    """
+    if self._row_pool is None:
+      assert self._cpu_threads is not None
+      # Dropped first: two sessions would hold the model twice.
+      self._session = None
+      self._session = load_onnx_model(self._model_path, self._device_name, 1)
+      self._row_pool = ThreadPoolExecutor(
+        max_workers=self._cpu_threads, thread_name_prefix="birdnet-onnx-row"
+      )
+    return self._row_pool
+
   def _pad_to_largest_batch(self, batch: np.ndarray) -> np.ndarray:
     """A batch smaller than the largest one so far, filled up to its size.
 
@@ -659,7 +732,8 @@ class OnnxBackend(Backend, ABC):
     model on an RTX 3080 Ti with onnxruntime-gpu 1.26. A run ends with one
     short batch per producer, so its rows are run at the usual shape and the
     padding rows are dropped. The padding repeats the last row: real audio,
-    where silence can be a model's special case.
+    where silence can be a model's special case. A CoreML session takes its one
+    batch size only, which `load` makes the largest so far.
     """
     n_rows = batch.shape[0]
     if n_rows >= self._largest_batch:
@@ -969,7 +1043,7 @@ class BackendLoader:
         timeout_s=_SUBPROCESS_TIMEOUT_S,
       )
       return n_species_in_model
-    except _SubprocessTimeout as e:
+    except SubprocessTimeout as e:
       raise ValueError("Failed to load model due to timeout.") from e
     except Exception as e:
       raise ValueError(f"Failed to load model: {e}") from e
@@ -995,7 +1069,7 @@ class BackendLoader:
         timeout_s=_SUBPROCESS_TIMEOUT_S,
       )
       return info
-    except _SubprocessTimeout as e:
+    except SubprocessTimeout as e:
       raise ValueError("Failed to inspect model due to timeout.") from e
     except Exception as e:
       raise ValueError(
@@ -1008,13 +1082,27 @@ class BackendLoader:
 _SUBPROCESS_TIMEOUT_S = 180
 
 
-class _SubprocessTimeout(TimeoutError):
+class SubprocessTimeout(TimeoutError):
   """`run_in_subprocess` stopped waiting; a `TimeoutError` the function itself
   raised arrives as a plain one."""
 
 
+class SubprocessDiedError(RuntimeError):
+  """The process of `run_in_subprocess` ended before it reported."""
+
+  def __init__(self, message: str, exitcode: int | None) -> None:
+    super().__init__(message)
+    self.exitcode = exitcode
+
+  def __reduce__(self) -> tuple[Any, ...]:
+    return type(self), (str(self), self.exitcode)
+
+
 def run_in_subprocess(
-  fn: Callable[..., Any], args: tuple[Any, ...], timeout_s: float
+  fn: Callable[..., Any],
+  args: tuple[Any, ...],
+  timeout_s: float,
+  exit_grace_s: float = 0.0,
 ) -> Any:  # noqa: ANN401
   """Run `fn(*args)` in a fresh process and return what it returns.
 
@@ -1024,6 +1112,9 @@ def run_in_subprocess(
   exceptions arrive as themselves; any other becomes a `RuntimeError` naming
   its type, because unpickling it would import its module (TensorFlow, for a
   TensorFlow error) into this process.
+
+  A process that has reported is killed if it has not ended `exit_grace_s`
+  later, by default at once.
   """
   start_method = resolve_start_method()
   raise_if_importing_main(start_method)
@@ -1039,7 +1130,7 @@ def run_in_subprocess(
       process.start()
     sender.close()
     if not receiver.poll(timeout_s):
-      raise _SubprocessTimeout(
+      raise SubprocessTimeout(
         f"{getattr(fn, '__name__', fn)} did not finish within {timeout_s:.0f} s"
       )
     try:
@@ -1051,7 +1142,8 @@ def run_in_subprocess(
       # main script that calls birdnet unguarded.
       if process.exitcode == 1 and start_method != "fork":
         message += f" If this is a script: {MAIN_GUARD_HINT}."
-      raise RuntimeError(message) from err
+      raise SubprocessDiedError(message, process.exitcode) from err
+    process.join(exit_grace_s)
   finally:
     if process.is_alive():
       process.kill()
@@ -1139,6 +1231,8 @@ def set_gpu_device_tf(device: str, memory_growth: bool) -> str:
   physical_devices = tf.config.list_physical_devices("GPU")
   # Also the outcome of a TensorFlow that cannot load its CUDA libraries.
   if len(physical_devices) == 0:
+    if mac_machine() is not None:
+      raise ValueError(f"No GPU found! TensorFlow lists none on this Mac. {_MAC_GPU}")
     raise ValueError(
       "No GPU found! "
       "Please check your TensorFlow installation and ensure that a GPU is "
@@ -1405,6 +1499,10 @@ def set_torch_device(device: str) -> TorchDevice:
     return torch.device("cpu")
   elif "GPU" in device:
     if not torch.cuda.is_available():
+      if mac_machine() is not None:
+        raise ValueError(
+          f"No GPU found! The 'pt' backend does not run on a Mac's GPU. {_MAC_GPU}"
+        )
       raise ValueError(
         "No GPU found! Please check your PyTorch installation and ensure that a "
         "CUDA-capable GPU is available."
@@ -1468,6 +1566,25 @@ def _get_onnx_session_providers(device: str) -> tuple[list[str], list[dict[str, 
       {},
     ]
 
+  if mac_machine() is not None:
+    # The CoreML provider is not looked up here: a model runs on it only as
+    # `coreml.prepare` found it to start.
+    raise ValueError(
+      f"No ONNX Runtime GPU execution provider for this model. {_MAC_GPU}"
+    )
+
+  builds = _onnxruntime_builds()
+  gpu_builds = [build for build in builds if build[0] in _ONNXRUNTIME_GPU_BUILDS]
+  if len(builds) > 1 and gpu_builds:
+    advice = _onnxruntime_reinstall_advice(builds, gpu_builds)
+    raise ValueError(
+      f"No ONNX Runtime GPU execution provider found: {_and_list(builds)} are "
+      f"{'both' if len(builds) == 2 else 'all'} installed and share the folder "
+      f"'onnxruntime', where the build installed last, ONNX Runtime "
+      f"{ort.__version__}, replaced the files of the "
+      f"{'other' if len(builds) == 2 else 'others'} and lists no GPU provider. "
+      f"Reinstall the GPU build alone: {advice}."
+    )
   raise ValueError(
     "No ONNX Runtime GPU execution provider found. Install an ONNX Runtime "
     "build with GPU support."
@@ -1475,13 +1592,19 @@ def _get_onnx_session_providers(device: str) -> tuple[list[str], list[dict[str, 
 
 
 def load_onnx_model(
-  model_path: Path, device: str, cpu_threads: int | None = None
+  model_path: Path,
+  device: str,
+  cpu_threads: int | None = None,
+  coreml: CoreMLModel | None = None,
 ) -> ort.InferenceSession:
+  """Open the model's session on `device`; a GPU of a Mac needs `coreml`."""
   assert model_path.is_file()
   assert onnxruntime_installed()
 
   import onnxruntime as ort
 
+  if coreml is not None and "GPU" in device:
+    return _load_onnx_model_with_coreml(model_path, coreml)
   providers, provider_options = _get_onnx_session_providers(device)
   sess_options = ort.SessionOptions()
   if cpu_threads is not None and "CPU" in device:
@@ -1526,6 +1649,35 @@ def load_onnx_model(
   return session
 
 
+def _load_onnx_model_with_coreml(
+  model_path: Path, prepared: CoreMLModel
+) -> ort.InferenceSession:
+  from birdnet.core import coreml
+
+  start = time.perf_counter()
+  try:
+    session = coreml.open_session(
+      model_path, prepared.cache_dir, prepared.batch_size, prepared.samples
+    )
+  except Exception as e:
+    raise ValueError(
+      f"Failed to load model '{model_path.absolute()}' with CoreML: "
+      f"{type(e).__name__}: {e}. Pass device='CPU' to run on the CPU."
+    ) from e
+  # ONNX Runtime does not raise for a provider it cannot create.
+  if session.get_providers()[:1] != [coreml.COREML_PROVIDER]:
+    raise ValueError(
+      f"ONNX Runtime could not create '{coreml.COREML_PROVIDER}' for "
+      f"'{model_path.absolute()}' and built the session on "
+      f"{session.get_providers()} instead. Pass device='CPU' to run on the CPU."
+    )
+  get_logger_for_package(__name__).debug(
+    f"Model loaded from {model_path.absolute()} using 'onnxruntime' with provider "
+    f"'{coreml.COREML_PROVIDER}' in {time.perf_counter() - start:.2f} seconds."
+  )
+  return cast("ort.InferenceSession", session)
+
+
 def tf_installed() -> bool:
   import importlib.util
 
@@ -1555,6 +1707,93 @@ def onnxruntime_installed() -> bool:
   return importlib.util.find_spec("onnxruntime") is not None
 
 
+def onnxruntime_install_problem() -> str | None:
+  """Why the installed ONNX Runtime cannot be used, or None.
+
+  The ONNX Runtime builds (onnxruntime, onnxruntime-gpu, ..) all install into
+  the folder 'onnxruntime', and uninstalling one of two installed builds
+  deletes the files both shipped. Python imports what is left as an empty
+  namespace package; where the removed build's files covered all of the
+  other's, no folder is left while the other is still recorded as installed.
+  """
+  import importlib.machinery
+  import importlib.util
+
+  spec = importlib.util.find_spec("onnxruntime")
+  if spec is None:
+    builds = _onnxruntime_builds()
+    if not builds:
+      return None
+    verb = "is" if len(builds) == 1 else "are"
+    state = (
+      f"{_and_list(builds)} {verb} recorded as installed, but the folder "
+      "'onnxruntime' is missing"
+    )
+  # A namespace package: no loader before the import, NamespaceLoader after.
+  elif spec.submodule_search_locations is not None and (
+    spec.loader is None or isinstance(spec.loader, importlib.machinery.NamespaceLoader)
+  ):
+    folders = " and ".join(f"'{path}'" for path in spec.submodule_search_locations)
+    builds = _onnxruntime_builds()
+    if builds:
+      verb = "is" if len(builds) == 1 else "are"
+      recorded = f"although {_and_list(builds)} {verb} recorded as installed"
+    else:
+      recorded = "and no ONNX Runtime build is recorded as installed"
+    state = f"the folder {folders} holds only part of ONNX Runtime, {recorded}"
+  else:
+    return None
+  wanted = [build for build in builds if build[0] != "onnxruntime"] or builds
+  return (
+    f"{state}. Uninstalling one of two builds that share the folder, such as "
+    "onnxruntime next to onnxruntime-gpu, deletes files of both. Reinstall the "
+    f"build you want alone: {_onnxruntime_reinstall_advice(builds, wanted)}."
+  )
+
+
+# The builds that carry a provider _get_onnx_session_providers picks.
+_ONNXRUNTIME_GPU_BUILDS = frozenset({"onnxruntime-gpu", "onnxruntime-directml"})
+
+
+def _onnxruntime_builds() -> list[tuple[str, str]]:
+  """Name and version of each installed distribution that ships 'onnxruntime'."""
+  import importlib.metadata
+
+  # Only error messages use this: unreadable metadata must not replace them.
+  try:
+    owners = importlib.metadata.packages_distributions().get("onnxruntime", [])
+    builds = {
+      _canonical_name(name): importlib.metadata.version(name) for name in owners if name
+    }
+  except Exception:
+    return []
+  return sorted(builds.items())
+
+
+def _canonical_name(name: str) -> str:
+  import re
+
+  return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def _and_list(builds: list[tuple[str, str]]) -> str:
+  names = [f"{name} {version}" for name, version in builds]
+  return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
+
+
+def _onnxruntime_reinstall_advice(
+  builds: list[tuple[str, str]], keep: list[tuple[str, str]]
+) -> str:
+  """The command that removes every build and installs the one in `keep`."""
+  # Removing every build first is what restores the shared files.
+  names = sorted({name for name, _ in builds} | {"onnxruntime", "onnxruntime-gpu"})
+  uninstall = f"pip uninstall -y {' '.join(names)}"
+  if len(keep) > 1:
+    return f"'{uninstall}', then install one of {' or '.join(n for n, _ in keep)}"
+  target = f"{keep[0][0]}=={keep[0][1]}" if keep else "onnxruntime"
+  return f"'{uninstall} && pip install {target}'"
+
+
 def litert_installed() -> bool:
   import importlib.util
 
@@ -1562,8 +1801,6 @@ def litert_installed() -> bool:
 
 
 def check_is_intel_macos() -> bool:
-  import platform
-
   if platform.system() == "Darwin":
     is_intel = platform.machine() == "x86_64"
     return is_intel
