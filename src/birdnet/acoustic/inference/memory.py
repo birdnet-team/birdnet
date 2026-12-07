@@ -69,8 +69,7 @@ _PRODUCER_RESERVE_BYTES = 128 * _MIB
 # size 1 to 256 in the setup above, resampling or not, and 2.0 slots on Linux
 # from 1 to 64, 256 and 512 (max RssAnon; 2.4 from 25 MiB, 3.0 from 73 MiB).
 _PRODUCER_SLOTS = 2.0
-# The estimates below are up to 5 % under the largest measured worker, except
-# for pt with a batch.
+# The estimates below are up to 5 % under the largest measured worker.
 _PLANNING_FRACTION = 0.9
 
 
@@ -96,17 +95,17 @@ class WorkerCost:
 # ~700 MiB (56 MiB model) and pb 3.0 ~1800 MiB (520 MiB model); batch 8 added
 # 12-18 MiB per segment. An int8 file (2.4, 39 MiB) held less than its estimate:
 # 246 MiB on tflite, 42 on litert. By batch size, one thread: pb 2.4 891 MiB at
-# 16 and 1714 at 64; onnx 3.0 with 12 threads 631 MiB at 8 and 696 at 11. A pt
-# worker (3.0, 329 MiB model, torch 2.15) holds more than its row gives between
-# batch size 4 and 64: 729, 860, 1367, 1731, 1865, 2093 and 3195 MiB at 1, 4, 16,
-# 32, 64, 128 and 256. Not measured: Perch V2 and GPU devices.
+# 16 and 1714 at 64; onnx 3.0 with 12 threads 631 MiB at 8 and 696 at 11; pt 3.0
+# (329 MiB model, torch 2.15) with one thread 730 MiB up to 64 and 761 at 256,
+# with 3 threads 799 at 3 and 860 at 256, with 12 threads 925 at 8, 989 at 12
+# and 1159 at 256. Not measured: Perch V2 and GPU devices.
 # "other" is any backend outside this module's classes, such as the test stub.
 _WORKER_COSTS: dict[str, WorkerCost] = {
   "tflite": WorkerCost(235 * _MIB, 1.2, 15 * _MIB),
   "litert": WorkerCost(60 * _MIB, 1.2, 15 * _MIB),
   "pb": WorkerCost(550 * _MIB, 2.4, 18 * _MIB),
   "onnx": WorkerCost(150 * _MIB, 1.1, 15 * _MIB),
-  "pt": WorkerCost(300 * _MIB, 1.2, 15 * _MIB),
+  "pt": WorkerCost(300 * _MIB, 1.2, 30 * _MIB),
   "other": WorkerCost(30 * _MIB, 1.2, 15 * _MIB),
 }
 
@@ -130,6 +129,12 @@ _TFLITE_FILE_COPIES_ON_WINDOWS = 1.0
 # setup above: tflite 2.4 from 305 MiB at batch size 1 to 359 at 256 and 409 at
 # 512, onnx 3.0 with two threads from 545 to 638 at 512.
 _BATCH_SLOTS = 1.0
+
+# A worker on a GPU has the whole batch in the model. What a pt worker holds in
+# host memory there is not measured.
+_GPU_WORKER_COSTS: dict[str, WorkerCost] = {
+  "pt": WorkerCost(300 * _MIB, 1.2, 15 * _MIB),
+}
 
 # A Mac's GPU shares the host's memory. One onnx worker on CoreML peaked at 603,
 # 705 and 842 MiB at batch size 1, 8 and 16 (3.0 fp32, M1).
@@ -281,11 +286,12 @@ def rows_at_once(
   """How many rows of a batch a CPU worker has in the model at the same time.
 
   A tflite worker runs them one by one. An onnx worker runs a batch with fewer
-  rows than it has threads as one, and of a larger one a row on every thread.
+  rows than it has threads as one, and of a larger one a row on every thread. A
+  pt worker runs every row in a call of its own, one on every thread.
   """
   if issubclass(backend_type, TFBackend) and backend_type.runs_rows_one_by_one():
     return 1
-  if issubclass(backend_type, OnnxBackend):
+  if issubclass(backend_type, (OnnxBackend, TorchBackend)):
     return min(batch_size, cpu_threads)
   return batch_size
 
@@ -304,17 +310,19 @@ def estimate_worker_bytes(
 
   With the ``cpu_threads`` of a CPU worker the batch counts by its rows in the
   model at once, plus ``_BATCH_SLOTS`` of ``slot_bytes`` where those are fewer
-  than the batch. Without them the whole batch is in the model.
+  than the batch. Without them the whole batch is in the model, as on a GPU.
   """
   key = cost_key(backend_type, backend_kwargs)
   cost = _WORKER_COSTS[key]
   if backend_type.precision() == MODEL_PRECISION_FP16:
     cost = _FP16_WORKER_COSTS.get(key, cost)
-  if on_mac_gpu:
-    cost = _MAC_GPU_WORKER_COSTS.get(key, cost)
   rows = batch_size
   if cpu_threads is not None and not on_mac_gpu:
     rows = rows_at_once(backend_type, batch_size, cpu_threads)
+  else:
+    cost = _GPU_WORKER_COSTS.get(key, cost)
+  if on_mac_gpu:
+    cost = _MAC_GPU_WORKER_COSTS.get(key, cost)
   estimate = cost.estimate(model_bytes, rows)
   if rows < batch_size:
     estimate += int(_BATCH_SLOTS * slot_bytes)
