@@ -705,10 +705,12 @@ class OnnxBackend(Backend, ABC):
 
     A worker with several threads spends them inside the operators of one call,
     which loses to as many calls of one row each: for the acoustic 3.0 model on
-    12 cores, 61 segments per second at batch size 16 against 79 with 12 rows
-    at a time (onnxruntime 1.32). The session is opened again with one thread
-    per call for it, so this starts with the first batch that has a row for
-    every thread and stays; a session shared with an operator pool reached 66.
+    12 cores, 61 segments per second at batch size 16 against 79 with 12
+    one-row calls at a time (onnxruntime 1.32). The session is opened again
+    with one thread per call for it, so this starts with the first batch that
+    has a row for every thread and stays; a session shared with an operator
+    pool reached 66. A later batch of one row then has one thread: 84 ms
+    against 26 ms.
     """
     if self._row_pool is None:
       assert self._cpu_threads is not None
