@@ -43,6 +43,10 @@ On the main branch and in no release yet (:ref:`changelog-unreleased`).
 * **A** ``speed`` **other than 1** cuts each segment at its own start time. Runs that
   stopped with an error finish, and values such as ``1/7`` give other scores than
   1.6.0 (:ref:`segments-speed`).
+* **An overlap that is no whole number of samples of a file**, such as 1.5 s at
+  11,025 Hz, cuts each segment at its time in the result. Late segments of a long file
+  hold other audio than in 1.6.0, and the file can have a segment more or fewer
+  (:ref:`segments-overlap`).
 
 .. _upgrading-1-6-0:
 

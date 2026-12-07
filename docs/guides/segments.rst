@@ -96,6 +96,12 @@ Overlap the segments
 segments share audio: they start ``(segment length - overlap_duration_s) × speed``
 seconds of the recording apart.
 
+.. versionchanged:: next
+   Where that step is no whole number of samples of a file, such as an overlap of
+   1.5 s at 11,025 Hz, each segment starts at the sample nearest to its time. Before,
+   the starts drifted from the times in the result, and the file could end with a
+   segment too many or too few.
+
 .. _segments-speed:
 
 Slow down or speed up the recording
