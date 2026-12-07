@@ -101,11 +101,11 @@ _WORKER_COSTS: dict[str, WorkerCost] = {
 }
 
 # A worker of a half-precision model holds more than one of the full-precision
-# model, from a file of half the size. In the setup above: tflite 394 MiB for
+# model, from a file of half the size. In the setup above: tflite 396 MiB for
 # 2.4 (25 MiB file) and 607 MiB for 3.0 (164 MiB file), litert 194 and 403 MiB,
 # onnx 3.0 573 MiB (166 MiB file).
 _FP16_WORKER_COSTS: dict[str, WorkerCost] = {
-  "tflite": WorkerCost(340 * _MIB, 1.6, 15 * _MIB),
+  "tflite": WorkerCost(345 * _MIB, 1.6, 15 * _MIB),
   "litert": WorkerCost(145 * _MIB, 1.5, 15 * _MIB),
   "onnx": WorkerCost(150 * _MIB, 2.5, 12 * _MIB),
 }

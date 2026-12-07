@@ -101,7 +101,7 @@ def test_the_estimate_is_at_most_five_percent_under_a_measured_worker(
   ("backend", "kwargs", "model_mib", "measured_mib"),
   [
     # Max RssAnon of one of 12 workers at batch size 1 (see _FP16_WORKER_COSTS).
-    (AcousticTFBackendFP16V2_4, _TFLITE, 24.7, 394),
+    (AcousticTFBackendFP16V2_4, _TFLITE, 24.7, 396),
     (AcousticTFBackendFP16V3_0, _TFLITE, 164.3, 607),
     (AcousticTFBackendFP16V2_4, _LITERT, 24.7, 194),
     (AcousticTFBackendFP16V3_0, _LITERT, 164.3, 403),
