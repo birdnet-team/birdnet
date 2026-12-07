@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="../">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>birdnet-benchmark &#8212; birdnet documentation</title>
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=c309799c" />
+    <link rel="stylesheet" type="text/css" href="../_static/birdnet.css?v=0a2ff63b" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/birdnet-figures.css?v=c2117c36" />
+    <script src="../_static/documentation_options.js?v=3ce10a4d"></script>
+    <script src="../_static/doctools.js?v=9bcbadda"></script>
+    <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script src="https://birdnet-team.github.io/birdnet/switcher.js"></script>
+    <link rel="icon" href="../_static/birdnet-icon.ico"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Changelog" href="changelog.html" />
+    <link rel="prev" title="Environment variables" href="environment.html" />
+    <link rel="preload" href="../_static/fonts/inter-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <script src="../_static/birdnet.js" defer></script>
+     
+  </head><body class="">
+<svg xmlns="http://www.w3.org/2000/svg" class="bn-sprite" aria-hidden="true">
+<symbol id="bi-github" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></symbol>
+<symbol id="bi-search" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/></symbol>
+<symbol id="bi-list" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5m0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5"/></symbol>
+<symbol id="bi-x-lg" viewBox="0 0 16 16"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/></symbol>
+<symbol id="bi-box-arrow-up-right" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5"/><path fill-rule="evenodd" d="M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0z"/></symbol>
+<symbol id="bi-download" viewBox="0 0 16 16"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/><path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/></symbol>
+<symbol id="bi-arrow-right" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8"/></symbol>
+<symbol id="bi-chevron-left" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M11.354 1.646a.5.5 0 0 1 0 .708L5.707 8l5.647 5.646a.5.5 0 0 1-.708.708l-6-6a.5.5 0 0 1 0-.708l6-6a.5.5 0 0 1 .708 0"/></symbol>
+<symbol id="bi-chevron-right" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708"/></symbol>
+<symbol id="bi-clipboard" viewBox="0 0 16 16"><path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1z"/><path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0z"/></symbol>
+<symbol id="bi-check2" viewBox="0 0 16 16"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0"/></symbol>
+<symbol id="bi-pause-circle" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="M5 6.25a1.25 1.25 0 1 1 2.5 0v3.5a1.25 1.25 0 1 1-2.5 0zm3.5 0a1.25 1.25 0 1 1 2.5 0v3.5a1.25 1.25 0 1 1-2.5 0z"/></symbol>
+<symbol id="bi-sliders" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M11.5 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3M9.05 3a2.5 2.5 0 0 1 4.9 0H16v1h-2.05a2.5 2.5 0 0 1-4.9 0H0V3zM4.5 7a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3M2.05 8a2.5 2.5 0 0 1 4.9 0H16v1H6.95a2.5 2.5 0 0 1-4.9 0H0V8zm9.45 4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3m-2.45 1a2.5 2.5 0 0 1 4.9 0H16v1h-2.05a2.5 2.5 0 0 1-4.9 0H0v-1z"/></symbol>
+<symbol id="bi-hdd-stack" viewBox="0 0 16 16"><path d="M14 10a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-1a1 1 0 0 1 1-1zM2 9a2 2 0 0 0-2 2v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1a2 2 0 0 0-2-2z"/><path d="M5 11.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0m-2 0a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0M14 3a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM2 2a2 2 0 0 0-2 2v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/><path d="M5 4.5a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0m-2 0a.5.5 0 1 1-1 0 .5.5 0 0 1 1 0"/></symbol>
+<symbol id="bi-chat-square-text" viewBox="0 0 16 16"><path d="M14 1a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-2.5a2 2 0 0 0-1.6.8L8 14.333 6.1 11.8a2 2 0 0 0-1.6-.8H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM2 0a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2.5a1 1 0 0 1 .8.4l1.9 2.533a1 1 0 0 0 1.6 0l1.9-2.533a1 1 0 0 1 .8-.4H14a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z"/><path d="M3 3.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5M3 6a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9A.5.5 0 0 1 3 6m0 2.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5"/></symbol>
+<symbol id="bi-mortarboard" viewBox="0 0 16 16"><path d="M8.211 2.047a.5.5 0 0 0-.422 0l-7.5 3.5a.5.5 0 0 0 .025.917l7.5 3a.5.5 0 0 0 .372 0L14 7.14V13a1 1 0 0 0-1 1v2h3v-2a1 1 0 0 0-1-1V6.739l.686-.275a.5.5 0 0 0 .025-.917zM8 8.46 1.758 5.965 8 3.052l6.242 2.913z"/><path d="M4.176 9.032a.5.5 0 0 0-.656.327l-.5 1.7a.5.5 0 0 0 .294.605l4.5 1.8a.5.5 0 0 0 .372 0l4.5-1.8a.5.5 0 0 0 .294-.605l-.5-1.7a.5.5 0 0 0-.656-.327L8 10.466zm-.068 1.873.22-.748 3.496 1.311a.5.5 0 0 0 .352 0l3.496-1.311.22.748L8 12.46z"/></symbol>
+<symbol id="bi-bar-chart-line" viewBox="0 0 16 16"><path d="M11 2a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v12h.5a.5.5 0 0 1 0 1H.5a.5.5 0 0 1 0-1H1v-3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3h1V7a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7h1zm1 12h2V2h-2zm-3 0V7H7v7zm-5 0v-3H2v3z"/></symbol>
+<symbol id="bi-translate" viewBox="0 0 16 16"><path d="M4.545 6.714 4.11 8H3l1.862-5h1.284L8 8H6.833l-.435-1.286zm1.634-.736L5.5 3.956h-.049l-.679 2.022z"/><path d="M0 2a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v3h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-3H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zm7.138 9.995q.289.451.63.846c-.748.575-1.673 1.001-2.768 1.292.178.217.451.635.555.867 1.125-.359 2.08-.844 2.886-1.494.777.665 1.739 1.165 2.93 1.472.133-.254.414-.673.629-.89-1.125-.253-2.057-.694-2.82-1.284.681-.747 1.222-1.651 1.621-2.757H14V8h-3v1.047h.765c-.318.844-.74 1.546-1.272 2.13a6 6 0 0 1-.415-.492 2 2 0 0 1-.94.31"/></symbol>
+<symbol id="bi-ubuntu" viewBox="0 0 16 16"><path d="M2.273 9.53a2.273 2.273 0 1 0 0-4.546 2.273 2.273 0 0 0 0 4.547Zm9.467-4.984a2.273 2.273 0 1 0 0-4.546 2.273 2.273 0 0 0 0 4.546M7.4 13.108a5.54 5.54 0 0 1-3.775-2.88 3.27 3.27 0 0 1-1.944.24 7.4 7.4 0 0 0 5.328 4.465c.53.113 1.072.169 1.614.166a3.25 3.25 0 0 1-.666-1.9 6 6 0 0 1-.557-.091m3.828 2.285a2.273 2.273 0 1 0 0-4.546 2.273 2.273 0 0 0 0 4.546m3.163-3.108a7.44 7.44 0 0 0 .373-8.726 3.3 3.3 0 0 1-1.278 1.498 5.57 5.57 0 0 1-.183 5.535 3.26 3.26 0 0 1 1.088 1.693M2.098 3.998a3.3 3.3 0 0 1 1.897.486 5.54 5.54 0 0 1 4.464-2.388c.037-.67.277-1.313.69-1.843a7.47 7.47 0 0 0-7.051 3.745"/></symbol>
+<symbol id="bi-windows" viewBox="0 0 16 16"><path d="M6.555 1.375 0 2.237v5.45h6.555zM0 13.795l6.555.933V8.313H0zm7.278-5.4.026 6.378L16 16V8.395zM16 0 7.33 1.244v6.414H16z"/></symbol>
+<symbol id="bi-apple" viewBox="0 0 16 16"><path d="M11.182.008C11.148-.03 9.923.023 8.857 1.18c-1.066 1.156-.902 2.482-.878 2.516s1.52.087 2.475-1.258.762-2.391.728-2.43m3.314 11.733c-.048-.096-2.325-1.234-2.113-3.422s1.675-2.789 1.698-2.854-.597-.79-1.254-1.157a3.7 3.7 0 0 0-1.563-.434c-.108-.003-.483-.095-1.254.116-.508.139-1.653.589-1.968.607-.316.018-1.256-.522-2.267-.665-.647-.125-1.333.131-1.824.328-.49.196-1.422.754-2.074 2.237-.652 1.482-.311 3.83-.067 4.56s.625 1.924 1.273 2.796c.576.984 1.34 1.667 1.659 1.899s1.219.386 1.843.067c.502-.308 1.408-.485 1.766-.472.357.013 1.061.154 1.782.539.571.197 1.111.115 1.652-.105.541-.221 1.324-1.059 2.238-2.758q.52-1.185.473-1.282"/><path d="M11.182.008C11.148-.03 9.923.023 8.857 1.18c-1.066 1.156-.902 2.482-.878 2.516s1.52.087 2.475-1.258.762-2.391.728-2.43m3.314 11.733c-.048-.096-2.325-1.234-2.113-3.422s1.675-2.789 1.698-2.854-.597-.79-1.254-1.157a3.7 3.7 0 0 0-1.563-.434c-.108-.003-.483-.095-1.254.116-.508.139-1.653.589-1.968.607-.316.018-1.256-.522-2.267-.665-.647-.125-1.333.131-1.824.328-.49.196-1.422.754-2.074 2.237-.652 1.482-.311 3.83-.067 4.56s.625 1.924 1.273 2.796c.576.984 1.34 1.667 1.659 1.899s1.219.386 1.843.067c.502-.308 1.408-.485 1.766-.472.357.013 1.061.154 1.782.539.571.197 1.111.115 1.652-.105.541-.221 1.324-1.059 2.238-2.758q.52-1.185.473-1.282"/></symbol>
+<symbol id="bi-terminal" viewBox="0 0 16 16"><path d="M6 9a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 0 1h-3A.5.5 0 0 1 6 9M3.854 4.146a.5.5 0 1 0-.708.708L4.793 6.5 3.146 8.146a.5.5 0 1 0 .708.708l2-2a.5.5 0 0 0 0-.708z"/><path d="M2 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm12 1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/></symbol>
+<symbol id="bi-journal-text" viewBox="0 0 16 16"><path d="M5 10.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5"/><path d="M3 0h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-1h1v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v1H1V2a2 2 0 0 1 2-2"/><path d="M1 5v-.5a.5.5 0 0 1 1 0V5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1zm0 3v-.5a.5.5 0 0 1 1 0V8h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1zm0 3v-.5a.5.5 0 0 1 1 0v.5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1z"/></symbol>
+<symbol id="bi-question-circle" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="M5.255 5.786a.237.237 0 0 0 .241.247h.825c.138 0 .248-.113.266-.25.09-.656.54-1.134 1.342-1.134.686 0 1.314.343 1.314 1.168 0 .635-.374.927-.965 1.371-.673.489-1.206 1.06-1.168 1.987l.003.217a.25.25 0 0 0 .25.246h.811a.25.25 0 0 0 .25-.25v-.105c0-.718.273-.927 1.01-1.486.609-.463 1.244-.977 1.244-2.056 0-1.511-1.276-2.241-2.673-2.241-1.267 0-2.655.59-2.75 2.286m1.557 5.763c0 .533.425.927 1.01.927.609 0 1.028-.394 1.028-.927 0-.552-.42-.94-1.029-.94-.584 0-1.009.388-1.009.94"/></symbol>
+<symbol id="bi-people" viewBox="0 0 16 16"><path d="M15 14s1 0 1-1-1-4-5-4-5 3-5 4 1 1 1 1zm-7.978-1L7 12.996c.001-.264.167-1.03.76-1.72C8.312 10.629 9.282 10 11 10c1.717 0 2.687.63 3.24 1.276.593.69.758 1.457.76 1.72l-.008.002-.014.002zM11 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4m3-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0M6.936 9.28a6 6 0 0 0-1.23-.247A7 7 0 0 0 5 9c-4 0-5 3-5 4q0 1 1 1h4.216A2.24 2.24 0 0 1 5 13c0-1.01.377-2.042 1.09-2.904.243-.294.526-.569.846-.816M4.92 10A5.5 5.5 0 0 0 4 13H1c0-.26.164-1.03.76-1.724.545-.636 1.492-1.256 3.16-1.275ZM1.5 5.5a3 3 0 1 1 6 0 3 3 0 0 1-6 0m3-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4"/></symbol>
+<symbol id="bi-globe2" viewBox="0 0 16 16"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m7.5-6.923c-.67.204-1.335.82-1.887 1.855q-.215.403-.395.872c.705.157 1.472.257 2.282.287zM4.249 3.539q.214-.577.481-1.078a7 7 0 0 1 .597-.933A7 7 0 0 0 3.051 3.05q.544.277 1.198.49zM3.509 7.5c.036-1.07.188-2.087.436-3.008a9 9 0 0 1-1.565-.667A6.96 6.96 0 0 0 1.018 7.5zm1.4-2.741a12.3 12.3 0 0 0-.4 2.741H7.5V5.091c-.91-.03-1.783-.145-2.591-.332M8.5 5.09V7.5h2.99a12.3 12.3 0 0 0-.399-2.741c-.808.187-1.681.301-2.591.332zM4.51 8.5c.035.987.176 1.914.399 2.741A13.6 13.6 0 0 1 7.5 10.91V8.5zm3.99 0v2.409c.91.03 1.783.145 2.591.332.223-.827.364-1.754.4-2.741zm-3.282 3.696q.18.469.395.872c.552 1.035 1.218 1.65 1.887 1.855V11.91c-.81.03-1.577.13-2.282.287zm.11 2.276a7 7 0 0 1-.598-.933 9 9 0 0 1-.481-1.079 8.4 8.4 0 0 0-1.198.49 7 7 0 0 0 2.276 1.522zm-1.383-2.964A13.4 13.4 0 0 1 3.508 8.5h-2.49a6.96 6.96 0 0 0 1.362 3.675c.47-.258.995-.482 1.565-.667m6.728 2.964a7 7 0 0 0 2.275-1.521 8.4 8.4 0 0 0-1.197-.49 9 9 0 0 1-.481 1.078 7 7 0 0 1-.597.933M8.5 11.909v3.014c.67-.204 1.335-.82 1.887-1.855q.216-.403.395-.872A12.6 12.6 0 0 0 8.5 11.91zm3.555-.401c.57.185 1.095.409 1.565.667A6.96 6.96 0 0 0 14.982 8.5h-2.49a13.4 13.4 0 0 1-.437 3.008M14.982 7.5a6.96 6.96 0 0 0-1.362-3.675c-.47.258-.995.482-1.565.667.248.92.4 1.938.437 3.008zM11.27 2.461q.266.502.482 1.078a8.4 8.4 0 0 0 1.196-.49 7 7 0 0 0-2.275-1.52c.218.283.418.597.597.932m-.488 1.343a8 8 0 0 0-.395-.872C9.835 1.897 9.17 1.282 8.5 1.077V4.09c.81-.03 1.577-.13 2.282-.287z"/></symbol>
+<symbol id="bi-cpu" viewBox="0 0 16 16"><path d="M5 0a.5.5 0 0 1 .5.5V2h1V.5a.5.5 0 0 1 1 0V2h1V.5a.5.5 0 0 1 1 0V2h1V.5a.5.5 0 0 1 1 0V2A2.5 2.5 0 0 1 14 4.5h1.5a.5.5 0 0 1 0 1H14v1h1.5a.5.5 0 0 1 0 1H14v1h1.5a.5.5 0 0 1 0 1H14v1h1.5a.5.5 0 0 1 0 1H14a2.5 2.5 0 0 1-2.5 2.5v1.5a.5.5 0 0 1-1 0V14h-1v1.5a.5.5 0 0 1-1 0V14h-1v1.5a.5.5 0 0 1-1 0V14h-1v1.5a.5.5 0 0 1-1 0V14A2.5 2.5 0 0 1 2 11.5H.5a.5.5 0 0 1 0-1H2v-1H.5a.5.5 0 0 1 0-1H2v-1H.5a.5.5 0 0 1 0-1H2v-1H.5a.5.5 0 0 1 0-1H2A2.5 2.5 0 0 1 4.5 2V.5A.5.5 0 0 1 5 0m-.5 3A1.5 1.5 0 0 0 3 4.5v7A1.5 1.5 0 0 0 4.5 13h7a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 11.5 3zM5 6.5A1.5 1.5 0 0 1 6.5 5h3A1.5 1.5 0 0 1 11 6.5v3A1.5 1.5 0 0 1 9.5 11h-3A1.5 1.5 0 0 1 5 9.5zM6.5 6a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5z"/></symbol>
+<symbol id="bi-soundwave" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8.5 2a.5.5 0 0 1 .5.5v11a.5.5 0 0 1-1 0v-11a.5.5 0 0 1 .5-.5m-2 2a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5m4 0a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5m-6 1.5A.5.5 0 0 1 5 6v4a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m8 0a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m-10 1A.5.5 0 0 1 3 7v2a.5.5 0 0 1-1 0V7a.5.5 0 0 1 .5-.5m12 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0V7a.5.5 0 0 1 .5-.5"/></symbol>
+<symbol id="bi-layers" viewBox="0 0 16 16"><path d="M8.235 1.559a.5.5 0 0 0-.47 0l-7.5 4a.5.5 0 0 0 0 .882L3.188 8 .264 9.559a.5.5 0 0 0 0 .882l7.5 4a.5.5 0 0 0 .47 0l7.5-4a.5.5 0 0 0 0-.882L12.813 8l2.922-1.559a.5.5 0 0 0 0-.882zm3.515 7.008L14.438 10 8 13.433 1.562 10 4.25 8.567l3.515 1.874a.5.5 0 0 0 .47 0zM8 9.433 1.562 6 8 2.567 14.438 6z"/></symbol>
+<symbol id="bi-clock-history" viewBox="0 0 16 16"><path d="M8.515 1.019A7 7 0 0 0 8 1V0a8 8 0 0 1 .589.022zm2.004.45a7 7 0 0 0-.985-.299l.219-.976q.576.129 1.126.342zm1.37.71a7 7 0 0 0-.439-.27l.493-.87a8 8 0 0 1 .979.654l-.615.789a7 7 0 0 0-.418-.302zm1.834 1.79a7 7 0 0 0-.653-.796l.724-.69q.406.429.747.91zm.744 1.352a7 7 0 0 0-.214-.468l.893-.45a8 8 0 0 1 .45 1.088l-.95.313a7 7 0 0 0-.179-.483m.53 2.507a7 7 0 0 0-.1-1.025l.985-.17q.1.58.116 1.17zm-.131 1.538q.05-.254.081-.51l.993.123a8 8 0 0 1-.23 1.155l-.964-.267q.069-.247.12-.501m-.952 2.379q.276-.436.486-.908l.914.405q-.24.54-.555 1.038zm-.964 1.205q.183-.183.35-.378l.758.653a8 8 0 0 1-.401.432z"/><path d="M8 1a7 7 0 1 0 4.95 11.95l.707.707A8.001 8.001 0 1 1 8 0z"/><path d="M7.5 3a.5.5 0 0 1 .5.5v5.21l3.248 1.856a.5.5 0 0 1-.496.868l-3.5-2A.5.5 0 0 1 7 9V3.5a.5.5 0 0 1 .5-.5"/></symbol>
+<symbol id="bi-exclamation-triangle" viewBox="0 0 16 16"><path d="M7.938 2.016A.13.13 0 0 1 8.002 2a.13.13 0 0 1 .063.016.15.15 0 0 1 .054.057l6.857 11.667c.036.06.035.124.002.183a.2.2 0 0 1-.054.06.1.1 0 0 1-.066.017H1.146a.1.1 0 0 1-.066-.017.2.2 0 0 1-.054-.06.18.18 0 0 1 .002-.183L7.884 2.073a.15.15 0 0 1 .054-.057m1.044-.45a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767z"/><path d="M7.002 12a1 1 0 1 1 2 0 1 1 0 0 1-2 0M7.1 5.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0z"/></symbol>
+<symbol id="bi-info-circle" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0"/></symbol>
+<symbol id="bi-lightbulb" viewBox="0 0 16 16"><path d="M2 6a6 6 0 1 1 10.174 4.31c-.203.196-.359.4-.453.619l-.762 1.769A.5.5 0 0 1 10.5 13a.5.5 0 0 1 0 1 .5.5 0 0 1 0 1l-.224.447a1 1 0 0 1-.894.553H6.618a1 1 0 0 1-.894-.553L5.5 15a.5.5 0 0 1 0-1 .5.5 0 0 1 0-1 .5.5 0 0 1-.46-.302l-.761-1.77a2 2 0 0 0-.453-.618A5.98 5.98 0 0 1 2 6m6-5a5 5 0 0 0-3.479 8.592c.263.254.514.564.676.941L5.83 12h4.342l.632-1.467c.162-.377.413-.687.676-.941A5 5 0 0 0 8 1"/></symbol>
+<symbol id="bi-collection" viewBox="0 0 16 16"><path d="M2.5 3.5a.5.5 0 0 1 0-1h11a.5.5 0 0 1 0 1zm2-2a.5.5 0 0 1 0-1h7a.5.5 0 0 1 0 1zM0 13a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 16 13V6a1.5 1.5 0 0 0-1.5-1.5h-13A1.5 1.5 0 0 0 0 6zm1.5.5A.5.5 0 0 1 1 13V6a.5.5 0 0 1 .5-.5h13a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-.5.5z"/></symbol>
+<symbol id="bi-bug" viewBox="0 0 16 16"><path d="M4.355.522a.5.5 0 0 1 .623.333l.291.956A5 5 0 0 1 8 1c1.007 0 1.946.298 2.731.811l.29-.956a.5.5 0 1 1 .957.29l-.41 1.352A5 5 0 0 1 13 6h.5a.5.5 0 0 0 .5-.5V5a.5.5 0 0 1 1 0v.5A1.5 1.5 0 0 1 13.5 7H13v1h1.5a.5.5 0 0 1 0 1H13v1h.5a1.5 1.5 0 0 1 1.5 1.5v.5a.5.5 0 1 1-1 0v-.5a.5.5 0 0 0-.5-.5H13a5 5 0 0 1-10 0h-.5a.5.5 0 0 0-.5.5v.5a.5.5 0 1 1-1 0v-.5A1.5 1.5 0 0 1 2.5 10H3V9H1.5a.5.5 0 0 1 0-1H3V7h-.5A1.5 1.5 0 0 1 1 5.5V5a.5.5 0 0 1 1 0v.5a.5.5 0 0 0 .5.5H3c0-1.364.547-2.601 1.432-3.503l-.41-1.352a.5.5 0 0 1 .333-.623M4 7v4a4 4 0 0 0 3.5 3.97V7zm4.5 0v7.97A4 4 0 0 0 12 11V7zM12 6a4 4 0 0 0-1.334-2.982A3.98 3.98 0 0 0 8 2a3.98 3.98 0 0 0-2.667 1.018A4 4 0 0 0 4 6z"/></symbol>
+<symbol id="bi-envelope" viewBox="0 0 16 16"><path d="M0 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v.217l7 4.2 7-4.2V4a1 1 0 0 0-1-1zm13 2.383-4.708 2.825L15 11.105zm-.034 6.876-5.64-3.471L8 9.583l-1.326-.795-5.64 3.47A1 1 0 0 0 2 13h12a1 1 0 0 0 .966-.741M1 11.105l4.708-2.897L1 5.383z"/></symbol>
+<symbol id="bi-reddit" viewBox="0 0 16 16"><path d="M6.167 8a.83.83 0 0 0-.83.83c0 .459.372.84.83.831a.831.831 0 0 0 0-1.661m1.843 3.647c.315 0 1.403-.038 1.976-.611a.23.23 0 0 0 0-.306.213.213 0 0 0-.306 0c-.353.363-1.126.487-1.67.487-.545 0-1.308-.124-1.671-.487a.213.213 0 0 0-.306 0 .213.213 0 0 0 0 .306c.564.563 1.652.61 1.977.61zm.992-2.807c0 .458.373.83.831.83s.83-.381.83-.83a.831.831 0 0 0-1.66 0z"/><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0m-3.828-1.165c-.315 0-.602.124-.812.325-.801-.573-1.9-.945-3.121-.993l.534-2.501 1.738.372a.83.83 0 1 0 .83-.869.83.83 0 0 0-.744.468l-1.938-.41a.2.2 0 0 0-.153.028.2.2 0 0 0-.086.134l-.592 2.788c-1.24.038-2.358.41-3.17.992-.21-.2-.496-.324-.81-.324a1.163 1.163 0 0 0-.478 2.224q-.03.17-.029.353c0 1.795 2.091 3.256 4.669 3.256s4.668-1.451 4.668-3.256c0-.114-.01-.238-.029-.353.401-.181.688-.592.688-1.069 0-.65-.525-1.165-1.165-1.165"/></symbol>
+<symbol id="bi-arrow-up-right" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M14 2.5a.5.5 0 0 0-.5-.5h-6a.5.5 0 0 0 0 1h4.793L2.146 13.146a.5.5 0 0 0 .708.708L13 3.707V8.5a.5.5 0 0 0 1 0z"/></symbol>
+<symbol id="bi-code-slash" viewBox="0 0 16 16"><path d="M10.478 1.647a.5.5 0 1 0-.956-.294l-4 13a.5.5 0 0 0 .956.294zM4.854 4.146a.5.5 0 0 1 0 .708L1.707 8l3.147 3.146a.5.5 0 0 1-.708.708l-3.5-3.5a.5.5 0 0 1 0-.708l3.5-3.5a.5.5 0 0 1 .708 0m6.292 0a.5.5 0 0 0 0 .708L14.293 8l-3.147 3.146a.5.5 0 0 0 .708.708l3.5-3.5a.5.5 0 0 0 0-.708l-3.5-3.5a.5.5 0 0 0-.708 0"/></symbol>
+<symbol id="bi-braces" viewBox="0 0 16 16"><path d="M2.114 8.063V7.9c1.005-.102 1.497-.615 1.497-1.6V4.503c0-1.094.39-1.538 1.354-1.538h.273V2h-.376C3.25 2 2.49 2.759 2.49 4.352v1.524c0 1.094-.376 1.456-1.49 1.456v1.299c1.114 0 1.49.362 1.49 1.456v1.524c0 1.593.759 2.352 2.372 2.352h.376v-.964h-.273c-.964 0-1.354-.444-1.354-1.538V9.663c0-.984-.492-1.497-1.497-1.6M13.886 7.9v.163c-1.005.103-1.497.616-1.497 1.6v1.798c0 1.094-.39 1.538-1.354 1.538h-.273v.964h.376c1.613 0 2.372-.759 2.372-2.352v-1.524c0-1.094.376-1.456 1.49-1.456V7.332c-1.114 0-1.49-.362-1.49-1.456V4.352C13.51 2.759 12.75 2 11.138 2h-.376v.964h.273c.964 0 1.354.444 1.354 1.538V6.3c0 .984.492 1.497 1.497 1.6"/></symbol>
+<symbol id="bi-file-earmark-code" viewBox="0 0 16 16"><path d="M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5zm-3 0A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4.5z"/><path d="M8.646 6.646a.5.5 0 0 1 .708 0l2 2a.5.5 0 0 1 0 .708l-2 2a.5.5 0 0 1-.708-.708L10.293 9 8.646 7.354a.5.5 0 0 1 0-.708m-1.292 0a.5.5 0 0 0-.708 0l-2 2a.5.5 0 0 0 0 .708l2 2a.5.5 0 0 0 .708-.708L5.707 9l1.647-1.646a.5.5 0 0 0 0-.708"/></symbol>
+<symbol id="bi-box-seam" viewBox="0 0 16 16"><path d="M8.186 1.113a.5.5 0 0 0-.372 0L1.846 3.5l2.404.961L10.404 2zm3.564 1.426L5.596 5 8 5.961 14.154 3.5zm3.25 1.7-6.5 2.6v7.922l6.5-2.6V4.24zM7.5 14.762V6.838L1 4.239v7.923zM7.443.184a1.5 1.5 0 0 1 1.114 0l7.129 2.852A.5.5 0 0 1 16 3.5v8.662a1 1 0 0 1-.629.928l-7.185 2.874a.5.5 0 0 1-.372 0L.63 13.09a1 1 0 0 1-.63-.928V3.5a.5.5 0 0 1 .314-.464z"/></symbol>
+<symbol id="bi-book" viewBox="0 0 16 16"><path d="M1 2.828c.885-.37 2.154-.769 3.388-.893 1.33-.134 2.458.063 3.112.752v9.746c-.935-.53-2.12-.603-3.213-.493-1.18.12-2.37.461-3.287.811zm7.5-.141c.654-.689 1.782-.886 3.112-.752 1.234.124 2.503.523 3.388.893v9.923c-.918-.35-2.107-.692-3.287-.81-1.094-.111-2.278-.039-3.213.492zM8 1.783C7.015.936 5.587.81 4.287.94c-1.514.153-3.042.672-3.994 1.105A.5.5 0 0 0 0 2.5v11a.5.5 0 0 0 .707.455c.882-.4 2.303-.881 3.68-1.02 1.409-.142 2.59.087 3.223.877a.5.5 0 0 0 .78 0c.633-.79 1.814-1.019 3.222-.877 1.378.139 2.8.62 3.681 1.02A.5.5 0 0 0 16 13.5v-11a.5.5 0 0 0-.293-.455c-.952-.433-2.48-.952-3.994-1.105C10.413.809 8.985.936 8 1.783"/></symbol>
+<symbol id="bi-lightning-charge" viewBox="0 0 16 16"><path d="M11.251.068a.5.5 0 0 1 .227.58L9.677 6.5H13a.5.5 0 0 1 .364.843l-8 8.5a.5.5 0 0 1-.842-.49L6.323 9.5H3a.5.5 0 0 1-.364-.843l8-8.5a.5.5 0 0 1 .615-.09zM4.157 8.5H7a.5.5 0 0 1 .478.647L6.11 13.59l5.732-6.09H9a.5.5 0 0 1-.478-.647L9.89 2.41z"/></symbol>
+<symbol id="bi-speedometer2" viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5V6a.5.5 0 0 1-1 0V4.5A.5.5 0 0 1 8 4M3.732 5.732a.5.5 0 0 1 .707 0l.915.914a.5.5 0 1 1-.708.708l-.914-.915a.5.5 0 0 1 0-.707M2 10a.5.5 0 0 1 .5-.5h1.586a.5.5 0 0 1 0 1H2.5A.5.5 0 0 1 2 10m9.5 0a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 0 1H12a.5.5 0 0 1-.5-.5m.754-4.246a.39.39 0 0 0-.527-.02L7.547 9.31a.91.91 0 1 0 1.302 1.258l3.434-4.297a.39.39 0 0 0-.029-.518z"/><path fill-rule="evenodd" d="M0 10a8 8 0 1 1 15.547 2.661c-.442 1.253-1.845 1.602-2.932 1.25C11.309 13.488 9.475 13 8 13c-1.474 0-3.31.488-4.615.911-1.087.352-2.49.003-2.932-1.25A8 8 0 0 1 0 10m8-7a7 7 0 0 0-6.603 9.329c.203.575.923.876 1.68.63C4.397 12.533 6.358 12 8 12s3.604.532 4.923.96c.757.245 1.477-.056 1.68-.631A7 7 0 0 0 8 3"/></symbol>
+<symbol id="bi-gpu-card" viewBox="0 0 16 16"><path d="M4 8a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0m7.5-1.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3"/><path d="M0 1.5A.5.5 0 0 1 .5 1h1a.5.5 0 0 1 .5.5V4h13.5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-.5.5H2v2.5a.5.5 0 0 1-1 0V2H.5a.5.5 0 0 1-.5-.5m5.5 4a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M9 8a2.5 2.5 0 1 0 5 0 2.5 2.5 0 0 0-5 0"/><path d="M3 12.5h3.5v1a.5.5 0 0 1-.5.5H3.5a.5.5 0 0 1-.5-.5zm4 1v-1h4v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5"/></symbol>
+<symbol id="bi-cloud-arrow-down" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M7.646 10.854a.5.5 0 0 0 .708 0l2-2a.5.5 0 0 0-.708-.708L8.5 9.293V5.5a.5.5 0 0 0-1 0v3.793L6.354 8.146a.5.5 0 1 0-.708.708z"/><path d="M4.406 3.342A5.53 5.53 0 0 1 8 2c2.69 0 4.923 2 5.166 4.579C14.758 6.804 16 8.137 16 9.773 16 11.569 14.502 13 12.687 13H3.781C1.708 13 0 11.366 0 9.318c0-1.763 1.266-3.223 2.942-3.593.143-.863.698-1.723 1.464-2.383m.653.757c-.757.653-1.153 1.44-1.153 2.056v.448l-.445.049C2.064 6.805 1 7.952 1 9.318 1 10.785 2.23 12 3.781 12h8.906C13.98 12 15 10.988 15 9.773c0-1.216-1.02-2.228-2.313-2.228h-.5v-.5C12.188 4.825 10.328 3 8 3a4.53 4.53 0 0 0-2.941 1.1z"/></symbol>
+<symbol id="bi-plugin" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1 8a7 7 0 1 1 2.898 5.673c-.167-.121-.216-.406-.002-.62l1.8-1.8a3.5 3.5 0 0 0 4.572-.328l1.414-1.415a.5.5 0 0 0 0-.707l-.707-.707 1.559-1.563a.5.5 0 1 0-.708-.706l-1.559 1.562-1.414-1.414 1.56-1.562a.5.5 0 1 0-.707-.706l-1.56 1.56-.707-.706a.5.5 0 0 0-.707 0L5.318 5.975a3.5 3.5 0 0 0-.328 4.571l-1.8 1.8c-.58.58-.62 1.6.121 2.137A8 8 0 1 0 0 8a.5.5 0 0 0 1 0"/></symbol>
+<symbol id="bi-graph-up" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M0 0h1v15h15v1H0zm14.817 3.113a.5.5 0 0 1 .07.704l-4.5 5.5a.5.5 0 0 1-.74.037L7.06 6.767l-3.656 5.027a.5.5 0 0 1-.808-.588l4-5.5a.5.5 0 0 1 .758-.06l2.609 2.61 4.15-5.073a.5.5 0 0 1 .704-.07"/></symbol>
+</svg>
+<a class="bn-skip" href="#bn-main">Skip to content</a>
+<header class="bn-header">
+  <div class="bn-header-inner">
+    <button class="bn-nav-toggle" type="button" aria-controls="bn-nav" aria-expanded="false" aria-label="Open the navigation"><svg class="bn-icon" aria-hidden="true"><use href="#bi-list"/></svg></button>
+    <a class="bn-brand" href="../index.html">
+      <img src="../_static/img/birdnet-logo.png" alt="" width="32" height="32">
+      <span>birdnet</span>
+    </a>
+    <span class="bn-version-slot" title="Documentation version">dev</span>
+    <nav class="bn-topnav" aria-label="Sections">
+      <a class="bn-topnav-link" href="../get-started.html">Get started</a>
+      <a class="bn-topnav-link" href="../guides.html">Guides</a>
+      <a class="bn-topnav-link" href="../deployment.html">Deployment</a>
+      <a class="bn-topnav-link" href="../apps.html">Build apps</a>
+      <a class="bn-topnav-link active" href="../reference.html" aria-current="true">Reference</a>
+      <a class="bn-topnav-link" href="../help.html">Help</a>
+    </nav>
+    <form class="bn-search" action="../search.html" method="get" role="search">
+      <svg class="bn-icon" aria-hidden="true"><use href="#bi-search"/></svg>
+      <input type="search" name="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off">
+    </form>
+    <a class="bn-header-icon" href="https://github.com/birdnet-team/birdnet" title="birdnet on GitHub" aria-label="birdnet on GitHub"><svg class="bn-icon" aria-hidden="true"><use href="#bi-github"/></svg></a>
+  </div>
+</header>
+<div class="bn-page bn-has-toc">
+  <aside class="bn-sidebar" id="bn-nav" aria-label="Navigation">
+    <div class="bn-sidebar-inner">
+      <form class="bn-drawer-search" action="../search.html" method="get" role="search">
+        <svg class="bn-icon" aria-hidden="true"><use href="#bi-search"/></svg>
+        <input type="search" name="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off">
+      </form>
+      <p class="bn-drawer-version">Version <span class="bn-version-slot" title="Documentation version">dev</span></p>
+      <nav class="bn-drawer-sections" aria-label="Sections">
+        <a href="../index.html">Home</a>
+        <a class="" href="../get-started.html">Get started</a>
+        <a class="" href="../guides.html">Guides</a>
+        <a class="" href="../deployment.html">Deployment</a>
+        <a class="" href="../apps.html">Build apps</a>
+        <a class="active" href="../reference.html">Reference</a>
+        <a class="" href="../help.html">Help</a>
+      </nav>
+      <nav class="bn-tree-nav" aria-label="Reference">
+        <a class="bn-tree-title" href="../reference.html">Reference</a>
+        <ul class="bn-tree">
+          <li class="">
+            <a href="api.html">API reference</a>
+          </li>
+          <li class="">
+            <a href="models.html">Models</a>
+          </li>
+          <li class="">
+            <a href="support-matrix.html">Support matrix</a>
+          </li>
+          <li class="">
+            <a href="backends.html">Backends and devices</a>
+          </li>
+          <li class="">
+            <a href="result-formats.html">Result formats</a>
+          </li>
+          <li class="">
+            <a href="pipeline.html">Pipeline</a>
+          </li>
+          <li class="">
+            <a href="cache.html">Model cache</a>
+          </li>
+          <li class="">
+            <a href="environment.html">Environment variables</a>
+          </li>
+          <li class="current active">
+            <a href="" aria-current="page">birdnet-benchmark</a>
+          </li>
+          <li class="">
+            <a href="changelog.html">Changelog</a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </aside>
+  <div class="bn-scrim" hidden></div>
+
+  <main class="bn-main" id="bn-main">
+    <div class="bn-banner-slot"></div>
+    <p class="bn-label"><a href="../reference.html">Reference</a></p>
+    <div class="body bn-article" role="main">
+      
+  <section id="birdnet-benchmark">
+<h1>birdnet-benchmark<a class="headerlink" href="#birdnet-benchmark" title="Link to this heading">#</a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">birdnet-benchmark</span></code> runs one acoustic prediction over audio files and folders and
+reports its speed and memory use. Every install of birdnet adds it;
+<a class="reference internal" href="../deployment/benchmarking.html"><span class="doc">Benchmarking</span></a> shows how to measure with it.</p>
+<section id="what-a-run-does">
+<span id="cli-run"></span><h2>What a run does<a class="headerlink" href="#what-a-run-does" title="Link to this heading">#</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>birdnet-benchmark<span class="w"> </span>recordings/<span class="w"> </span>-m<span class="w"> </span><span class="m">3</span>.0<span class="w"> </span>-b<span class="w"> </span>onnx<span class="w"> </span>-w<span class="w"> </span><span class="m">1</span>
+</pre></div>
+</div>
+<p>The command loads an official BirdNET model with <a class="reference internal" href="api/loading.html#birdnet.load" title="birdnet.load"><code class="xref py py-func docutils literal notranslate"><span class="pre">load()</span></code></a>, or Perch v2
+with <a class="reference internal" href="api/loading.html#birdnet.load_perch_v2" title="birdnet.load_perch_v2"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_perch_v2()</span></code></a>, downloading it if it is not cached, and calls its
+<code class="docutils literal notranslate"><span class="pre">predict</span></code> once on all inputs (<a class="reference internal" href="#arguments-passed-to-predict">Arguments passed to predict</a>). It runs no custom
+classifier and computes no embeddings. An option error ends it before anything loads;
+<code class="docutils literal notranslate"><span class="pre">predict</span></code> checks the inputs and the values only after the model has loaded.</p>
+</section>
+<section id="usage-and-options">
+<span id="cli-options"></span><h2>Usage and options<a class="headerlink" href="#usage-and-options" title="Link to this heading">#</a></h2>
+<p>A note after a help text gives the limit that <code class="docutils literal notranslate"><span class="pre">predict</span></code> checks once the model has
+loaded.</p>
+<p><p>Run an acoustic model on audio files and report its throughput and memory use.</p>
+</p>
+<div class="highlight-default notranslate" id="id0"><div class="highlight"><pre><span></span><span class="n">usage</span><span class="p">:</span> <span class="n">birdnet</span><span class="o">-</span><span class="n">benchmark</span> <span class="p">[</span><span class="o">-</span><span class="n">h</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">m</span> <span class="p">{</span><span class="mf">2.4</span><span class="p">,</span><span class="mf">3.0</span><span class="p">}]</span> <span class="p">[</span><span class="o">-</span><span class="n">b</span> <span class="p">{</span><span class="n">tf</span><span class="p">,</span><span class="n">pb</span><span class="p">,</span><span class="n">pt</span><span class="p">,</span><span class="n">onnx</span><span class="p">}]</span>
+                         <span class="p">[</span><span class="o">--</span><span class="n">tf</span><span class="o">-</span><span class="n">library</span> <span class="p">{</span><span class="n">tflite</span><span class="p">,</span><span class="n">litert</span><span class="p">}]</span>
+                         <span class="p">[</span><span class="o">--</span><span class="n">precision</span> <span class="p">{</span><span class="n">int8</span><span class="p">,</span><span class="n">fp16</span><span class="p">,</span><span class="n">fp32</span><span class="p">}]</span> <span class="p">[</span><span class="o">-</span><span class="n">p</span> <span class="n">PRODUCERS</span><span class="p">]</span>
+                         <span class="p">[</span><span class="o">-</span><span class="n">w</span> <span class="n">WORKERS</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">k</span> <span class="n">K</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">s</span> <span class="n">BATCH</span><span class="o">-</span><span class="n">SIZE</span><span class="p">]</span>
+                         <span class="p">[</span><span class="o">--</span><span class="n">half</span><span class="o">-</span><span class="n">precision</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">d</span> <span class="n">DEVICE</span> <span class="p">[</span><span class="n">DEVICE</span> <span class="o">...</span><span class="p">]]</span>
+                         <span class="p">[</span><span class="o">-</span><span class="n">o</span> <span class="n">OVERLAP</span><span class="p">]</span> <span class="p">[</span><span class="o">-</span><span class="n">c</span> <span class="n">THRESHOLD</span><span class="p">]</span> <span class="p">[</span><span class="o">--</span><span class="n">prefetch</span><span class="o">-</span><span class="n">ratio</span> <span class="n">RATIO</span><span class="p">]</span>
+                         <span class="p">[</span><span class="o">--</span><span class="n">speed</span> <span class="n">SPEED</span><span class="p">]</span> <span class="p">[</span><span class="o">--</span><span class="n">show</span><span class="o">-</span><span class="n">stats</span> <span class="p">{</span><span class="n">progress</span><span class="p">,</span><span class="n">benchmark</span><span class="p">}]</span>
+                         <span class="p">[</span><span class="o">--</span><span class="n">use</span><span class="o">-</span><span class="n">perch</span><span class="p">]</span>
+                         <span class="n">FILE_OR_FOLDER</span> <span class="p">[</span><span class="n">FILE_OR_FOLDER</span> <span class="o">...</span><span class="p">]</span>
+</pre></div>
+</div>
+<section id="birdnet-benchmark-positional-arguments">
+<span id="birdnet_benchmark.cli-build_parser-positional-arguments"></span><h3>Positional arguments<a class="headerlink" href="#birdnet-benchmark-positional-arguments" title="Link to this heading">#</a></h3>
+<dl class="option-list">
+<dt><kbd>FILE_OR_FOLDER</kbd></dt>
+<dd><p>input files/folders</p>
+<p>A folder is searched recursively for files with a suffix birdnet reads, and a
+file named here must have such a suffix (<a class="reference internal" href="../guides/analyze-recordings.html#analyze-recordings-formats"><span class="std std-ref">Pass files and folders</span></a>). A
+path given twice is analyzed once.</p>
+</dd>
+</dl>
+</section>
+<section id="birdnet-benchmark-named-arguments">
+<span id="birdnet_benchmark.cli-build_parser-named-arguments"></span><h3>Named arguments<a class="headerlink" href="#birdnet-benchmark-named-arguments" title="Link to this heading">#</a></h3>
+<dl class="option-list">
+<dt><kbd>-m, --model-version</kbd></dt>
+<dd><p>acoustic model version: 2.4 runs on the tf and pb backends, 3.0 also on onnx and pt (default: 2.4)</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 1.6.0</span> <code class="docutils literal notranslate"><span class="pre">3.0</span></code> runs on the <code class="docutils literal notranslate"><span class="pre">onnx</span></code> and <code class="docutils literal notranslate"><span class="pre">pt</span></code> backends.</p>
+</div>
+<p class="bn-opt-meta bn-opt-choices"><span class="bn-opt-label">Choices</span> <span class="bn-opt-values"><code class="docutils literal notranslate"><span class="pre">2.4</span></code> <code class="docutils literal notranslate"><span class="pre">3.0</span></code></span></p>
+</dd>
+<dt><kbd>-b, --backend</kbd></dt>
+<dd><p>backend that runs the model: tf runs on the CPU only, onnx and pt need version 3.0 (default: tf)</p>
+<p class="bn-opt-meta bn-opt-choices"><span class="bn-opt-label">Choices</span> <span class="bn-opt-values"><code class="docutils literal notranslate"><span class="pre">tf</span></code> <code class="docutils literal notranslate"><span class="pre">pb</span></code> <code class="docutils literal notranslate"><span class="pre">pt</span></code> <code class="docutils literal notranslate"><span class="pre">onnx</span></code></span></p>
+</dd>
+<dt><kbd>--tf-library</kbd></dt>
+<dd><p>interpreter of the tf backend: tflite (part of TensorFlow) or litert (the ai-edge-litert package); the other backends ignore it (default: tflite)</p>
+<p class="bn-opt-meta bn-opt-choices"><span class="bn-opt-label">Choices</span> <span class="bn-opt-values"><code class="docutils literal notranslate"><span class="pre">tflite</span></code> <code class="docutils literal notranslate"><span class="pre">litert</span></code></span></p>
+</dd>
+<dt><kbd>--precision</kbd></dt>
+<dd><p>precision of the model file: fp16 exists for the tf and onnx backends, int8 only for 2.4 on tf (default: fp32)</p>
+<p class="bn-opt-meta bn-opt-choices"><span class="bn-opt-label">Choices</span> <span class="bn-opt-values"><code class="docutils literal notranslate"><span class="pre">int8</span></code> <code class="docutils literal notranslate"><span class="pre">fp16</span></code> <code class="docutils literal notranslate"><span class="pre">fp32</span></code></span></p>
+</dd>
+<dt><kbd>-p, --producers</kbd></dt>
+<dd><p>number of producers which will read the input files (default: 1)</p>
+<p>At most <code class="docutils literal notranslate"><span class="pre">multiprocessing.cpu_count()</span></code>.</p>
+</dd>
+<dt><kbd>-w, --workers</kbd></dt>
+<dd><p>number of worker processes that run the model (default: the number of physical cores, or 4 if it cannot be determined)</p>
+<p>At most the number of logical cores.</p>
+</dd>
+<dt><kbd>-k, --top-k</kbd></dt>
+<dd><p>number of classes kept per segment, those with the highest scores among the classes that pass -c (default: 5)</p>
+<p>At most the number of classes of the model.</p>
+</dd>
+<dt><kbd>-s, --batch-size</kbd></dt>
+<dd><p>number of audio segments per inference call (default: 1)</p>
+<p>At most the largest batch size of the backend
+(<a class="reference internal" href="support-matrix.html#support-matrix-official-limits"><span class="std std-ref">Limits of the official models</span></a>).</p>
+</dd>
+<dt><kbd>--half-precision</kbd></dt>
+<dd><p>store the scores as float16: the model’s outputs are cast after inference, which itself runs at the precision of the model file (see --precision)</p>
+</dd>
+<dt><kbd>-d, --devices</kbd></dt>
+<dd><p>device of the workers, such as CPU, GPU, GPU:0 or GPU:1 (GPUs need the pb, onnx or pt backend): one value for all workers, or one value per worker, in which case their number must equal --workers; with --use-perch the first value must be CPU or GPU (default: CPU)</p>
+<p>Each value must contain <code class="docutils literal notranslate"><span class="pre">CPU</span></code> or <code class="docutils literal notranslate"><span class="pre">GPU</span></code> (<a class="reference internal" href="backends.html#backends-device"><span class="std std-ref">The <code class="docutils literal notranslate"><span class="pre">device</span></code> argument</span></a>). <code class="docutils literal notranslate"><span class="pre">-d</span></code> takes
+every value up to the next option, so write the inputs before it.</p>
+</dd>
+<dt><kbd>-o, --overlap</kbd></dt>
+<dd><p>overlap duration in seconds for audio segments (default: 0, no overlap)</p>
+<p>From 0 up to, not including, the segment length of the model.</p>
+</dd>
+<dt><kbd>-c, --confidence</kbd></dt>
+<dd><p>minimum score a class needs in a segment to be reported; with --use-perch it is a logit, since Perch’s outputs are not passed through a sigmoid (default: 0.1)</p>
+<p>Any number (<a class="reference internal" href="../guides/scores.html#scores-thresholds"><span class="std std-ref">Set thresholds</span></a>).</p>
+</dd>
+<dt><kbd>--prefetch-ratio</kbd></dt>
+<dd><p>batches per worker that the producers may prepare ahead, 0 for none, so the buffer between producers and workers holds WORKERS * (1 + RATIO) batches (default: 1)</p>
+</dd>
+<dt><kbd>--speed</kbd></dt>
+<dd><p>factor by which the recordings are sped up before the analysis, so that each segment covers SPEED times the segment length of a recording (default: 1.0)</p>
+<p>From 0.01 to 100 (<a class="reference internal" href="../guides/segments.html#segments-speed"><span class="std std-ref">Slow down or speed up the recording</span></a>).</p>
+</dd>
+<dt><kbd>--show-stats</kbd></dt>
+<dd><p>either choice prints a status line about once per second and writes benchmark_stats.json and benchmark_stats.txt to the acoustic-benchmarks folder in birdnet’s app data folder, replacing the last run’s; at the end, progress prints a short summary; benchmark prints a detailed one and saves the run’s statistics, results and log in a session folder there; statistics cannot be turned off, since the command reads them (default: benchmark)</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in the development version</span> The choices <code class="docutils literal notranslate"><span class="pre">no</span></code> and <code class="docutils literal notranslate"><span class="pre">minimal</span></code> are removed: with either, the run failed
+once the model had loaded.</p>
+</div>
+<p class="bn-opt-meta bn-opt-choices"><span class="bn-opt-label">Choices</span> <span class="bn-opt-values"><code class="docutils literal notranslate"><span class="pre">progress</span></code> <code class="docutils literal notranslate"><span class="pre">benchmark</span></code></span></p>
+</dd>
+<dt><kbd>--use-perch</kbd></dt>
+<dd><p>benchmark the Perch v2 model instead of a BirdNET model; needs -b pb and --precision fp32, and ignores -m and --tf-library</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 1.6.0</span> The command runs the model; it loaded Perch v2 and exited before.</p>
+</div>
+</dd>
+</dl>
+</section>
+<section id="arguments-passed-to-predict">
+<span id="cli-predict-arguments"></span><h3>Arguments passed to predict<a class="headerlink" href="#arguments-passed-to-predict" title="Link to this heading">#</a></h3>
+<p>To reproduce a run in your own code, pass these arguments to <code class="docutils literal notranslate"><span class="pre">predict</span></code>, such as
+<a class="reference internal" href="api/acoustic-model-v3-0.html#birdnet.AcousticModelV3_0.predict" title="birdnet.AcousticModelV3_0.predict"><code class="xref py py-meth docutils literal notranslate"><span class="pre">predict()</span></code></a>:</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 38.0%" />
+<col style="width: 62.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Argument</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">inp</span></code></p></td>
+<td><p>the <code class="docutils literal notranslate"><span class="pre">FILE_OR_FOLDER</span></code> paths, as a set</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">top_k</span></code>, <code class="docutils literal notranslate"><span class="pre">n_producers</span></code>, <code class="docutils literal notranslate"><span class="pre">n_workers</span></code>, <code class="docutils literal notranslate"><span class="pre">batch_size</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">-k</span></code>, <code class="docutils literal notranslate"><span class="pre">-p</span></code>, <code class="docutils literal notranslate"><span class="pre">-w</span></code>, <code class="docutils literal notranslate"><span class="pre">-s</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">overlap_duration_s</span></code>, <code class="docutils literal notranslate"><span class="pre">speed</span></code>, <code class="docutils literal notranslate"><span class="pre">prefetch_ratio</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">-o</span></code>, <code class="docutils literal notranslate"><span class="pre">--speed</span></code>, <code class="docutils literal notranslate"><span class="pre">--prefetch-ratio</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">default_confidence_threshold</span></code>, <code class="docutils literal notranslate"><span class="pre">half_precision</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">-c</span></code>, <code class="docutils literal notranslate"><span class="pre">--half-precision</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">device</span></code></p></td>
+<td><p>one <code class="docutils literal notranslate"><span class="pre">-d</span></code> value as a string, several as a list</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">show_stats</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">--show-stats</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">progress_callback</span></code></p></td>
+<td><p>the function that prints the status line</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">apply_sigmoid</span></code>, <code class="docutils literal notranslate"><span class="pre">sigmoid_sensitivity</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">True</span></code> and <code class="docutils literal notranslate"><span class="pre">1.0</span></code>; <code class="docutils literal notranslate"><span class="pre">False</span></code> and <code class="docutils literal notranslate"><span class="pre">None</span></code> with <code class="docutils literal notranslate"><span class="pre">--use-perch</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bandpass_fmin</span></code>, <code class="docutils literal notranslate"><span class="pre">bandpass_fmax</span></code></p></td>
+<td><p>the model’s whole range, from <code class="docutils literal notranslate"><span class="pre">get_sig_fmin()</span></code> and <code class="docutils literal notranslate"><span class="pre">get_sig_fmax()</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">custom_species_list</span></code>, <code class="docutils literal notranslate"><span class="pre">custom_confidence_thresholds</span></code>,
+<code class="docutils literal notranslate"><span class="pre">max_audio_duration_min</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">None</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>The other arguments keep the defaults of <code class="docutils literal notranslate"><span class="pre">predict</span></code>, so a 3.0 model analyzes segments
+of 3 s. Neither the worker count fitted to the memory
+(<a class="reference internal" href="../deployment/performance.html#performance-default-workers"><span class="std std-ref">Check the default worker count</span></a>) nor the defaults on a Mac’s GPU
+(<a class="reference internal" href="../deployment/mac-gpu.html#mac-gpu-run"><span class="std std-ref">Run an analysis on the GPU</span></a>) apply.</p>
+</section>
+</section>
+<section id="exit-codes-and-errors">
+<span id="cli-exit-codes"></span><h2>Exit codes and errors<a class="headerlink" href="#exit-codes-and-errors" title="Link to this heading">#</a></h2>
+<table class="bn-stack docutils align-default">
+<colgroup>
+<col style="width: 12.0%" />
+<col style="width: 88.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Code</p></th>
+<th class="head"><p>When</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0</span></code></p></td>
+<td><p>The run finished and both statistics files were written, or <code class="docutils literal notranslate"><span class="pre">-h</span></code> printed the
+help.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">2</span></code></p></td>
+<td><p>The parser refused an option or a value: the usage and a line
+<code class="docutils literal notranslate"><span class="pre">birdnet-benchmark:</span> <span class="pre">error:</span> <span class="pre">…</span></code> go to standard error before anything loads.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
+<td><p>Any other error, with a Python traceback on standard error, or a run in which
+no worker finished a batch (<a class="reference internal" href="#errors-after-the-options-are-read">Errors after the options are read</a>).</p></td>
+</tr>
+</tbody>
+</table>
+<section id="option-errors">
+<span id="cli-option-errors"></span><h3>Option errors<a class="headerlink" href="#option-errors" title="Link to this heading">#</a></h3>
+<p>The parser names the option before the message, as in <code class="docutils literal notranslate"><span class="pre">argument</span> <span class="pre">-w/--workers:</span></code>.</p>
+<table class="bn-stack docutils align-default">
+<colgroup>
+<col style="width: 45.0%" />
+<col style="width: 55.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Message</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="bn-errmsg docutils literal notranslate"><span class="pre">Value</span> <span class="pre">needs</span> <span class="pre">to</span> <span class="pre">be</span> <span class="pre">greater</span> <span class="pre">than</span> <span class="pre">zero!</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0</span></code> in <code class="docutils literal notranslate"><span class="pre">-p</span></code>, <code class="docutils literal notranslate"><span class="pre">-w</span></code>, <code class="docutils literal notranslate"><span class="pre">-k</span></code> or <code class="docutils literal notranslate"><span class="pre">-s</span></code>; a <code class="docutils literal notranslate"><span class="pre">--speed</span></code> of 0 or less, or
+<code class="docutils literal notranslate"><span class="pre">nan</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="bn-errmsg docutils literal notranslate"><span class="pre">Value</span> <span class="pre">needs</span> <span class="pre">to</span> <span class="pre">be</span> <span class="pre">an</span> <span class="pre">integer!</span></code></p></td>
+<td><p>anything but digits, a sign included, in <code class="docutils literal notranslate"><span class="pre">-p</span></code>, <code class="docutils literal notranslate"><span class="pre">-w</span></code>, <code class="docutils literal notranslate"><span class="pre">-k</span></code>, <code class="docutils literal notranslate"><span class="pre">-s</span></code> or
+<code class="docutils literal notranslate"><span class="pre">--prefetch-ratio</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="bn-errmsg docutils literal notranslate"><span class="pre">Value</span> <span class="pre">needs</span> <span class="pre">to</span> <span class="pre">be</span> <span class="pre">a</span> <span class="pre">decimal</span> <span class="pre">number!</span></code></p></td>
+<td><p>a value of <code class="docutils literal notranslate"><span class="pre">-o</span></code>, <code class="docutils literal notranslate"><span class="pre">-c</span></code> or <code class="docutils literal notranslate"><span class="pre">--speed</span></code> that is not a number</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="bn-errmsg docutils literal notranslate"><span class="pre">Value</span> <span class="pre">must</span> <span class="pre">not</span> <span class="pre">be</span> <span class="pre">empty</span> <span class="pre">or</span> <span class="pre">whitespace!</span></code></p></td>
+<td><p>an empty <code class="docutils literal notranslate"><span class="pre">-d</span></code> value, or one of whitespace only</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="errors-after-the-options-are-read">
+<span id="cli-run-errors"></span><h3>Errors after the options are read<a class="headerlink" href="#errors-after-the-options-are-read" title="Link to this heading">#</a></h3>
+<table class="bn-stack docutils align-default">
+<colgroup>
+<col style="width: 22.0%" />
+<col style="width: 44.0%" />
+<col style="width: 34.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>When</p></th>
+<th class="head"><p>Cause</p></th>
+<th class="head"><p>Exception</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Before the model loads</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">--use-perch</span></code> with a backend other than <code class="docutils literal notranslate"><span class="pre">pb</span></code> or a precision other than
+<code class="docutils literal notranslate"><span class="pre">fp32</span></code></p></td>
+<td><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>While the model loads</p></td>
+<td><p>a combination <a class="reference internal" href="api/loading.html#birdnet.load" title="birdnet.load"><code class="xref py py-func docutils literal notranslate"><span class="pre">load()</span></code></a> does not accept, a missing runtime, a
+failed or refused download</p></td>
+<td><p>those of <a class="reference internal" href="api/loading.html"><span class="doc">Loading models</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>When <code class="docutils literal notranslate"><span class="pre">predict</span></code> starts</p></td>
+<td><p>a missing input or suffix birdnet does not read, no audio file, a value outside
+the limits in <a class="reference internal" href="#usage-and-options">Usage and options</a>, a device list whose length differs from
+<code class="docutils literal notranslate"><span class="pre">-w</span></code>, a device other than <code class="docutils literal notranslate"><span class="pre">CPU</span></code> on <code class="docutils literal notranslate"><span class="pre">tf</span></code></p></td>
+<td><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a> (<a class="reference internal" href="../help/troubleshooting.html"><span class="doc">Troubleshooting</span></a>)</p></td>
+</tr>
+<tr class="row-odd"><td><p>During the run</p></td>
+<td><p>a process of the analysis failed or died</p></td>
+<td><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">RuntimeError</span></code></a> naming the session log (<a class="reference internal" href="../apps/errors.html#errors-failed-run"><span class="std std-ref">Read a failed analysis</span></a>)</p></td>
+</tr>
+</tbody>
+</table>
+<p>A run in which no worker finished a batch, such as one without readable audio, ends
+without a traceback, after birdnet’s summary, with <code class="bn-errmsg docutils literal notranslate"><span class="pre">birdnet-benchmark:</span> <span class="pre">no</span>
+<span class="pre">segment</span> <span class="pre">was</span> <span class="pre">analyzed,</span> <span class="pre">most</span> <span class="pre">likely</span> <span class="pre">because</span> <span class="pre">no</span> <span class="pre">input</span> <span class="pre">could</span> <span class="pre">be</span> <span class="pre">read</span> <span class="pre">as</span> <span class="pre">audio,</span> <span class="pre">so</span> <span class="pre">no</span>
+<span class="pre">benchmark</span> <span class="pre">statistics</span> <span class="pre">were</span> <span class="pre">written.</span></code> The files of the run before stay in place.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in the development version</span> Such a run ended with an <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#AssertionError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">AssertionError</span></code></a> without a message.</p>
+</div>
+</section>
+</section>
+<section id="status-line">
+<span id="cli-status-line"></span><h2>Status line<a class="headerlink" href="#status-line" title="Link to this heading">#</a></h2>
+<p>The command prints one line per progress update to standard output, split here:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>MEM: 424 M; BUF: 2.0/2;
+P-SPEED: 42 xRT [14 seg/s]; P-WAIT: 54.77 ms; P-BATCH: 4.77 ms;
+P-SEARCH: 0.02 ms; P-FLUSH: 0.17 ms;
+W-SPEED: 45 xRT [15 seg/s]; W-WAIT: 0.01 ms; W-SEARCH: 0.01 ms; W-JOB: 0.01 ms;
+W-COPY: 0.00 ms; W-INFER: 62.28 ms; W-ADD: 0.35 ms; BUSY: 1.0/1;
+PROG: 100.0 %; ETA: 0:00:00; Status: True
+</pre></div>
+</div>
+<p>Lines start after the first batch a worker finishes and come about once a second; the
+last has <code class="docutils literal notranslate"><span class="pre">Status:</span> <span class="pre">True</span></code>.</p>
+<table class="bn-stack docutils align-default">
+<colgroup>
+<col style="width: 14.0%" />
+<col style="width: 86.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MEM</span></code></p></td>
+<td><p>Memory of the command’s process and all processes it started, in MiB: the
+unique set size where the system allows it, else the resident set size, without
+saying which</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">BUF</span></code></p></td>
+<td><p>Slots that are not free, over all slots, <code class="docutils literal notranslate"><span class="pre">-w</span> <span class="pre">×</span> <span class="pre">(1</span> <span class="pre">+</span> <span class="pre">--prefetch-ratio)</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">P-SPEED</span></code></p></td>
+<td><p>Segments the producers delivered, times the segment length, over the mean time
+from the start of the run to each producer’s latest batch; segments per second</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">P-WAIT</span></code>, <code class="docutils literal notranslate"><span class="pre">P-BATCH</span></code>, <code class="docutils literal notranslate"><span class="pre">P-SEARCH</span></code>, <code class="docutils literal notranslate"><span class="pre">P-FLUSH</span></code></p></td>
+<td><p>Time a producer waited for a free slot, read and cut a batch, claimed a slot,
+wrote the batch into it</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">W-SPEED</span></code></p></td>
+<td><p>As <code class="docutils literal notranslate"><span class="pre">P-SPEED</span></code> for the workers, over the mean time since each loaded its model</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">W-WAIT</span></code>, <code class="docutils literal notranslate"><span class="pre">W-SEARCH</span></code>, <code class="docutils literal notranslate"><span class="pre">W-JOB</span></code>, <code class="docutils literal notranslate"><span class="pre">W-COPY</span></code>, <code class="docutils literal notranslate"><span class="pre">W-INFER</span></code>, <code class="docutils literal notranslate"><span class="pre">W-ADD</span></code></p></td>
+<td><p>Time a worker waited for a filled slot, claimed it, read the batch’s indices,
+copied the batch to the device, ran the model, turned the output into a result
+block and sent it on</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">BUSY</span></code></p></td>
+<td><p>Workers holding a batch, over <code class="docutils literal notranslate"><span class="pre">-w</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">PROG</span></code>, <code class="docutils literal notranslate"><span class="pre">ETA</span></code></p></td>
+<td><p>Segments analyzed, in percent of all (0.0 until the length of every input is
+known); time left as <code class="docutils literal notranslate"><span class="pre">H:MM:SS</span></code>, <code class="docutils literal notranslate"><span class="pre">...</span></code> while unknown</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">MEM</span></code>, <code class="docutils literal notranslate"><span class="pre">BUF</span></code> and <code class="docutils literal notranslate"><span class="pre">BUSY</span></code> are medians of the last 5 samples, taken about once a
+second, the <code class="docutils literal notranslate"><span class="pre">P-</span></code> and <code class="docutils literal notranslate"><span class="pre">W-</span></code> times medians of the last 10 batches, the speeds the last
+sample; <code class="docutils literal notranslate"><span class="pre">nan</span></code> without a sample. The values come from
+<a class="reference internal" href="api/progress.html#birdnet.AcousticProgressStats" title="birdnet.AcousticProgressStats"><code class="xref py py-class docutils literal notranslate"><span class="pre">AcousticProgressStats</span></code></a>.</p>
+<p>When no worker finished a batch, the last line holds <code class="bn-errmsg docutils literal notranslate"><span class="pre">W:</span> <span class="pre">no</span> <span class="pre">batch</span> <span class="pre">analyzed</span></code> in
+place of the fields from <code class="docutils literal notranslate"><span class="pre">W-SPEED</span></code> to <code class="docutils literal notranslate"><span class="pre">BUSY</span></code>, and the command ends with exit code 1.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in the development version</span> The text in place of the eight fields read <code class="docutils literal notranslate"><span class="pre">W:</span> <span class="pre">loading</span> <span class="pre">model...</span></code>, although no model
+is loading then.</p>
+</div>
+</section>
+<section id="summaries-and-clocks">
+<span id="cli-summary"></span><h2>Summaries and clocks<a class="headerlink" href="#summaries-and-clocks" title="Link to this heading">#</a></h2>
+<p>At the end, birdnet prints a block headed <code class="docutils literal notranslate"><span class="pre">Summary</span></code> with <code class="docutils literal notranslate"><span class="pre">--show-stats</span> <span class="pre">progress</span></code>,
+or <code class="docutils literal notranslate"><span class="pre">Benchmark</span> <span class="pre">summary</span></code> with more lines and the paths of its files with <code class="docutils literal notranslate"><span class="pre">benchmark</span></code>.</p>
+<table class="bn-stack docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 52.0%" />
+<col style="width: 18.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Line</p></th>
+<th class="head"><p>Value</p></th>
+<th class="head"><p>Printed with</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Start</span> <span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">End</span> <span class="pre">time</span></code>, <code class="docutils literal notranslate"><span class="pre">Wall</span> <span class="pre">time</span></code></p></td>
+<td><p>The session clock, in local time to the minute, and its duration</p></td>
+<td><p>both</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Input</span></code></p></td>
+<td><p>Number of inputs, their suffixes and durations</p></td>
+<td><p>both</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Producer(s)</span></code>, <code class="docutils literal notranslate"><span class="pre">Buffer</span></code>, <code class="docutils literal notranslate"><span class="pre">Busy</span> <span class="pre">workers</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">-p</span></code>; means over the run of what <code class="docutils literal notranslate"><span class="pre">BUF</span></code>, <code class="docutils literal notranslate"><span class="pre">BUSY</span></code> and <code class="docutils literal notranslate"><span class="pre">W-WAIT</span></code> show</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">benchmark</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Memory</span> <span class="pre">usage:</span> <span class="pre">Program</span></code></p></td>
+<td><p>The highest <code class="docutils literal notranslate"><span class="pre">MEM</span></code> sample of the run</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">benchmark</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Memory</span> <span class="pre">usage:</span> <span class="pre">Buffer</span></code>, <code class="docutils literal notranslate"><span class="pre">Result</span></code></p></td>
+<td><p>Size of the shared memory of the slots;
+<a class="reference internal" href="api/results.html#birdnet.AcousticPredictionResultBase.memory_size_MiB" title="birdnet.AcousticPredictionResultBase.memory_size_MiB"><code class="xref py py-attr docutils literal notranslate"><span class="pre">memory_size_MiB</span></code></a> of the result</p></td>
+<td><p>both</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Performance</span></code></p></td>
+<td><p>Speed on the session clock</p></td>
+<td><p>both</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Worker</span> <span class="pre">performance</span></code></p></td>
+<td><p>Speed on the worker clock</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">benchmark</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<section id="speeds">
+<span id="cli-speeds"></span><h3>Speeds<a class="headerlink" href="#speeds" title="Link to this heading">#</a></h3>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">xRT</span></code></dt><dd><p>Seconds of segments analyzed per second of the clock. Every segment counts at the
+full segment length of the model, whatever <code class="docutils literal notranslate"><span class="pre">-o</span></code> and <code class="docutils literal notranslate"><span class="pre">--speed</span></code> are, so
+overlapping segments count more audio than the recording holds.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">RTF</span></code></dt><dd><p>1 divided by <code class="docutils literal notranslate"><span class="pre">xRT</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">segments/s</span></code>, <code class="docutils literal notranslate"><span class="pre">audio/s</span></code></dt><dd><p>Segments, and in birdnet’s summaries seconds of segments, per second of the clock.</p>
+</dd>
+</dl>
+</section>
+<section id="clocks">
+<span id="cli-clocks"></span><h3>Clocks<a class="headerlink" href="#clocks" title="Link to this heading">#</a></h3>
+<dl class="simple">
+<dt>Session clock</dt><dd><p>From the setup of the session, before any process starts, to the reading of the last
+result, so it includes loading the model. In a session of your own, each run starts
+its own clock. Used by <code class="docutils literal notranslate"><span class="pre">Wall</span> <span class="pre">time</span></code> and <code class="docutils literal notranslate"><span class="pre">Performance</span></code>.</p>
+</dd>
+<dt>Tracker clock</dt><dd><p>From the signal that starts the run, which does not wait for the workers to load
+their model, to the last update of the performance tracker. Used by <code class="docutils literal notranslate"><span class="pre">ETA</span></code> and the
+speed and wall time of the command’s two files.</p>
+</dd>
+<dt>Worker clock</dt><dd><p>For each worker, from the start of the run after its model has loaded to its last
+batch, averaged over the workers. Used by <code class="docutils literal notranslate"><span class="pre">W-SPEED</span></code> and <code class="docutils literal notranslate"><span class="pre">Worker</span> <span class="pre">performance</span></code>.</p>
+</dd>
+</dl>
+</section>
+</section>
+<section id="files">
+<span id="cli-files"></span><h2>Files<a class="headerlink" href="#files" title="Link to this heading">#</a></h2>
+<p>The command and birdnet write into this folder:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>&lt;app data&gt;/acoustic-benchmarks/lib-v&lt;version&gt;/predictions/
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">&lt;app</span> <span class="pre">data&gt;</span></code> is the app data folder (<a class="reference internal" href="cache.html#cache-location"><span class="std std-ref">Location</span></a>), <code class="docutils literal notranslate"><span class="pre">&lt;version&gt;</span></code> the
+version of the installed birdnet distribution.</p>
+<table class="bn-stack docutils align-default">
+<colgroup>
+<col style="width: 34.0%" />
+<col style="width: 66.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>File</p></th>
+<th class="head"><p>Written</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">benchmark_stats.json</span></code>, <code class="docutils literal notranslate"><span class="pre">benchmark_stats.txt</span></code></p></td>
+<td><p>By the command after each run that succeeds, replacing those of the run before.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">runs.csv</span></code> and a folder <code class="docutils literal notranslate"><span class="pre">&lt;time&gt;-session-&lt;tag&gt;/</span></code></p></td>
+<td><p>By birdnet, with <code class="docutils literal notranslate"><span class="pre">--show-stats</span> <span class="pre">benchmark</span></code>: the session log, the statistics and
+the result of the run (<a class="reference internal" href="pipeline.html#pipeline-benchmark-folder"><span class="std std-ref">Benchmark folder</span></a>).</p></td>
+</tr>
+</tbody>
+</table>
+<p>With <code class="docutils literal notranslate"><span class="pre">--show-stats</span> <span class="pre">progress</span></code> the session log goes to the temporary folder instead
+(<a class="reference internal" href="pipeline.html#pipeline-session-logs"><span class="std std-ref">Session logs</span></a>).</p>
+<section id="benchmark-stats-json">
+<span id="cli-benchmark-stats-json"></span><h3><code class="docutils literal notranslate"><span class="pre">benchmark_stats.json</span></code><a class="headerlink" href="#benchmark-stats-json" title="Link to this heading">#</a></h3>
+<p>One object with eight sections; <code class="docutils literal notranslate"><span class="pre">processing</span></code> holds the values of the last status line.</p>
+<table class="bn-stack docutils align-default">
+<colgroup>
+<col style="width: 30.0%" />
+<col style="width: 70.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Section</p></th>
+<th class="head"><p>Keys</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">input</span></code></p></td>
+<td><p>Number of inputs, their suffixes in upper case, their durations as text</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">params</span></code></p></td>
+<td><p>The options, <code class="docutils literal notranslate"><span class="pre">devices</span></code> always as a list; <code class="docutils literal notranslate"><span class="pre">apply_sigmoid</span></code> and
+<code class="docutils literal notranslate"><span class="pre">sigmoid_sensitivity</span></code> as passed to <code class="docutils literal notranslate"><span class="pre">predict</span></code>; <code class="docutils literal notranslate"><span class="pre">custom_species</span></code> always
+<code class="docutils literal notranslate"><span class="pre">null</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">hardware</span></code></p></td>
+<td><p><a class="reference external" href="https://docs.python.org/3/library/platform.html#platform.node" title="(in Python v3.15)"><code class="xref py py-func docutils literal notranslate"><span class="pre">platform.node()</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/platform.html#platform.processor" title="(in Python v3.15)"><code class="xref py py-func docutils literal notranslate"><span class="pre">platform.processor()</span></code></a>, the core counts of psutil
+(<code class="docutils literal notranslate"><span class="pre">-1</span></code> for none), total memory in GiB</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">software</span></code></p></td>
+<td><p>The system, Python, the installed birdnet version, whether TensorFlow and
+<code class="docutils literal notranslate"><span class="pre">ai-edge-litert</span></code> are installed, and <code class="docutils literal notranslate"><span class="pre">start_method</span></code>, the start method of the
+run’s session (<a class="reference internal" href="../apps/processes.html#processes-start-method"><span class="std std-ref">Choose a start method</span></a>)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">model</span></code></p></td>
+<td><p>The loaded model; <code class="docutils literal notranslate"><span class="pre">sigmoid_sensitivity</span></code> is always <code class="docutils literal notranslate"><span class="pre">1.0</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">backend</span></code></p></td>
+<td><p>Name, precision, whether it computes embeddings, and <code class="docutils literal notranslate"><span class="pre">custom_kwargs</span></code>, its load
+options, such as <code class="docutils literal notranslate"><span class="pre">{&quot;inference_library&quot;:</span> <span class="pre">&quot;tflite&quot;}</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">processing</span></code></p></td>
+<td><p>Wall time and speed on the tracker clock, the highest samples of the system’s
+CPU usage and of <code class="docutils literal notranslate"><span class="pre">MEM</span></code>, segments and batches analyzed, and the medians of the
+status line in <code class="docutils literal notranslate"><span class="pre">buffer</span></code>, <code class="docutils literal notranslate"><span class="pre">producer</span></code> and <code class="docutils literal notranslate"><span class="pre">worker</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">output</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">memory_size_MiB</span></code> of the result, and <code class="docutils literal notranslate"><span class="pre">n_unprocessable_inputs</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in the development version</span> <code class="docutils literal notranslate"><span class="bn-wrap"><span class="pre">processing.memory_usage_max_MiB</span></span></code> holds the highest sample, not the median of the
+last line, and <code class="docutils literal notranslate"><span class="pre">software.start_method</span></code> the method of the session, not the global
+method of the command’s process. The <code class="docutils literal notranslate"><span class="pre">output</span></code> section is new.</p>
+</div>
+</section>
+<section id="benchmark-stats-txt">
+<span id="cli-benchmark-stats-txt"></span><h3><code class="docutils literal notranslate"><span class="pre">benchmark_stats.txt</span></code><a class="headerlink" href="#benchmark-stats-txt" title="Link to this heading">#</a></h3>
+<p>The command’s own summary, which it does not print. It is headed <code class="docutils literal notranslate"><span class="pre">Benchmark</span> <span class="pre">summary</span></code>
+like birdnet’s block, but <code class="docutils literal notranslate"><span class="pre">Wall</span> <span class="pre">time</span></code> and <code class="docutils literal notranslate"><span class="pre">Performance</span></code> are on the tracker clock,
+<code class="docutils literal notranslate"><span class="pre">Buffer</span></code>, <code class="docutils literal notranslate"><span class="pre">Busy</span> <span class="pre">workers</span></code> and the wait time are medians of the last line, and it has
+no start and end time, no size of the shared memory and no audio per second.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in the development version</span> <code class="docutils literal notranslate"><span class="pre">Program</span></code> holds the highest sample; it held the median of the last line, although
+the line says <code class="docutils literal notranslate"><span class="pre">(total</span> <span class="pre">max)</span></code>. <code class="docutils literal notranslate"><span class="pre">Worker</span> <span class="pre">performance:</span></code> starts a line of its own, and
+the file ends with a line break.</p>
+</div>
+</section>
+<section id="run-statistics-in-the-benchmark-folder">
+<span id="cli-run-statistics"></span><h3>Run statistics in the benchmark folder<a class="headerlink" href="#run-statistics-in-the-benchmark-folder" title="Link to this heading">#</a></h3>
+<p>With <code class="docutils literal notranslate"><span class="pre">--show-stats</span> <span class="pre">benchmark</span></code>, or <code class="docutils literal notranslate"><span class="pre">show_stats=&quot;benchmark&quot;</span></code> in your own code,
+birdnet writes the statistics of each run to <code class="docutils literal notranslate"><span class="bn-wrap"><span class="pre">run-&lt;n&gt;/&lt;h&gt;-run-&lt;n&gt;-stats.json</span></span></code> in the
+session’s benchmark folder (<a class="reference internal" href="pipeline.html#pipeline-benchmark-folder"><span class="std std-ref">Benchmark folder</span></a>). The rows of the two
+<code class="docutils literal notranslate"><span class="pre">runs.csv</span></code> files hold the same keys:</p>
+<table class="bn-stack docutils align-default">
+<colgroup>
+<col style="width: 36.0%" />
+<col style="width: 64.0%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Keys</p></th>
+<th class="head"><p>Value</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">time_*</span></code></p></td>
+<td><p>The session clock: start, end and duration; <code class="docutils literal notranslate"><span class="pre">time_rampup_first_line</span></code> is the
+time from the start of the calling process to the start of the clock</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">file_*</span></code></p></td>
+<td><p>Number of inputs, their suffixes (<code class="docutils literal notranslate"><span class="pre">N/A</span></code> for arrays) and durations, segments of
+all inputs and of the longest, batches analyzed</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">model_*</span></code></p></td>
+<td><p>The model; <code class="docutils literal notranslate"><span class="pre">model_species</span></code> is its number of classes, <code class="docutils literal notranslate"><span class="pre">model_emb_dim</span></code> the
+size of an embedding in an encoding run</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">param_*</span></code></p></td>
+<td><p>The arguments after the session resolved its defaults;
+<code class="docutils literal notranslate"><span class="pre">param_inference_library</span></code> is <code class="docutils literal notranslate"><span class="pre">N/A</span></code> off the <code class="docutils literal notranslate"><span class="pre">tf</span></code> backend,
+<code class="docutils literal notranslate"><span class="bn-wrap"><span class="pre">param_confidence_threshold_custom</span></span></code> and <code class="docutils literal notranslate"><span class="pre">param_custom_species</span></code> are counts</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">param_sigmoid_apply</span></code>, <code class="docutils literal notranslate"><span class="pre">param_sigmoid_sensitivity</span></code>, <code class="docutils literal notranslate"><span class="pre">param_softmax_apply</span></code></p></td>
+<td><p>Whether birdnet applies a sigmoid, its sensitivity (<code class="docutils literal notranslate"><span class="pre">null</span></code> without), and
+whether a softmax. <code class="docutils literal notranslate"><span class="pre">false</span></code> for a BirdNET 3.0 model at sensitivity 1.0, whose
+export applies the sigmoid itself (<a class="reference internal" href="../guides/scores.html#scores-per-model"><span class="std std-ref">Check what a model returns</span></a>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">speed_total_*</span></code>, <code class="docutils literal notranslate"><span class="pre">speed_worker_*</span></code></p></td>
+<td><p>Speed on the session clock and on the worker clock; <code class="docutils literal notranslate"><span class="pre">speed_worker_xrt_max</span></code> is
+the highest <code class="docutils literal notranslate"><span class="pre">W-SPEED</span></code> sample</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">worker_*</span></code>, <code class="docutils literal notranslate"><span class="pre">mem_memory_usage_*</span></code>, <code class="docutils literal notranslate"><span class="pre">cpu_usage_*</span></code></p></td>
+<td><p>Means over the run of <code class="docutils literal notranslate"><span class="pre">BUSY</span></code> and of the time a worker waited; highest and mean
+samples of <code class="docutils literal notranslate"><span class="pre">MEM</span></code> and of the system’s CPU usage</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mem_shm_*</span></code></p></td>
+<td><p>Number of slots, mean numbers of free, busy, buffered and filled slots, and the
+size of each shared-memory array</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="bn-wrap"><span class="pre">mem_result_total_memory_usage_MiB</span></span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">memory_size_MiB</span></code> of the result</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hw_*</span></code>, <code class="docutils literal notranslate"><span class="pre">sw_*</span></code></p></td>
+<td><p>As <code class="docutils literal notranslate"><span class="pre">hardware</span></code> and <code class="docutils literal notranslate"><span class="pre">software</span></code> in <code class="docutils literal notranslate"><span class="pre">benchmark_stats.json</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>An encoding run lacks the keys of the prediction options. A value that cannot be
+computed is stored as the text <code class="docutils literal notranslate"><span class="pre">&lt;error:</span> <span class="pre">…&gt;</span></code>.</p>
+</section>
+</section>
+<section id="logging-and-environment">
+<span id="cli-environment"></span><h2>Logging and environment<a class="headerlink" href="#logging-and-environment" title="Link to this heading">#</a></h2>
+<p>Before it reads its options, the command sets <code class="docutils literal notranslate"><span class="pre">TF_CPP_MIN_LOG_LEVEL</span></code> to <code class="docutils literal notranslate"><span class="pre">3</span></code>,
+replacing your value, so every process of the analysis inherits it
+(<a class="reference internal" href="environment.html#environment-set"><span class="std std-ref">Variables birdnet sets</span></a>). It configures the root logger at <code class="docutils literal notranslate"><span class="pre">WARNING</span></code> and the
+<code class="docutils literal notranslate"><span class="pre">birdnet</span></code> logger at <code class="docutils literal notranslate"><span class="pre">DEBUG</span></code>, so the session log holds birdnet’s debug records,
+which do not reach the console (<a class="reference internal" href="../apps/logging.html#logging-see-records"><span class="std std-ref">See birdnet’s records</span></a>).</p>
+<p>birdnet’s own environment variables act on the command as on any analysis
+(<a class="reference internal" href="environment.html#environment-birdnet"><span class="std std-ref">Variables birdnet reads</span></a>).</p>
+</section>
+</section>
+
+
+    </div>
+    <nav class="bn-pager" aria-label="Previous and next page">
+      <a class="bn-pager-prev" href="environment.html"><svg class="bn-icon" aria-hidden="true"><use href="#bi-chevron-left"/></svg><span><small>Previous</small>Environment variables</span></a>
+      <a class="bn-pager-next" href="changelog.html"><span><small>Next</small>Changelog</span><svg class="bn-icon" aria-hidden="true"><use href="#bi-chevron-right"/></svg></a>
+    </nav>
+  </main>
+  <aside class="bn-toc" aria-label="On this page">
+    <p class="bn-toc-title">On this page</p>
+    <ul>
+<li><a class="reference internal" href="#">birdnet-benchmark</a><ul>
+<li><a class="reference internal" href="#what-a-run-does">What a run does</a></li>
+<li><a class="reference internal" href="#usage-and-options">Usage and options</a><ul>
+<li><a class="reference internal" href="#birdnet-benchmark-positional-arguments">Positional arguments</a></li>
+<li><a class="reference internal" href="#birdnet-benchmark-named-arguments">Named arguments</a></li>
+<li><a class="reference internal" href="#arguments-passed-to-predict">Arguments passed to predict</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#exit-codes-and-errors">Exit codes and errors</a><ul>
+<li><a class="reference internal" href="#option-errors">Option errors</a></li>
+<li><a class="reference internal" href="#errors-after-the-options-are-read">Errors after the options are read</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#status-line">Status line</a></li>
+<li><a class="reference internal" href="#summaries-and-clocks">Summaries and clocks</a><ul>
+<li><a class="reference internal" href="#speeds">Speeds</a></li>
+<li><a class="reference internal" href="#clocks">Clocks</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#files">Files</a><ul>
+<li><a class="reference internal" href="#benchmark-stats-json"><code class="docutils literal notranslate"><span class="pre">benchmark_stats.json</span></code></a></li>
+<li><a class="reference internal" href="#benchmark-stats-txt"><code class="docutils literal notranslate"><span class="pre">benchmark_stats.txt</span></code></a></li>
+<li><a class="reference internal" href="#run-statistics-in-the-benchmark-folder">Run statistics in the benchmark folder</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#logging-and-environment">Logging and environment</a></li>
+</ul>
+</li>
+</ul>
+
+  </aside>
+</div>
+<footer class="bn-footer">
+  <div class="bn-footer-inner">
+    <div class="bn-footer-brand">
+      <a class="bn-brand" href="https://birdnet.cornell.edu">
+        <img src="../_static/img/birdnet-logo.png" alt="" width="32" height="32">
+        <span>BirdNET</span>
+      </a>
+      <p>birdnet is the open-source Python library for running the BirdNET models on audio recordings and for predicting species by location and week. It is developed by the K. Lisa Yang Center for Conservation Bioacoustics at the Cornell Lab of Ornithology and Chemnitz University of Technology.</p>
+      <div class="bn-partners">
+        <img src="../_static/img/cornell-yang-logo-white.png" alt="Cornell Lab of Ornithology, K. Lisa Yang Center for Conservation Bioacoustics" height="30">
+        <img src="../_static/img/tu-chemnitz-logo-white.png" alt="Chemnitz University of Technology" height="45">
+      </div>
+      <p class="bn-copyright">&copy; 2026, BirdNET-Team</p>
+    </div>
+    <div class="bn-footer-col">
+      <p class="bn-footer-heading">Documentation</p>
+      <ul>
+        <li><a href="../get-started.html">Get started</a></li>
+        <li><a href="../guides.html">Guides</a></li>
+        <li><a href="../deployment.html">Deployment</a></li>
+        <li><a href="../apps.html">Build apps</a></li>
+        <li><a href="../reference.html">Reference</a></li>
+        <li><a href="../help.html">Help</a></li>
+      </ul>
+    </div>
+    <div class="bn-footer-col">
+      <p class="bn-footer-heading">Get help</p>
+      <ul>
+        <li><a href="../help/report-a-problem.html">Report a problem</a></li>
+        <li><a href="mailto:ccb-birdnet@cornell.edu">Contact</a></li>
+      </ul>
+    </div>
+    <div class="bn-footer-col">
+      <p class="bn-footer-heading">BirdNET</p>
+      <ul>
+        <li><a href="https://birdnet.cornell.edu">birdnet.cornell.edu</a></li>
+        <li><a href="https://birdnet-team.github.io/BirdNET-Analyzer/">BirdNET-Analyzer</a></li>
+        <li><a href="https://birdnet-team.github.io/birdnetR/">birdnetR</a></li>
+        <li><a href="https://github.com/birdnet-team/birdnet">Source code</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+  </body>
+</html>
