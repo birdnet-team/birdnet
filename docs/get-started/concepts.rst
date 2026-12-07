@@ -91,8 +91,8 @@ what they return:
 Segments, scores and detections
 -------------------------------
 
-An acoustic model scores segments of a fixed length, cut from the recording one after
-the other:
+An acoustic model scores a recording in segments of one length, cut one after the
+other:
 
 .. bn-model-facts::
    :models: AcousticModelV3_0, AcousticModelV2_4, AcousticModelPerchV2

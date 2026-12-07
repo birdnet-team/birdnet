@@ -873,6 +873,19 @@ _FACTS: dict[str, tuple[str, str, Callable[[float], str]]] = {
 }
 
 
+def _fact(model: type, key: str) -> str:
+  _, method, shown = _FACTS[key]
+  if not hasattr(model, method):
+    return _DASH
+  value = shown(getattr(model, method)())
+  # A model that takes segment_size_s states its default, not a fixed length.
+  if not key.startswith("segment") or _segment_default(model) is None:
+    return value
+  if key == "segment":
+    return f"any (default {value})"
+  return f"{value} at {_seconds(_get(model, 'get_segment_size_s')())}"
+
+
 class ModelFacts(_FactDirective):
   """``bn-model-facts``: what each model class states about itself."""
 
@@ -897,14 +910,10 @@ class ModelFacts(_FactDirective):
     head = [[], *(_class_ref(doc, model) for model in models)]
     body = []
     for key in keys:
-      label, method, shown = _FACTS[key]
+      label, method, _ = _FACTS[key]
       if not any(hasattr(model, method) for model in models):
         raise _FactError(f"none of the classes has a method {method}()")
-      cells = [
-        [_text(shown(getattr(model, method)()) if hasattr(model, method) else _DASH)]
-        for model in models
-      ]
-      body.append([[_text(label)], *cells])
+      body.append([[_text(label)], *([_text(_fact(model, key))] for model in models)])
     return [_table(head, body, stub=True, title=self.caption())]
 
 

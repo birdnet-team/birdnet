@@ -30,8 +30,9 @@ Sample rate
 
 Segment length, samples per segment
    The audio the model scores at once, as a row of samples, not a spectrogram
-   (:ref:`segments-cut`). BirdNET 3.0 takes other lengths on some backends
-   (:ref:`support-matrix-official-limits`), the other two this length only.
+   (:ref:`segments-cut`). BirdNET 3.0 has no fixed input length: ``segment_size_s``
+   sets it (:ref:`segments-length`), and 3 s is the default. BirdNET 2.4 and Perch v2
+   take their length only.
 
 .. _models-classes:
 
@@ -91,8 +92,8 @@ Published by the BirdNET team as *BirdNET+ V3.0 Global 12K*. ``birdnet.load("aco
 "3.0", backend)`` returns an :class:`~birdnet.AcousticModelV3_0` on ``tf``, ``pb``,
 ``pt`` and ``onnx``.
 
-* **Segments.** 3 s by default; ``segment_size_s`` sets another length where the
-  support matrix allows it (:ref:`support-matrix-official-limits`).
+* **Segments.** Of any length: ``segment_size_s`` sets it, 3 s by default. The ``pb``
+  export takes 3 s only (:ref:`support-matrix-official-limits`).
 * **Scores.** The sigmoid is inside the model graph, so it returns scores
   (:ref:`scores-per-model`).
 * **Embeddings.** On every backend.
