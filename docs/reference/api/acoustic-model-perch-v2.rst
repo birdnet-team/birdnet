@@ -44,7 +44,7 @@ The classmethods return these values without downloading or loading the model:
 
 A result records ``"v2"`` as its
 :attr:`~birdnet.AcousticPredictionResultBase.model_version`, and
-:ref:`the models reference <models-perch-v2>` describes the model.
+:doc:`the models reference </reference/models>` describes the model.
 
 Members
 -------

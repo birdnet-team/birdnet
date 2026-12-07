@@ -148,7 +148,7 @@ finished result. To keep it small:
 * Pass the inputs to one session in chunks, save each result and ``del`` it before the
   next run, as ``analyze.py`` of :ref:`the cluster guide <clusters-job>` does.
 * Group recordings by duration, keep ``top_k`` small, or set ``half_precision=True``,
-  which also changes the values (:ref:`support-matrix-precisions`).
+  which also changes the values (:ref:`choose-a-model-precision`).
 
 ``on_file_complete`` does not make the result smaller: each file's result is a copy on
 top of it (:doc:`/apps/per-file-results`).

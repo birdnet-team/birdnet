@@ -66,7 +66,7 @@ The classmethods return these values without an instance or a download:
 A result records ``"3.0"`` as its
 :attr:`~birdnet.AcousticPredictionResultBase.model_version`. The labels are in the
 ``lang`` passed to :func:`~birdnet.load` (:ref:`species-lists-languages`), and
-:ref:`the models reference <models-birdnet-3-0>` describes the model.
+:doc:`the models reference </reference/models>` describes the model.
 
 Members
 -------

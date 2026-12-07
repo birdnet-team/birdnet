@@ -37,7 +37,7 @@ predictions (`Sessions`_). Both classes share these defaults:
    ``np.int64`` week.
 
 The two classes share no public base class: annotate code that takes either as
-``GeoModelV3_0 | GeoModelV2_4``. :ref:`The models page <models-geo>` describes the two
+``GeoModelV3_0 | GeoModelV2_4``. :doc:`The models page </reference/models>` describes the two
 models.
 
 .. versionadded:: 1.4.0

@@ -12,8 +12,6 @@ BirdNET 2.4, from :func:`birdnet.load_custom`.
 Loaders and backends
 --------------------
 
-Each row is a call that returns an :class:`~birdnet.AcousticModelV2_4`:
-
 .. bn-support-matrix::
    :kind: all
    :model-type: acoustic
@@ -31,7 +29,7 @@ Differences from BirdNET 3.0 and Perch v2
   into scores. ``apply_sigmoid=False`` returns the logits, and ``apply_softmax=True``
   with it a softmax of them (:ref:`scores-per-model`).
 * **An int8 file.** The ``tf`` backend also loads an ``"int8"`` file, which no other
-  acoustic model offers (:ref:`support-matrix-precisions`).
+  acoustic model offers (:ref:`choose-a-model-precision`).
 * **Raven exports by default.** For the ``pb`` backend, :func:`~birdnet.load_custom`
   loads a Raven export unless you pass ``is_raven=False``
   (:ref:`custom-classifiers-raven`). A copy of the official 2.4 SavedModel therefore
@@ -49,7 +47,7 @@ The classmethods return these values without an instance or a download:
 A result records ``"2.4"`` as its
 :attr:`~birdnet.AcousticPredictionResultBase.model_version`. The labels are in the
 ``lang`` passed to :func:`~birdnet.load` (:ref:`species-lists-languages`), and
-:ref:`the models reference <models-birdnet-2-4>` describes the model.
+:doc:`the models reference </reference/models>` describes the model.
 
 Members
 -------

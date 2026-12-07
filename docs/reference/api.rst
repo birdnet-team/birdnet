@@ -150,14 +150,3 @@ A test pins ``birdnet.__all__``, and no release since 1.0.0 has removed a name. 
 changelog lists added names under Added, such as those of
 :ref:`birdnet 1.4.0 <changelog-v1-4-0-added>` (:ref:`how to import them
 <upgrading-public-names>`).
-
-.. _api-reading-an-entry:
-
-Reading an entry
-----------------
-
-Each entry is generated from the docstring, which ``help()`` shows in a terminal. In a
-signature, parameters before ``/`` are positional-only and those after ``*``
-keyword-only. Raises names the exception classes; :doc:`/help/troubleshooting` lists
-their messages. "Added in the development version" marks a change that the changelog
-lists under Unreleased.

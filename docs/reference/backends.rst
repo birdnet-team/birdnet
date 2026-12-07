@@ -137,7 +137,7 @@ ONNX Runtime opens an ONNX file with the execution providers that the device sel
        ``CPUExecutionProvider``
    * - ``"GPU"``, ``"GPU:0"`` on a Mac with Apple silicon
      - ``CoreMLExecutionProvider``, then ``CPUExecutionProvider``, for the official
-       acoustic 3.0 model in ``fp32`` only (:ref:`support-matrix-devices`)
+       acoustic 3.0 model in ``fp32`` only (:ref:`mac-gpu-requirements`)
 
 A GPU device raises :exc:`ValueError` when ONNX Runtime lists neither GPU provider
 (:errmsg:`No ONNX Runtime GPU execution provider found`) or cannot create the one asked

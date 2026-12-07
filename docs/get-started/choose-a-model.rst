@@ -99,7 +99,7 @@ own:
 
 Each file gives scores of its own (:ref:`faq-score-differences`), so choose
 thresholds with the precision you run. ``half_precision=True`` chooses no file: it
-stores the results as ``float16`` (:ref:`support-matrix-precisions`).
+stores the results as ``float16``.
 
 .. _choose-a-model-language:
 

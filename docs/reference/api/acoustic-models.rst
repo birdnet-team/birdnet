@@ -70,10 +70,7 @@ before they return. A session keeps them running for many runs
 Parameters
 ----------
 
-The six methods share most of their parameters; the entry of each method describes
-them. This table gives the methods that take each parameter and the section with its
-rules. "The ``predict`` methods" are ``predict``, ``predict_arrays`` and
-``predict_session``, "the session methods" ``predict_session`` and ``encode_session``.
+The six methods share most of their parameters:
 
 .. list-table::
    :header-rows: 1
@@ -116,7 +113,7 @@ rules. "The ``predict`` methods" are ``predict``, ``predict_arrays`` and
      - :ref:`species filter <species-lists-filter>`
    * - ``half_precision``
      - All six
-     - :ref:`precisions <support-matrix-precisions>`
+     - :ref:`float16 results <choose-a-model-precision>`
    * - ``max_audio_duration_min``
      - All six
      - :ref:`long recordings <analyze-recordings-long>`
@@ -150,8 +147,7 @@ method does not list raises :exc:`TypeError`.
 Defaults that differ
 ^^^^^^^^^^^^^^^^^^^^
 
-Between the classes, only these defaults differ; a dash marks a class without the
-parameter:
+Between the classes, only these defaults differ:
 
 .. bn-parameter-defaults::
    :methods: predict
@@ -171,8 +167,7 @@ Facts and properties
 
 Eight ``get_*`` classmethods state the facts of each official model without an
 instance or a download (:ref:`models-facts`). A loaded model has four properties:
-``species_list``, ``n_species``, ``model_path`` and ``is_custom_model``
-(:ref:`models-in-code`).
+``species_list``, ``n_species``, ``model_path`` and ``is_custom_model``.
 
 .. _acoustic-models-any-class:
 
