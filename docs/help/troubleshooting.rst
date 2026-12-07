@@ -416,6 +416,11 @@ Failed runs
      - A process died on its way out, or a failed run left the session broken.
      - Read the session log, and act as for a killed process.
    * - :exc:`RuntimeError`
+     - :errmsg:`Results are missing: … segments went to the workers, but results for
+       only … came back.`
+     - A bug in birdnet: the run got fewer results than it sent segments.
+     - Report it with the session log (:doc:`/help/report-a-problem`).
+   * - :exc:`RuntimeError`
      - :errmsg:`2-D audio data must have more than one channel`,
        :errmsg:`Audio data must be 1-D or 2-D`
      - An array of shape ``(n, 1)``, or with three dimensions or more.
@@ -440,6 +445,10 @@ Failed runs
      - the class name and message of an exception
      - ``progress_callback`` or ``on_file_complete`` raised it.
      - Fix the callback (:ref:`errors-failed-run`).
+
+.. versionchanged:: next
+   A run whose results come back incomplete fails. Before, it could return a result
+   with segments missing.
 
 After a process was killed, a log handler of your own can show
 :errmsg:`A queue reader is still blocked` or :errmsg:`The log writer is still blocked`

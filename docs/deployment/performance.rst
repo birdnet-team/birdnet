@@ -171,6 +171,12 @@ On the CPU a larger batch does not speed up a ``tf`` worker or a single-thread
 bytes per 3 s segment of BirdNET 3.0, and to every worker, so a larger batch can lower
 the default worker count.
 
+To save memory on ``onnx``, run one worker on all cores: ``n_workers=1`` with a
+``batch_size`` of four times the core count or more comes within 4 % of the speed of a
+worker per core, on one copy of the model (:ref:`backends-batches`).
+
+.. versionadded:: next
+
 .. _performance-producers:
 
 Balance producers and workers

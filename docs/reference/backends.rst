@@ -317,7 +317,8 @@ BirdNET 3.0: 1, or
      - one segment at a time
      - –
    * - ``onnx``
-     - one segment at a time when the worker has one thread, else the whole batch
+     - with one thread, one segment at a time; with several, one segment on each
+       thread, from the first batch that has a segment for every thread
      - the whole batch, filled up to the largest batch so far
    * - ``pt``, ``pb``
      - the whole batch
@@ -337,4 +338,6 @@ pay off.
    a time on the CPU, and ``onnx`` fills short batches on a GPU.
 
 .. versionchanged:: next
-   The BirdNET 3.0 methods default to ``batch_size=None``.
+   The BirdNET 3.0 methods default to ``batch_size=None``, and an ``onnx`` worker with
+   several threads runs the segments of a batch in parallel, where it ran the batch as
+   one.
