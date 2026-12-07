@@ -1,7 +1,11 @@
 import pytest
 
 from birdnet.acoustic.inference.core.producer import get_segments_with_overlap_samples
-from birdnet.utils.segments import duration_as_samples, get_n_segments_speed
+from birdnet.utils.segments import (
+  duration_as_samples,
+  get_hop_samples,
+  get_n_segments_speed,
+)
 
 pytestmark = pytest.mark.no_tf
 
@@ -18,8 +22,8 @@ def assert_equal_to_get_segments_fn(
       get_segments_with_overlap_samples(
         duration_as_samples(max_duration_s, sr),
         duration_as_samples(segment_size_s, sr),
-        duration_as_samples(overlap_duration_s, sr),
-        speed,
+        hop_samples=get_hop_samples(segment_size_s, overlap_duration_s, sr),
+        speed=speed,
       )
     )
   )
