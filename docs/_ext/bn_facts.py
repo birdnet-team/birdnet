@@ -1066,9 +1066,10 @@ class WorkerCosts(_FactDirective):
           if (row.backend, library) not in pairs:
             pairs.append((row.backend, library))
     body = []
-    for table, where in (
-      ("_WORKER_COSTS", None),
-      ("_MAC_GPU_WORKER_COSTS", " on a Mac's GPU"),
+    for table, where, precision in (
+      ("_WORKER_COSTS", "", ""),
+      ("_FP16_WORKER_COSTS", ", ", "fp16"),
+      ("_MAC_GPU_WORKER_COSTS", " on a Mac's GPU", ""),
     ):
       for key, cost in _mapping(memory, table).items():
         for backend, library in served.get(key, []):
@@ -1077,6 +1078,8 @@ class WorkerCosts(_FactDirective):
             cell += [_text(" with "), _code(library)]
           if where:
             cell.append(_text(where))
+          if precision:
+            cell.append(_code(precision))
           base = _size(_get(cost, "runtime_bytes"), "MiB")
           segment = _size(_get(cost, "per_segment_bytes"), "MiB")
           factor = f"{_get(cost, 'model_factor'):g}"

@@ -56,6 +56,13 @@ what one worker and its ring slots cost:
    :caption: Estimated peak memory of one worker: base + model size factor × model
       size on disk + batch size × per segment.
 
+On Windows, a ``tf`` worker with ``library="tflite"`` is planned with one more copy of
+the model file.
+
+.. versionchanged:: next
+   ``fp16`` models and, on Windows, TensorFlow's interpreter are planned with the
+   memory their workers were measured to hold; the plan was too low before.
+
 Available memory is what ``psutil.virtual_memory()`` reports or, under a tighter cgroup
 memory limit, that limit minus what the cgroup uses. The session logs its choice at
 INFO through the ``birdnet`` logger, once a handler is added
