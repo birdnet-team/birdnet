@@ -362,7 +362,7 @@ place of its base class.</p>
 </div>
 <dl class="py class">
 <dt class="sig sig-object py" id="birdnet.AcousticModelV3_0">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">AcousticModelV3_0</span></span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/models/v3_0/model.py#L303-L1551"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticModelV3_0" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">AcousticModelV3_0</span></span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/models/v3_0/model.py#L303-L1583"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticModelV3_0" title="Link to this definition">#</a></dt>
 <dd><p>The BirdNET 3.0 acoustic model.</p>
 <p>It identifies 11,725 classes: 11,709 animal species and 16 sound classes that are not
 animals, such as engine, siren and music. It analyzes audio at 32 kHz, resampling
@@ -506,9 +506,10 @@ music.</p>
 <dd><em class="sig-param"><span class="n"><span class="pre">max_n_files</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">65536</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">segment_size_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">on_file_complete</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">keep_result</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>,</dd>
 </dl>
 
-<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/models/v3_0/model.py#L393-L564"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticModelV3_0.encode_session" title="Link to this definition">#</a></dt>
+<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/models/v3_0/model.py#L393-L572"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticModelV3_0.encode_session" title="Link to this definition">#</a></dt>
 <dd><p>Create an encoding session that keeps its processes running across analyses.</p>
 <p>Creating the session checks every parameter and settles the worker count, but starts
 no process. Use it in a <code class="docutils literal notranslate"><span class="pre">with</span></code> block: entering it starts the producer and worker
@@ -616,6 +617,12 @@ process with a copy of the <code class="docutils literal notranslate"><span clas
 session; <code class="docutils literal notranslate"><span class="pre">run</span></code> returns only after the last call has returned, and a callback
 that raises an <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#Exception" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">Exception</span></code></a> cancels the run. File inputs only: with it set,
 <code class="docutils literal notranslate"><span class="pre">run_arrays</span></code> raises a <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">RuntimeError</span></code></a>.</span></p></li>
+<li><p><span class="bn-field-name"><strong>keep_result</strong></span> <span class="bn-field-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a></span> <span class="bn-field-desc">Whether the result of <code class="docutils literal notranslate"><span class="pre">run</span></code> holds the segments of every file.
+<code class="docutils literal notranslate"><span class="pre">False</span></code> needs <code class="docutils literal notranslate"><span class="pre">on_file_complete</span></code>: the segments of a file then exist only in
+the result its call receives, and <code class="docutils literal notranslate"><span class="pre">run</span></code> returns a result that names the
+files, their durations and the unprocessable ones but has no segments. The
+run then holds the files in progress in memory, where it otherwise holds
+every file, each padded to the longest.</span></p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -663,9 +670,10 @@ that raises an <a class="reference external" href="https://docs.python.org/3/bui
 <dd><em class="sig-param"><span class="n"><span class="pre">max_n_files</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">65536</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">segment_size_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">on_file_complete</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">keep_result</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>,</dd>
 </dl>
 
-<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/models/v3_0/model.py#L566-L795"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticModelV3_0.predict_session" title="Link to this definition">#</a></dt>
+<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/models/v3_0/model.py#L574-L811"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticModelV3_0.predict_session" title="Link to this definition">#</a></dt>
 <dd><p>Create a prediction session that keeps its processes running across analyses.</p>
 <p>Creating the session checks every parameter and settles the worker count, but starts
 no process. Use it in a <code class="docutils literal notranslate"><span class="pre">with</span></code> block: entering it starts the producer and worker
@@ -816,6 +824,12 @@ process with a copy of the <code class="docutils literal notranslate"><span clas
 session; <code class="docutils literal notranslate"><span class="pre">run</span></code> returns only after the last call has returned, and a callback
 that raises an <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#Exception" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">Exception</span></code></a> cancels the run. File inputs only: with it set,
 <code class="docutils literal notranslate"><span class="pre">run_arrays</span></code> raises a <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">RuntimeError</span></code></a>.</span></p></li>
+<li><p><span class="bn-field-name"><strong>keep_result</strong></span> <span class="bn-field-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a></span> <span class="bn-field-desc">Whether the result of <code class="docutils literal notranslate"><span class="pre">run</span></code> holds the segments of every file.
+<code class="docutils literal notranslate"><span class="pre">False</span></code> needs <code class="docutils literal notranslate"><span class="pre">on_file_complete</span></code>: the segments of a file then exist only in
+the result its call receives, and <code class="docutils literal notranslate"><span class="pre">run</span></code> returns a result that names the
+files, their durations and the unprocessable ones but has no segments. The
+run then holds the files in progress in memory, where it otherwise holds
+every file, each padded to the longest.</span></p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -855,9 +869,10 @@ that raises an <a class="reference external" href="https://docs.python.org/3/bui
 <dd><em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'CPU'</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">segment_size_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">on_file_complete</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">keep_result</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>,</dd>
 </dl>
 
-<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/models/v3_0/model.py#L797-L959"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticModelV3_0.encode" title="Link to this definition">#</a></dt>
+<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/models/v3_0/model.py#L813-L983"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticModelV3_0.encode" title="Link to this definition">#</a></dt>
 <dd><p>Compute the embeddings of every segment of audio files.</p>
 <p>The call opens one session: it starts <code class="docutils literal notranslate"><span class="pre">n_producers</span></code> producer processes and
 <code class="docutils literal notranslate"><span class="pre">n_workers</span></code> worker processes, each worker with its own copy of the model, analyzes
@@ -961,6 +976,12 @@ come in the order the files finish, on a background thread of the calling
 process with a copy of the <code class="docutils literal notranslate"><span class="pre">contextvars</span></code> of the thread that starts the
 session; the method returns only after the last call has returned, and a
 callback that raises an <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#Exception" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">Exception</span></code></a> cancels the run.</span></p></li>
+<li><p><span class="bn-field-name"><strong>keep_result</strong></span> <span class="bn-field-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a></span> <span class="bn-field-desc">Whether the returned result holds the segments of every file.
+<code class="docutils literal notranslate"><span class="pre">False</span></code> needs <code class="docutils literal notranslate"><span class="pre">on_file_complete</span></code>: the segments of a file then exist only in
+the result its call receives, and the returned result names the files, their
+durations and the unprocessable ones but has no segments. The run then holds
+the files in progress in memory, where it otherwise holds every file, each
+padded to the longest.</span></p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -1010,7 +1031,7 @@ is marked unprocessable.</span></p>
 <dd><em class="sig-param"><span class="n"><span class="pre">segment_size_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em>,</dd>
 </dl>
 
-<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/models/v3_0/model.py#L961-L1117"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticModelV3_0.encode_arrays" title="Link to this definition">#</a></dt>
+<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/models/v3_0/model.py#L985-L1141"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticModelV3_0.encode_arrays" title="Link to this definition">#</a></dt>
 <dd><p>Compute the embeddings of every segment of audio arrays in memory.</p>
 <p>The call opens one session: it starts <code class="docutils literal notranslate"><span class="pre">n_producers</span></code> producer processes and
 <code class="docutils literal notranslate"><span class="pre">n_workers</span></code> worker processes, each worker with its own copy of the model, analyzes
@@ -1165,9 +1186,10 @@ arrays in the order given.</span></p>
 <dd><em class="sig-param"><span class="n"><span class="pre">progress_callback</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">segment_size_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em>,</dd>
 <dd><em class="sig-param"><span class="n"><span class="pre">on_file_complete</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">keep_result</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>,</dd>
 </dl>
 
-<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/models/v3_0/model.py#L1119-L1337"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticModelV3_0.predict" title="Link to this definition">#</a></dt>
+<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/models/v3_0/model.py#L1143-L1369"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticModelV3_0.predict" title="Link to this definition">#</a></dt>
 <dd><p>Analyze audio files and return the best-scoring classes of each segment.</p>
 <p>The call opens one session: it starts <code class="docutils literal notranslate"><span class="pre">n_producers</span></code> producer processes and
 <code class="docutils literal notranslate"><span class="pre">n_workers</span></code> worker processes, each worker with its own copy of the model, analyzes
@@ -1314,6 +1336,12 @@ Calls come in the order the files finish, on a background thread of the calling
 process with a copy of the <code class="docutils literal notranslate"><span class="pre">contextvars</span></code> of the thread that starts the
 session; the method returns only after the last call has returned, and a
 callback that raises an <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#Exception" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">Exception</span></code></a> cancels the run.</span></p></li>
+<li><p><span class="bn-field-name"><strong>keep_result</strong></span> <span class="bn-field-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a></span> <span class="bn-field-desc">Whether the returned result holds the segments of every file.
+<code class="docutils literal notranslate"><span class="pre">False</span></code> needs <code class="docutils literal notranslate"><span class="pre">on_file_complete</span></code>: the segments of a file then exist only in
+the result its call receives, and the returned result names the files, their
+durations and the unprocessable ones but has no segments. The run then holds
+the files in progress in memory, where it otherwise holds every file, each
+padded to the longest.</span></p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -1368,7 +1396,7 @@ marked unprocessable.</span></p>
 <dd><em class="sig-param"><span class="n"><span class="pre">segment_size_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3.0</span></span></em>,</dd>
 </dl>
 
-<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/models/v3_0/model.py#L1339-L1551"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticModelV3_0.predict_arrays" title="Link to this definition">#</a></dt>
+<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/models/v3_0/model.py#L1371-L1583"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticModelV3_0.predict_arrays" title="Link to this definition">#</a></dt>
 <dd><p>Analyze audio arrays and return the best-scoring classes of each segment.</p>
 <p>The call opens one session: it starts <code class="docutils literal notranslate"><span class="pre">n_producers</span></code> producer processes and
 <code class="docutils literal notranslate"><span class="pre">n_workers</span></code> worker processes, each worker with its own copy of the model, analyzes

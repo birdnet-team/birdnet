@@ -379,13 +379,15 @@ duration; and each export builds a table beside the arrays.
 <a class="reference internal" href="../reference/api/results.html#birdnet.AcousticPredictionResultBase.memory_size_MiB" title="birdnet.AcousticPredictionResultBase.memory_size_MiB"><code class="xref py py-attr docutils literal notranslate"><span class="pre">memory_size_MiB</span></code></a> reports the size of a
 finished result. To keep it small:</p>
 <ul class="simple">
+<li><p>Save each file in <code class="docutils literal notranslate"><span class="pre">on_file_complete</span></code> and pass <code class="docutils literal notranslate"><span class="pre">keep_result=False</span></code>: the run
+then builds no combined result (<a class="reference internal" href="../apps/per-file-results.html#per-file-results-only"><span class="std std-ref">Do without the combined result</span></a>).</p></li>
 <li><p>Pass the inputs to one session in chunks, save each result and <code class="docutils literal notranslate"><span class="pre">del</span></code> it before the
 next run, as <code class="docutils literal notranslate"><span class="pre">analyze.py</span></code> of <a class="reference internal" href="clusters.html#clusters-job"><span class="std std-ref">the cluster guide</span></a> does.</p></li>
 <li><p>Group recordings by duration, keep <code class="docutils literal notranslate"><span class="pre">top_k</span></code> small, or set <code class="docutils literal notranslate"><span class="pre">half_precision=True</span></code>,
 which also changes the values (<a class="reference internal" href="../get-started/choose-a-model.html#choose-a-model-precision"><span class="std std-ref">Choose a precision</span></a>).</p></li>
 </ul>
-<p><code class="docutils literal notranslate"><span class="pre">on_file_complete</span></code> does not make the result smaller: each file’s result is a copy on
-top of it (<a class="reference internal" href="../apps/per-file-results.html"><span class="doc">Per-file results</span></a>).</p>
+<p><code class="docutils literal notranslate"><span class="pre">on_file_complete</span></code> alone does not make the result smaller: each file’s result is a
+copy on top of it (<a class="reference internal" href="../apps/per-file-results.html"><span class="doc">Per-file results</span></a>).</p>
 </section>
 <section id="choose-a-batch-size">
 <span id="performance-batch-size"></span><h2>Choose a batch size<a class="headerlink" href="#choose-a-batch-size" title="Link to this heading">#</a></h2>

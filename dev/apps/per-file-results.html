@@ -197,6 +197,30 @@ value.</p>
 <p><span class="versionmodified added">Added in version 1.0.0</span></p>
 </div>
 </section>
+<section id="do-without-the-combined-result">
+<span id="per-file-results-only"></span><h2>Do without the combined result<a class="headerlink" href="#do-without-the-combined-result" title="Link to this heading">#</a></h2>
+<p>Pass <code class="docutils literal notranslate"><span class="pre">keep_result=False</span></code> with <code class="docutils literal notranslate"><span class="pre">on_file_complete</span></code> when the calls save all you
+need. The segments of a file then exist only in the result its call receives:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="s2">"recordings"</span><span class="p">,</span> <span class="n">on_file_complete</span><span class="o">=</span><span class="n">save</span><span class="p">,</span> <span class="n">keep_result</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">n_inputs</span><span class="p">,</span> <span class="s2">"files,"</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">max_n_segments</span><span class="p">,</span> <span class="s2">"segments"</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>site-a.wav 40 segments
+site-b.wav 40 segments
+2 files, 0 segments
+</pre></div>
+</div>
+<p>The returned result still names the files, their durations and the unprocessable
+ones, and its exports have no rows. The run holds the files in progress in memory,
+where it otherwise holds every file, each as long as the longest one
+(<a class="reference internal" href="../deployment/performance.html#performance-result"><span class="std std-ref">Estimate the memory of the result</span></a>). Without <code class="docutils literal notranslate"><span class="pre">on_file_complete</span></code> it raises a
+<a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a> (<code class="bn-errmsg docutils literal notranslate"><span class="pre">keep_result=False</span> <span class="pre">needs</span> <span class="pre">on_file_complete</span></code>).
+A run still takes no more files than <code class="docutils literal notranslate"><span class="pre">max_n_files</span></code>
+(<a class="reference internal" href="../reference/api/acoustic-models.html#acoustic-models-parameters"><span class="std std-ref">Parameters</span></a>).</p>
+<div class="bn-version-bare versionadded">
+<p><span class="versionmodified added">Added in the development version</span></p>
+</div>
+</section>
 <section id="when-and-where-it-runs">
 <span id="per-file-results-when"></span><h2>When and where it runs<a class="headerlink" href="#when-and-where-it-runs" title="Link to this heading">#</a></h2>
 <ul class="simple">
@@ -209,7 +233,7 @@ thread that entered the session.</p></li>
 every call has returned, so a slow callback delays the return.</p></li>
 <li><p><strong>Without holding up the run.</strong> While the callback is slower than the files finish,
 the results waiting for it pile up in your process, on top of the combined result
-(<a class="reference internal" href="../deployment/performance.html#performance-result"><span class="std std-ref">Estimate the memory of the result</span></a>).</p></li>
+if the run keeps one (<a class="reference internal" href="../deployment/performance.html#performance-result"><span class="std std-ref">Estimate the memory of the result</span></a>).</p></li>
 </ul>
 <p>Import pyarrow on the main thread before a callback writes Parquet or Arrow: a first
 import on a callback thread can crash the process later.</p>
@@ -228,8 +252,7 @@ before can still come until the session is left. What the callback saved stays s
 <span id="per-file-results-limits"></span><h2>What it does not do<a class="headerlink" href="#what-it-does-not-do" title="Link to this heading">#</a></h2>
 <ul class="simple">
 <li><p><strong>It does not make the result smaller.</strong> The run still returns the combined result of
-all its files. To bound the memory, pass the files to one session in chunks
-(<a class="reference internal" href="../deployment/performance.html#performance-result"><span class="std std-ref">Estimate the memory of the result</span></a>).</p></li>
+all its files, unless you pass <code class="docutils literal notranslate"><span class="pre">keep_result=False</span></code> (<a class="reference internal" href="#per-file-results-only"><span class="std std-ref">Do without the combined result</span></a>).</p></li>
 <li><p><strong>It does not resume a run.</strong> Skipping the files your callback saved is up to your
 script (<a class="reference internal" href="../guides/large-datasets.html#large-datasets-resume"><span class="std std-ref">Resume after a stop</span></a>).</p></li>
 <li><p><strong>It does not take arrays.</strong> <code class="docutils literal notranslate"><span class="pre">predict_arrays</span></code> and <code class="docutils literal notranslate"><span class="pre">encode_arrays</span></code> have no
@@ -251,6 +274,7 @@ script (<a class="reference internal" href="../guides/large-datasets.html#large-
     <ul>
 <li><a class="reference internal" href="#">Per-file results</a><ul>
 <li><a class="reference internal" href="#receive-each-file-s-result">Receive each file’s result</a></li>
+<li><a class="reference internal" href="#do-without-the-combined-result">Do without the combined result</a></li>
 <li><a class="reference internal" href="#when-and-where-it-runs">When and where it runs</a></li>
 <li><a class="reference internal" href="#when-the-callback-raises">When the callback raises</a></li>
 <li><a class="reference internal" href="#what-it-does-not-do">What it does not do</a></li>

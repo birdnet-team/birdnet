@@ -263,7 +263,7 @@ the memory available when it is created (<a class="reference internal" href="../
 <a class="reference internal" href="../../guides/audio-arrays.html"><span class="doc">Audio in memory</span></a> explain the rules behind <code class="docutils literal notranslate"><span class="pre">run</span></code> and <code class="docutils literal notranslate"><span class="pre">run_arrays</span></code>.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="birdnet.AcousticPredictionSession">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">AcousticPredictionSession</span></span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/session.py#L787-L1018"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticPredictionSession" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">AcousticPredictionSession</span></span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/session.py#L811-L1046"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticPredictionSession" title="Link to this definition">#</a></dt>
 <dd><p>A prediction pipeline whose processes stay running across any number of runs.</p>
 <p>A session starts the processes that read the audio and run the model when its
 <code class="docutils literal notranslate"><span class="pre">with</span></code> block is entered, and keeps them for every run until the block ends, so
@@ -312,7 +312,7 @@ The session can be entered again later, which starts new processes.</p></li>
 </div>
 <dl class="py method">
 <dt class="sig sig-object py" id="birdnet.AcousticPredictionSession.run">
-<span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inputs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/session.py#L949-L980"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticPredictionSession.run" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inputs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/session.py#L975-L1008"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticPredictionSession.run" title="Link to this definition">#</a></dt>
 <dd><p>Analyze audio files and return the values of every segment.</p>
 <p>Blocks until the run is done, including every call of the session’s callbacks
 for it.</p>
@@ -329,7 +329,9 @@ the session was created with.</span></p>
 Perch v2, as the session’s <code class="docutils literal notranslate"><span class="pre">top_k</span></code>, thresholds and species list select them,
 one row per file. The rows follow the files’ sorted absolute paths, not the
 order given, and the same path given twice counts once. A file that cannot be
-opened as audio does not fail the run: the result marks it as unprocessable.</span></p>
+opened as audio does not fail the run: the result marks it as unprocessable. In
+a session with <code class="docutils literal notranslate"><span class="pre">keep_result=False</span></code> the result has no segments: the values
+went to <code class="docutils literal notranslate"><span class="pre">on_file_complete</span></code>.</span></p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -347,7 +349,7 @@ opened as audio does not fail the run: the result marks it as unprocessable.</sp
 
 <dl class="py method">
 <dt class="sig sig-object py" id="birdnet.AcousticPredictionSession.run_arrays">
-<span class="sig-name descname"><span class="pre">run_arrays</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inputs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/session.py#L982-L1018"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticPredictionSession.run_arrays" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">run_arrays</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inputs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/session.py#L1010-L1046"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticPredictionSession.run_arrays" title="Link to this definition">#</a></dt>
 <dd><p>Analyze audio held in memory and return the values of every segment.</p>
 <p>Blocks until the run is done, including every call of the session’s callbacks
 for it.</p>
@@ -393,7 +395,7 @@ one row per array, in the order given.</span></p>
 <p><a class="reference internal" href="../../guides/embeddings.html"><span class="doc">Embeddings</span></a> shows how to use the embeddings.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="birdnet.AcousticEncodingSession">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">AcousticEncodingSession</span></span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/session.py#L595-L784"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticEncodingSession" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">AcousticEncodingSession</span></span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/session.py#L615-L808"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticEncodingSession" title="Link to this definition">#</a></dt>
 <dd><p>An encoding pipeline whose processes stay running across any number of runs.</p>
 <p>A session starts the processes that read the audio and run the model when its
 <code class="docutils literal notranslate"><span class="pre">with</span></code> block is entered, and keeps them for every run until the block ends, so
@@ -441,7 +443,7 @@ The session can be entered again later, which starts new processes.</p></li>
 </div>
 <dl class="py method">
 <dt class="sig sig-object py" id="birdnet.AcousticEncodingSession.run">
-<span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inputs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/session.py#L717-L747"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticEncodingSession.run" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inputs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/session.py#L739-L771"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticEncodingSession.run" title="Link to this definition">#</a></dt>
 <dd><p>Compute the embedding of every segment of audio files.</p>
 <p>Blocks until the run is done, including every call of the session’s callbacks
 for it.</p>
@@ -457,7 +459,9 @@ the session was created with.</span></p>
 <dd class="field-even"><p><span class="bn-field-type"><a class="reference internal" href="results.html#birdnet.AcousticFileEncodingResult" title="birdnet.acoustic.inference.core.encoding.encoding_result.AcousticFileEncodingResult"><em>AcousticFileEncodingResult</em></a></span> <span class="bn-field-desc">The embedding of every segment of every file, one row per file. The rows
 follow the files’ sorted absolute paths, not the order given, and the same
 path given twice counts once. A file that cannot be opened as audio does not
-fail the run: the result marks it as unprocessable.</span></p>
+fail the run: the result marks it as unprocessable. In a session with
+<code class="docutils literal notranslate"><span class="pre">keep_result=False</span></code> the result has no segments: the embeddings went to
+<code class="docutils literal notranslate"><span class="pre">on_file_complete</span></code>.</span></p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -475,7 +479,7 @@ fail the run: the result marks it as unprocessable.</span></p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="birdnet.AcousticEncodingSession.run_arrays">
-<span class="sig-name descname"><span class="pre">run_arrays</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inputs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/session.py#L749-L784"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticEncodingSession.run_arrays" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">run_arrays</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inputs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/session.py#L773-L808"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticEncodingSession.run_arrays" title="Link to this definition">#</a></dt>
 <dd><p>Compute the embedding of every segment of audio held in memory.</p>
 <p>Blocks until the run is done, including every call of the session’s callbacks
 for it.</p>
@@ -549,7 +553,7 @@ result of <code class="docutils literal notranslate"><span class="pre">run</span
 <code class="docutils literal notranslate"><span class="bn-wrap"><span class="pre">birdnet.AcousticSessionBase[Any,</span></span> <span class="pre">Any,</span> <span class="pre">Any]</span></code> (<a class="reference internal" href="../../apps/typing.html#typing-annotations"><span class="std std-ref">Annotate models, sessions and results</span></a>).</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="birdnet.AcousticSessionBase">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">AcousticSessionBase</span></span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/session.py#L124-L592"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticSessionBase" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">AcousticSessionBase</span></span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/session.py#L126-L612"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticSessionBase" title="Link to this definition">#</a></dt>
 <dd><p>Base class of the acoustic prediction and encoding sessions.</p>
 <p>Use it in type annotations of code that accepts either session and only cancels or
 ends it. It holds what both share, <a class="reference internal" href="#birdnet.AcousticSessionBase.cancel" title="birdnet.AcousticSessionBase.cancel"><code class="xref py py-meth docutils literal notranslate"><span class="pre">cancel()</span></code></a> and <a class="reference internal" href="#birdnet.AcousticSessionBase.end" title="birdnet.AcousticSessionBase.end"><code class="xref py py-meth docutils literal notranslate"><span class="pre">end()</span></code></a>; what a session
@@ -560,7 +564,7 @@ and <a class="reference internal" href="#birdnet.AcousticEncodingSession" title=
 </div>
 <dl class="py method">
 <dt class="sig sig-object py" id="birdnet.AcousticSessionBase.cancel">
-<span class="sig-name descname"><span class="pre">cancel</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/session.py#L517-L536"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticSessionBase.cancel" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">cancel</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/session.py#L537-L556"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticSessionBase.cancel" title="Link to this definition">#</a></dt>
 <dd><p>Cancel the run in progress and stop the session’s processes.</p>
 <p>Sets a flag that the session’s processes watch, and returns at once, without
 waiting for them to stop. A run in progress then raises <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">RuntimeError</span></code></a>,
@@ -579,7 +583,7 @@ interface.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="birdnet.AcousticSessionBase.end">
-<span class="sig-name descname"><span class="pre">end</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/session.py#L538-L558"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticSessionBase.end" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">end</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/session.py#L558-L578"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticSessionBase.end" title="Link to this definition">#</a></dt>
 <dd><p>Tell the session’s processes to exit; leaving the <code class="docutils literal notranslate"><span class="pre">with</span></code> block does this.</p>
 <p>Returns at once, without waiting for the processes. Leaving the block calls it
 and then waits for them, so there is rarely a reason to call it directly. Do

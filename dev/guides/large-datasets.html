@@ -276,7 +276,8 @@ per recording into <code class="docutils literal notranslate"><span class="pre">
 <ul class="simple">
 <li><p><strong>One session, chunked runs.</strong> The workers load the model once per <code class="docutils literal notranslate"><span class="pre">with</span></code> block,
 and each <a class="reference internal" href="../reference/api/sessions.html#birdnet.AcousticPredictionSession.run" title="birdnet.AcousticPredictionSession.run"><code class="xref py py-meth docutils literal notranslate"><span class="pre">run()</span></code></a> takes one chunk. The chunk
-size bounds the combined result that a run builds in your process.</p></li>
+size bounds the combined result that a run builds in your process; with
+<code class="docutils literal notranslate"><span class="pre">keep_result=False</span></code> a run builds none (<a class="reference internal" href="../apps/per-file-results.html#per-file-results-only"><span class="std std-ref">Do without the combined result</span></a>).</p></li>
 <li><p><strong>One file per recording.</strong> <code class="docutils literal notranslate"><span class="pre">on_file_complete</span></code> passes <code class="docutils literal notranslate"><span class="pre">save</span></code> the result of each
 recording as soon as it is analyzed (<a class="reference internal" href="../apps/per-file-results.html#per-file-results-contents"><span class="std std-ref">Receive each file’s result</span></a>). <code class="docutils literal notranslate"><span class="pre">save</span></code>
 writes under a hidden name and renames the file once it is complete.</p></li>
@@ -345,9 +346,10 @@ a time: the file whose own run fails is the damaged one.</p></li>
 <section id="extract-embeddings-instead">
 <span id="large-datasets-embeddings"></span><h2>Extract embeddings instead<a class="headerlink" href="#extract-embeddings-instead" title="Link to this heading">#</a></h2>
 <p>An <a class="reference internal" href="../reference/api/acoustic-model-v3-0.html#birdnet.AcousticModelV3_0.encode_session" title="birdnet.AcousticModelV3_0.encode_session"><code class="xref py py-meth docutils literal notranslate"><span class="pre">encode_session()</span></code></a> takes <code class="docutils literal notranslate"><span class="pre">on_file_complete</span></code> too;
-on its results <code class="docutils literal notranslate"><span class="pre">unprocessable_inputs()</span></code> is a method. Keep its chunks smaller: an
-embedding of BirdNET 3.0 takes 6,400 bytes per segment in the combined result, against
-35 for a prediction with <code class="docutils literal notranslate"><span class="pre">top_k=5</span></code> (<a class="reference internal" href="../deployment/performance.html#performance-result"><span class="std std-ref">Estimate the memory of the result</span></a>).</p>
+on its results <code class="docutils literal notranslate"><span class="pre">unprocessable_inputs()</span></code> is a method. Keep its chunks smaller, or pass
+<code class="docutils literal notranslate"><span class="pre">keep_result=False</span></code> (<a class="reference internal" href="../apps/per-file-results.html#per-file-results-only"><span class="std std-ref">Do without the combined result</span></a>): an embedding of BirdNET 3.0
+takes 6,400 bytes per segment in the combined result, against 35 for a prediction
+with <code class="docutils literal notranslate"><span class="pre">top_k=5</span></code> (<a class="reference internal" href="../deployment/performance.html#performance-result"><span class="std std-ref">Estimate the memory of the result</span></a>).</p>
 </section>
 </section>
 
