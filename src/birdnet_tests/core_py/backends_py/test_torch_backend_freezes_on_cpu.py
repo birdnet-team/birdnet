@@ -3,11 +3,13 @@
 The acoustic 3.0 export runs its batch normalizations as passes of their own
 and its classification layer five times a call. Frozen for a CPU it does
 neither, with scores that differ by float noise. On a GPU, and for the small
-geo model, the module runs as it was exported.
+geo model, the module runs as it was exported, and so does one that cannot be
+frozen.
 """
 
 from __future__ import annotations
 
+import logging
 import warnings
 from pathlib import Path
 from types import SimpleNamespace
@@ -133,3 +135,36 @@ def test_freezing_adds_no_warning_to_those_of_loading(tmp_path: Path) -> None:
     return [str(warning.message) for warning in caught]
 
   assert warnings_of(freeze=True) == warnings_of(freeze=False)
+
+
+def test_a_module_that_cannot_be_frozen_runs_as_loaded(
+  tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+  """Freezing only makes a module faster, so failing at it costs no load."""
+  ensure_torch_or_skip()
+  import torch
+
+  path, batch, expected = _saved_module(tmp_path)
+
+  def cannot_freeze(module: Any) -> Any:  # noqa: ANN401
+    raise RuntimeError("this module cannot be frozen")
+
+  monkeypatch.setattr(torch.jit, "freeze", cannot_freeze)
+  # Before pytest 9.1 caplog saw only records that reached the root logger,
+  # which the package logger does not pass on; from 9.1 on it sees them twice.
+  monkeypatch.setattr(logging.getLogger("birdnet"), "propagate", True)
+  with caplog.at_level(logging.WARNING, logger="birdnet"):
+    module = backends.load_torch_model(path, torch.device("cpu"), freeze=True)
+
+  assert _has_batch_norm(module)
+  with torch.inference_mode():
+    assert torch.equal(module(batch), expected)
+  warned = {
+    (record.levelno, record.getMessage())
+    for record in caplog.records
+    if "could not be frozen" in record.getMessage()
+  }
+  assert len(warned) == 1
+  ((level, message),) = warned
+  assert level == logging.WARNING
+  assert "this module cannot be frozen" in message

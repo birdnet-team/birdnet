@@ -397,8 +397,11 @@ The causes, on main:
 
 Scores against main, 4 files of 200 segments, every class: at most 8.6e-6
 (largest score 0.891), embeddings 1.1e-5, the top class the same in every
-segment. On the branch every batch size and worker count gives the same bytes;
-on main they differ by up to 1.4e-6.
+segment. On the branch the five configurations compared give the same bytes,
+since every segment runs alone on one thread there; on main they differ by up to
+1.4e-6. A batch of one row on a worker with several threads runs on all of them
+and differs from a one-thread run by up to 8.3e-7 in scores and 1.0e-6 in
+embeddings, on main as well.
 
 Two other machines ran a script of their own (`pt_cpu_check.py`: the same two
 trees, the branch at 73c1eff, 6 files unless named, the trees in the order

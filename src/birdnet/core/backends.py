@@ -565,11 +565,11 @@ class TorchBackend(Backend, ABC):
     """The pool that runs every row of a batch on a thread of its own.
 
     A worker with several threads spends them inside the operators of one call,
-    which loses to as many calls of one row each: for the acoustic 3.0 model on
-    12 cores, 26 segments per second at batch size 16 against 50 with 12
-    one-row calls at a time (torch 2.15), and 16 against 18 at batch size 2.
-    PyTorch counts the threads of an operator per calling thread, so a call of
-    one row keeps the worker's threads.
+    which loses to as many calls of one row each: the frozen acoustic 3.0 model
+    with 12 threads ran 50 segments per second against 26 at batch size 16 and
+    28 against 26 at batch size 3, but 20 against 21 at batch size 2 (torch
+    2.15). PyTorch counts the threads of an operator per calling thread, so a
+    call of one row keeps the worker's threads.
     """
     if self._row_pool is None:
       import torch
@@ -1603,7 +1603,14 @@ def load_torch_model(
     with warnings.catch_warnings():
       # PyTorch announces the end of TorchScript with every call.
       warnings.filterwarnings("ignore", message=r".*torch\.jit\.freeze.*")
-      model = torch.jit.freeze(model)
+      try:
+        model = torch.jit.freeze(model)
+      except Exception as e:
+        # Freezing only makes a module faster; one it fails on runs as loaded.
+        get_logger_for_package(__name__).warning(
+          f"Model '{model_path.absolute()}' could not be frozen and runs as "
+          f"exported: {e}"
+        )
   end = time.perf_counter()
 
   logger = get_logger_for_package(__name__)
