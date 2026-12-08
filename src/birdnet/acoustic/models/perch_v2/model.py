@@ -113,6 +113,7 @@ class AcousticModelPerchV2(AcousticModelBase):
     device: str | list[str] = "CPU",
     max_n_files: int = 65_536,  # Limit to avoid excessive memory usage
     on_file_complete: Callable[[AcousticFileEncodingResult], None] | None = None,
+    keep_result: bool = True,
   ) -> AcousticEncodingSession:
     """Create an encoding session that keeps its processes running across analyses.
 
@@ -204,6 +205,12 @@ class AcousticModelPerchV2(AcousticModelBase):
         session; ``run`` returns only after the last call has returned, and a callback
         that raises an :exc:`Exception` cancels the run. File inputs only: with it set,
         ``run_arrays`` raises a :exc:`RuntimeError`.
+      keep_result: Whether the result of ``run`` holds the segments of every file.
+        ``False`` needs ``on_file_complete``: the segments of a file then exist only in
+        the result its call receives, and ``run`` returns a result that names the
+        files, their durations and the unprocessable ones but has no segments. The
+        run then holds the files in progress in memory, where it otherwise holds
+        every file, each padded to the longest.
 
     Returns:
       The session, not started yet.
@@ -239,6 +246,7 @@ class AcousticModelPerchV2(AcousticModelBase):
       device=device,
       max_n_files=max_n_files,
       on_file_complete=on_file_complete,
+      keep_result=keep_result,
     )
 
   def predict_session(
@@ -267,6 +275,7 @@ class AcousticModelPerchV2(AcousticModelBase):
     device: str | list[str] = "CPU",
     max_n_files: int = 65_536,  # Limit to avoid excessive memory usage
     on_file_complete: Callable[[AcousticFilePredictionResult], None] | None = None,
+    keep_result: bool = True,
   ) -> AcousticPredictionSession:
     """Create a prediction session that keeps its processes running across analyses.
 
@@ -401,6 +410,12 @@ class AcousticModelPerchV2(AcousticModelBase):
         session; ``run`` returns only after the last call has returned, and a callback
         that raises an :exc:`Exception` cancels the run. File inputs only: with it set,
         ``run_arrays`` raises a :exc:`RuntimeError`.
+      keep_result: Whether the result of ``run`` holds the segments of every file.
+        ``False`` needs ``on_file_complete``: the segments of a file then exist only in
+        the result its call receives, and ``run`` returns a result that names the
+        files, their durations and the unprocessable ones but has no segments. The
+        run then holds the files in progress in memory, where it otherwise holds
+        every file, each padded to the longest.
 
     Returns:
       The session, not started yet.
@@ -442,6 +457,7 @@ class AcousticModelPerchV2(AcousticModelBase):
       device=device,
       max_n_files=max_n_files,
       on_file_complete=on_file_complete,
+      keep_result=keep_result,
     )
 
   def encode(
@@ -463,6 +479,7 @@ class AcousticModelPerchV2(AcousticModelBase):
     progress_callback: Callable[[AcousticProgressStats], None] | None = None,
     device: str | list[str] = "CPU",
     on_file_complete: Callable[[AcousticFileEncodingResult], None] | None = None,
+    keep_result: bool = True,
   ) -> AcousticFileEncodingResult:
     """Compute the embeddings of every segment of audio files.
 
@@ -553,6 +570,12 @@ class AcousticModelPerchV2(AcousticModelBase):
         process with a copy of the ``contextvars`` of the thread that starts the
         session; the method returns only after the last call has returned, and a
         callback that raises an :exc:`Exception` cancels the run.
+      keep_result: Whether the returned result holds the segments of every file.
+        ``False`` needs ``on_file_complete``: the segments of a file then exist only in
+        the result its call receives, and the returned result names the files, their
+        durations and the unprocessable ones but has no segments. The run then holds
+        the files in progress in memory, where it otherwise holds every file, each
+        padded to the longest.
 
     Returns:
       One embedding of ``get_embeddings_dim()`` values per segment of every file; the
@@ -587,6 +610,7 @@ class AcousticModelPerchV2(AcousticModelBase):
       device=device,
       progress_callback=progress_callback,
       on_file_complete=on_file_complete,
+      keep_result=keep_result,
     ) as session:
       return session.run(input_files)
 
@@ -755,6 +779,7 @@ class AcousticModelPerchV2(AcousticModelBase):
     show_stats: Literal["minimal", "progress", "benchmark"] | None = None,
     progress_callback: Callable[[AcousticProgressStats], None] | None = None,
     on_file_complete: Callable[[AcousticFilePredictionResult], None] | None = None,
+    keep_result: bool = True,
   ) -> AcousticFilePredictionResult:
     """Analyze audio files and return the best-scoring classes of each segment.
 
@@ -888,6 +913,12 @@ class AcousticModelPerchV2(AcousticModelBase):
         process with a copy of the ``contextvars`` of the thread that starts the
         session; the method returns only after the last call has returned, and a
         callback that raises an :exc:`Exception` cancels the run.
+      keep_result: Whether the returned result holds the segments of every file.
+        ``False`` needs ``on_file_complete``: the segments of a file then exist only in
+        the result its call receives, and the returned result names the files, their
+        durations and the unprocessable ones but has no segments. The run then holds
+        the files in progress in memory, where it otherwise holds every file, each
+        padded to the longest.
 
     Returns:
       For every file and segment, up to ``top_k`` classes with their values, logits by
@@ -929,6 +960,7 @@ class AcousticModelPerchV2(AcousticModelBase):
       max_n_files=max_n_files,
       device=device,
       on_file_complete=on_file_complete,
+      keep_result=keep_result,
     ) as session:
       return session.run(input_files)
 

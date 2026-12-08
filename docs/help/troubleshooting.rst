@@ -268,9 +268,15 @@ Creating a session
        :errmsg:`sigmoid sensitivity must be`, :errmsg:`bandpass frequencies must be`,
        :errmsg:`max_audio_duration_min must be`, :errmsg:`max_n_files must be`,
        :errmsg:`confidence threshold must be`, :errmsg:`custom species list must`,
-       :errmsg:`half_precision must be`, :errmsg:`on_file_complete must be callable`
+       :errmsg:`half_precision must be`, :errmsg:`on_file_complete must be callable`,
+       :errmsg:`keep_result must be a bool`
      - An argument of the wrong type, or outside the range the message names.
      - Pass a value of that type in that range (:ref:`acoustic-models-parameters`).
+   * - :exc:`ValueError`
+     - :errmsg:`keep_result=False needs on_file_complete`
+     - ``keep_result=False`` without a callback that receives the results.
+     - Pass ``on_file_complete``, or keep the result
+       (:ref:`per-file-results-only`).
    * - :exc:`ValueError`
      - :errmsg:`is not supported by the '…' backend of this model`
      - ``segment_size_s`` other than 3 s on BirdNET 3.0 ``pb`` or a fixed-input TFLite

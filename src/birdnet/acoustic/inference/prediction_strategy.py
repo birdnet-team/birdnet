@@ -45,6 +45,7 @@ class PredictionStrategy(
     specific_config: PredictionConfig,
     resources: PipelineResources,
     n_inputs: int,
+    n_segments: int | None = None,
   ) -> AcousticPredictionTensor:
     return AcousticPredictionTensor(
       session_id,
@@ -55,7 +56,7 @@ class PredictionStrategy(
       half_precision=config.processing_conf.half_precision,
       segment_indices_dtype=resources.ring_buffer_resources.rf_segment_indices.dtype,
       input_indices_dtype=resources.ring_buffer_resources.rf_file_indices.dtype,
-      max_segment_index=resources.analyzer_resources.max_segment_idx_ptr,
+      max_segment_index=self._max_segment_index(resources, n_segments),
     )
 
   def get_top_k(

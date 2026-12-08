@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import ctypes
 import os
 from abc import ABC, abstractmethod
 from pathlib import Path
@@ -34,6 +35,7 @@ from birdnet.globals import (
   NA,
 )
 from birdnet.utils.audio_files import get_file_formats
+from birdnet.utils.dtypes import UIntCType
 
 
 class InferenceStrategyBase(Generic[ResultType, ConfigType, TensorType], ABC):
@@ -45,7 +47,21 @@ class InferenceStrategyBase(Generic[ResultType, ConfigType, TensorType], ABC):
     specific_config: ConfigType,
     resources: PipelineResources,
     n_inputs: int,
-  ) -> TensorType: ...
+    n_segments: int | None = None,
+  ) -> TensorType:
+    """Create the tensor of a run's results.
+
+    It starts with ``n_segments`` segments per input, or without the argument
+    with those of the longest input found so far.
+    """
+
+  @staticmethod
+  def _max_segment_index(
+    resources: PipelineResources, n_segments: int | None
+  ) -> UIntCType:
+    if n_segments is None:
+      return resources.analyzer_resources.max_segment_idx_ptr
+    return ctypes.c_uint64(max(0, n_segments - 1))
 
   @abstractmethod
   def create_workers(

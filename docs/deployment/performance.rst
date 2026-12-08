@@ -158,13 +158,15 @@ duration; and each export builds a table beside the arrays.
 :attr:`~birdnet.AcousticPredictionResultBase.memory_size_MiB` reports the size of a
 finished result. To keep it small:
 
+* Save each file in ``on_file_complete`` and pass ``keep_result=False``: the run
+  then builds no combined result (:ref:`per-file-results-only`).
 * Pass the inputs to one session in chunks, save each result and ``del`` it before the
   next run, as ``analyze.py`` of :ref:`the cluster guide <clusters-job>` does.
 * Group recordings by duration, keep ``top_k`` small, or set ``half_precision=True``,
   which also changes the values (:ref:`choose-a-model-precision`).
 
-``on_file_complete`` does not make the result smaller: each file's result is a copy on
-top of it (:doc:`/apps/per-file-results`).
+``on_file_complete`` alone does not make the result smaller: each file's result is a
+copy on top of it (:doc:`/apps/per-file-results`).
 
 .. _performance-batch-size:
 

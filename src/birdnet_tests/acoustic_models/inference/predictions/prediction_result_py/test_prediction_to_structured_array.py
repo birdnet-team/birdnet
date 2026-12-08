@@ -157,6 +157,18 @@ def test_single_prediction() -> None:
   assert structured[0]["confidence"] >= 0
 
 
+def test_rows_of_one_input_or_one_species_share_one_string() -> None:
+  result = create_file_prediction_result(
+    n_files=2, duration_s=9, top_k=3, segment_duration_s=3.0, overlap_duration_s=0.0
+  )
+
+  structured = result.to_structured_array()
+
+  for field in ("input", "species_name"):
+    values = structured[field]
+    assert len({id(value) for value in values}) == len(set(values)) < len(values)
+
+
 def test_unprocessable_returns_empty() -> None:
   result = create_file_prediction_result(
     n_files=1,

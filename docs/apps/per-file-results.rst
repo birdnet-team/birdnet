@@ -49,6 +49,35 @@ value.
 
 .. versionadded:: 1.0.0
 
+.. _per-file-results-only:
+
+Do without the combined result
+------------------------------
+
+Pass ``keep_result=False`` with ``on_file_complete`` when the calls save all you
+need. The segments of a file then exist only in the result its call receives:
+
+.. code-block:: python
+
+   result = model.predict("recordings", on_file_complete=save, keep_result=False)
+   print(result.n_inputs, "files,", result.max_n_segments, "segments")
+
+.. code-block:: text
+
+   site-a.wav 40 segments
+   site-b.wav 40 segments
+   2 files, 0 segments
+
+The returned result still names the files, their durations and the unprocessable
+ones, and its exports have no rows. The run holds the files in progress in memory,
+where it otherwise holds every file, each as long as the longest one
+(:ref:`performance-result`). Without ``on_file_complete`` it raises a
+:exc:`ValueError` (:errmsg:`keep_result=False needs on_file_complete`).
+A run still takes no more files than ``max_n_files``
+(:ref:`acoustic-models-parameters`).
+
+.. versionadded:: next
+
 .. _per-file-results-when:
 
 When and where it runs
@@ -63,7 +92,7 @@ When and where it runs
   every call has returned, so a slow callback delays the return.
 * **Without holding up the run.** While the callback is slower than the files finish,
   the results waiting for it pile up in your process, on top of the combined result
-  (:ref:`performance-result`).
+  if the run keeps one (:ref:`performance-result`).
 
 Import pyarrow on the main thread before a callback writes Parquet or Arrow: a first
 import on a callback thread can crash the process later.
@@ -87,8 +116,7 @@ What it does not do
 -------------------
 
 * **It does not make the result smaller.** The run still returns the combined result of
-  all its files. To bound the memory, pass the files to one session in chunks
-  (:ref:`performance-result`).
+  all its files, unless you pass ``keep_result=False`` (:ref:`per-file-results-only`).
 * **It does not resume a run.** Skipping the files your callback saved is up to your
   script (:ref:`large-datasets-resume`).
 * **It does not take arrays.** ``predict_arrays`` and ``encode_arrays`` have no
