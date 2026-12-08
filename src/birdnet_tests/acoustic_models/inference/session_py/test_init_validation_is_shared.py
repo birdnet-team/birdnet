@@ -54,6 +54,9 @@ def _on_file(result: object) -> None:
       # The fake sessions default to two workers.
       ("device", ["CPU"], ValueError, r"length of device list \(1\) must match"),
       ("on_file_complete", 42, TypeError, r"on_file_complete must be callable"),
+      ("keep_result", 0, TypeError, r"keep_result must be a bool"),
+      # The fake sessions default to no on_file_complete.
+      ("keep_result", False, ValueError, r"keep_result=False needs on_file_complete"),
     ]
   ],
 )
@@ -86,6 +89,7 @@ def test_shared_arguments_land_where_they_belong(tmp_path: Path) -> None:
     "show_stats": "benchmark",
     "progress_callback": _progress,
     "on_file_complete": _on_file,
+    "keep_result": False,
   }
   predict = fake_predict_session(tmp_path, **shared)  # type: ignore[arg-type]
   encode = fake_encode_session(tmp_path, **shared)  # type: ignore[arg-type]
@@ -121,6 +125,7 @@ def test_shared_arguments_land_where_they_belong(tmp_path: Path) -> None:
       show_stats="benchmark",
       progress_callback=_progress,
       file_completion_callback=_on_file,
+      keep_result=False,
     ),
   )
   assert predict._conf == expected

@@ -6,6 +6,7 @@ from abc import ABC
 from collections.abc import Callable, Collection, Iterable
 from contextlib import AbstractContextManager
 from dataclasses import replace
+from functools import partial
 from pathlib import Path
 from typing import Any, Generic, Literal, Self, cast
 
@@ -48,6 +49,7 @@ from birdnet.acoustic.inference.core.prediction.prediction_result import (
 from birdnet.acoustic.inference.core.prediction.prediction_tensor import (
   AcousticPredictionTensor,
 )
+from birdnet.acoustic.inference.core.tensor import AcousticPerFileTensor
 from birdnet.acoustic.inference.encoding_strategy import (
   EncodingStrategy,
 )
@@ -177,6 +179,7 @@ class AcousticSessionBase(
     device: str | list[str],
     max_n_files: int,
     on_file_complete: Callable[[Any], None] | None,
+    keep_result: bool,
   ) -> InferenceConfig:
     assert len(species_list) > 0
     assert model_path.exists()
@@ -187,6 +190,13 @@ class AcousticSessionBase(
 
     if on_file_complete is not None and not callable(on_file_complete):
       raise TypeError("on_file_complete must be callable")
+    if not isinstance(keep_result, bool):
+      raise TypeError("keep_result must be a bool")
+    if not keep_result and on_file_complete is None:
+      raise ValueError(
+        "keep_result=False needs on_file_complete: without it nothing would "
+        "receive the results of the run."
+      )
 
     n_producers = ProcessingConfig.validate_n_producers(n_producers)
     if batch_size is not None:
@@ -282,6 +292,7 @@ class AcousticSessionBase(
         show_stats=show_stats,
         progress_callback=progress_callback,
         file_completion_callback=on_file_complete,
+        keep_result=keep_result,
       ),
       start_method=start_method,
     )
@@ -385,16 +396,13 @@ class AcousticSessionBase(
     self._logger.info(f"Got {len(inputs)} inputs for analysis.")
     self._process_manager.start_processing(inputs)
 
-    result_tensor = self._strategy.create_tensor(
-      self._session_id,
-      self._conf,
-      self._specific_config,
-      self._resources,
-      len(inputs),
-    )
+    per_file_only = completion_active and not self._conf.output_conf.keep_result
+    result_tensor = None if per_file_only else self._tensor(len(inputs))
 
     rows_received = self._process_manager.run_consumer(
-      result_tensor,
+      AcousticPerFileTensor(partial(self._tensor, 1), len(inputs))
+      if result_tensor is None
+      else result_tensor,
       cast(list[Path], inputs) if inputs_are_files else None,
       completion_active=completion_active,
     )
@@ -455,6 +463,8 @@ class AcousticSessionBase(
         )[0]
       )
 
+    if result_tensor is None:
+      result_tensor = self._tensor(len(inputs), n_segments=0)
     result_tensor.set_unprocessable_inputs(
       self._resources.producer_resources.unprocessed_inputs
     )
@@ -482,6 +492,16 @@ class AcousticSessionBase(
     self._resources.processing_resources.increment_run_nr()
 
     return result
+
+  def _tensor(self, n_inputs: int, n_segments: int | None = None) -> TensorType:
+    return self._strategy.create_tensor(
+      self._session_id,
+      self._conf,
+      self._specific_config,
+      self._resources,
+      n_inputs,
+      n_segments=n_segments,
+    )
 
   def _raise_if_cancelled(self) -> None:
     if not self._resources.processing_resources.cancel_event.is_set():
@@ -674,6 +694,7 @@ class AcousticEncodingSession(
     device: str | list[str],
     max_n_files: int,  # Limit to avoid excessive memory usage
     on_file_complete: Callable[[AcousticFileEncodingResult], None] | None = None,
+    keep_result: bool = True,
   ) -> None:
     conf = self._build_config(
       species_list=species_list,
@@ -701,6 +722,7 @@ class AcousticEncodingSession(
       device=device,
       max_n_files=max_n_files,
       on_file_complete=on_file_complete,
+      keep_result=keep_result,
     )
 
     assert model_emb_dim > 0
@@ -733,7 +755,9 @@ class AcousticEncodingSession(
       The embedding of every segment of every file, one row per file. The rows
       follow the files' sorted absolute paths, not the order given, and the same
       path given twice counts once. A file that cannot be opened as audio does not
-      fail the run: the result marks it as unprocessable.
+      fail the run: the result marks it as unprocessable. In a session with
+      ``keep_result=False`` the result has no segments: the embeddings went to
+      ``on_file_complete``.
 
     Raises:
       ValueError: A path does not exist, a file has no supported audio suffix, no
@@ -873,6 +897,7 @@ class AcousticPredictionSession(
     device: str | list[str],
     max_n_files: int,
     on_file_complete: Callable[[AcousticFilePredictionResult], None] | None = None,
+    keep_result: bool = True,
   ) -> None:
     conf = self._build_config(
       species_list=species_list,
@@ -900,6 +925,7 @@ class AcousticPredictionSession(
       device=device,
       max_n_files=max_n_files,
       on_file_complete=on_file_complete,
+      keep_result=keep_result,
     )
 
     if top_k is not None:
@@ -966,7 +992,9 @@ class AcousticPredictionSession(
       Perch v2, as the session's ``top_k``, thresholds and species list select them,
       one row per file. The rows follow the files' sorted absolute paths, not the
       order given, and the same path given twice counts once. A file that cannot be
-      opened as audio does not fail the run: the result marks it as unprocessable.
+      opened as audio does not fail the run: the result marks it as unprocessable. In
+      a session with ``keep_result=False`` the result has no segments: the values
+      went to ``on_file_complete``.
 
     Raises:
       ValueError: A path does not exist, a file has no supported audio suffix, no

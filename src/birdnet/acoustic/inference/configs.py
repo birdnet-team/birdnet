@@ -325,6 +325,8 @@ class OutputConfig:
   # ``AcousticFilePredictionResult`` for predictions,
   # ``AcousticFileEncodingResult`` for encodings.
   file_completion_callback: Callable[[Any], None] | None = None
+  # Whether a run with the callback also returns the segments of every file.
+  keep_result: bool = True
 
   @classmethod
   def validate_show_stats(

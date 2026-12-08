@@ -1,4 +1,4 @@
-"""Every model class forwards ``on_file_complete`` to its sessions, predict and encode.
+"""Every model class forwards ``on_file_complete`` and ``keep_result`` to its sessions.
 
 The callback's behaviour is pinned on the fake backend in
 ``test_on_file_complete_predict.py`` and ``test_on_file_complete_encode.py``; one
@@ -95,6 +95,35 @@ def test_predict_session_fires_once_per_file(
     short,
     long,
     ("species_probs", "species_ids", "species_masked"),
+  )
+
+
+@pytest.mark.parametrize(
+  ("method", "array"),
+  [
+    ("predict", "species_probs"),
+    ("predict_session", "species_probs"),
+    ("encode", "embeddings"),
+    ("encode_session", "embeddings"),
+  ],
+)
+def test_keep_result_false_reaches_the_run(
+  model: AcousticModelBase, tmp_path: Path, method: str, array: str
+) -> None:
+  short, long = _files(model, tmp_path)
+  collector: FileResultCollector = FileResultCollector()
+  options = {"n_workers": 1, "on_file_complete": collector, "keep_result": False}
+
+  if method.endswith("_session"):
+    with getattr(model, method)(**options) as session:
+      returned = session.run([str(short), str(long)])
+  else:
+    returned = getattr(model, method)([str(short), str(long)], **options)
+
+  assert getattr(returned, array).shape[:2] == (2, 0)
+  assert getattr(collector.results[str(long.absolute())], array).shape[:2] == (
+    1,
+    _LONG_SEGMENTS,
   )
 
 

@@ -114,7 +114,8 @@ per recording into ``results/detections/``:
 
 * **One session, chunked runs.** The workers load the model once per ``with`` block,
   and each :meth:`~birdnet.AcousticPredictionSession.run` takes one chunk. The chunk
-  size bounds the combined result that a run builds in your process.
+  size bounds the combined result that a run builds in your process; with
+  ``keep_result=False`` a run builds none (:ref:`per-file-results-only`).
 * **One file per recording.** ``on_file_complete`` passes ``save`` the result of each
   recording as soon as it is analyzed (:ref:`per-file-results-contents`). ``save``
   writes under a hidden name and renames the file once it is complete.
@@ -199,6 +200,7 @@ Extract embeddings instead
 --------------------------
 
 An :meth:`~birdnet.AcousticModelV3_0.encode_session` takes ``on_file_complete`` too;
-on its results ``unprocessable_inputs()`` is a method. Keep its chunks smaller: an
-embedding of BirdNET 3.0 takes 6,400 bytes per segment in the combined result, against
-35 for a prediction with ``top_k=5`` (:ref:`performance-result`).
+on its results ``unprocessable_inputs()`` is a method. Keep its chunks smaller, or pass
+``keep_result=False`` (:ref:`per-file-results-only`): an embedding of BirdNET 3.0
+takes 6,400 bytes per segment in the combined result, against 35 for a prediction
+with ``top_k=5`` (:ref:`performance-result`).
