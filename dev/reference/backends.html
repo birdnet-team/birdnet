@@ -575,7 +575,12 @@ BirdNET 3.0: 1, or
 thread, from the first batch that has a segment for every thread</p></td>
 <td><p>the whole batch, filled up to the largest batch so far</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pt</span></code>, <code class="docutils literal notranslate"><span class="pre">pb</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pt</span></code></p></td>
+<td><p>with one thread, one segment at a time; with several, one segment on each
+thread</p></td>
+<td><p>the whole batch</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pb</span></code></p></td>
 <td><p>the whole batch</p></td>
 <td><p>the whole batch</p></td>
 </tr>
@@ -595,7 +600,8 @@ a time on the CPU, and <code class="docutils literal notranslate"><span class="p
 <div class="versionchanged">
 <p><span class="versionmodified changed">Changed in the development version</span> The BirdNET 3.0 methods default to <code class="docutils literal notranslate"><span class="pre">batch_size=None</span></code>, and an <code class="docutils literal notranslate"><span class="pre">onnx</span></code> worker with
 several threads runs the segments of a batch in parallel, where it ran the batch as
-one.</p>
+one. So does a <code class="docutils literal notranslate"><span class="pre">pt</span></code> worker on the CPU, and one with a single thread runs them one
+at a time.</p>
 </div>
 </section>
 </section>
