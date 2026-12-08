@@ -400,6 +400,33 @@ Scores against main, 4 files of 200 segments, every class: at most 8.6e-6
 segment. On the branch every batch size and worker count gives the same bytes;
 on main they differ by up to 1.4e-6.
 
+Two other machines ran a script of their own (`pt_cpu_check.py`: the same two
+trees, the branch at 73c1eff, 6 files unless named, the trees in the order
+main, branch, branch, main; seg/s of both passes, MiB of the largest worker):
+
+- **Windows 11 laptop, Core Ultra 7 155U** (12 cores, 15 W), torch 2.11.0. The
+  default worker count is level: 21.2/18.9 against 19.1/19.5 at batch 1,
+  19.5/20.2 against 20.0/19.8 at 16, and at 64 with 12 files 20.1/18.5 (6
+  workers) against 18.7/19.3 (12). With a fixed count the branch is faster at
+  batch 16, 17.3 → 20.2 with 4 workers and 13.4 → 17.5 with one, and 5 % slower
+  at batch 64 with 6 workers of two threads (22.8/20.2 against 21.4/19.3); the
+  laptop slowed by 10 % over that run. A worker holds 617 to 813 MiB against
+  651 to 1694 on main. Main's plan was not too low here: 856 MiB held at batch
+  16 against 946 planned. Freezing alone (batch 1) gains nothing here.
+- **MacBook Air M1**, 8 GiB, macOS 15.1, torch 2.13.0, with other programs
+  running. Main does not finish a session at batch 16 or more: from 16 rows a
+  convolution takes NNPACK's path (`_nnpack_spatial_convolution`), and one call
+  of 16 rows took 832 s with torch's 4 threads and 28.5 s with one, against
+  1.6 s for 15 rows or with NNPACK turned off, in 3.5 GB per process. The branch
+  never calls the model with more than one row in a session. Where main runs it
+  is slower: batch 1, 3 workers 12.7 against 14.3/14.8; batch 15, 2 workers
+  15.7/16.1 against 20.4/20.7; one worker 12.8/12.9 against 19.3/20.1. The
+  branch runs 19.5 to 20.4 seg/s at batch 16 and 64, 590 to 650 MiB of
+  physical footprint per worker against 700 to 840 for main at batch 15.
+
+Scores against main: up to 5.2e-6 on Windows and 7.3e-6 on the Mac, the top
+class the same in every segment.
+
 ### Not done, with the numbers that argue for it
 
 - **One process, many inference threads, for `onnx` on a CPU by default.** One
@@ -436,7 +463,7 @@ on main they differ by up to 1.4e-6.
   FLAC or MP3. `n_producers` stays 1 unless the caller raises it; nothing
   detects a starved GPU.
 - **`pt` against ONNX Runtime on a CPU.** Frozen, with a segment per call, 12
-  workers run 44 seg/s against 72 (section below). Adding `channels_last` on top
+  workers run 44 seg/s against 72 (section above). Adding `channels_last` on top
   of the freeze gave 51 instead of 47 with eight one-thread processes; not
   adopted, scores not compared.
 - **TensorRT** for `onnx` on NVIDIA cards, and anything on DirectML: unmeasured.
