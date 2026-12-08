@@ -139,3 +139,28 @@ def test_v3_0_onnx_rows_of_a_batch_in_parallel_keep_their_scores_and_order() -> 
   assert_prediction_result_is_close(
     res, onnx_fp32_prediction(), max_abs_diff=_ROW_PARALLEL_MAX_ABS_DIFF
   )
+
+
+@pytest.mark.no_tf
+def test_v3_0_pt_rows_of_a_batch_in_parallel_keep_their_scores_and_order() -> None:
+  """A worker with two or three threads gets all three segments as one batch.
+
+  It runs them in parallel, a row on each thread (on a single core: one by
+  one), where the reference ran each segment as a batch of its own. Every
+  segment of the file scores differently, so rows handed back in another order
+  would show.
+  """
+  n_cores = psutil.cpu_count(logical=False) or 1
+  model = load_v3_0("pt")
+
+  with model.predict_session(
+    n_workers=math.ceil(n_cores / 3),
+    batch_size=3,
+    top_k=None,
+    default_confidence_threshold=-float("inf"),
+  ) as session:
+    res = session.run(TEST_FILE_SHORT)
+
+  assert_prediction_result_is_close(
+    res, _predict(model), max_abs_diff=_ROW_PARALLEL_MAX_ABS_DIFF
+  )

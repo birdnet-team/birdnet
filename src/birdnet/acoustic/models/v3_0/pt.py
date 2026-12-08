@@ -67,6 +67,16 @@ class AcousticPTBackendFP32V3_0(TorchBackend, VersionedAcousticBackendProtocol):
     return MODEL_PRECISION_FP32
 
   @classmethod
+  def freezes_on_cpu(cls) -> bool:
+    """Frozen, the export runs its 110 batch normalizations inside the
+    convolutions and its 60 MB classification layer once instead of five times.
+
+    Eight one-thread processes ran 38 segments per second as exported and 47
+    frozen (torch 2.15, 12 cores); freezing takes 0.2 s of a load.
+    """
+    return True
+
+  @classmethod
   def applies_sigmoid(cls) -> bool:
     # The TorchScript export applies the activation itself (prediction_needs_sigmoid
     # is False), so its output is a score like that of every other V3.0 export.

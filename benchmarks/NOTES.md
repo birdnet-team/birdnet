@@ -342,6 +342,94 @@ XNNPACK was checked on TensorFlow
 2.20 and 2.21 and on LiteRT 2.0.2 and 2.4; TensorFlow 2.12 and 2.16 do not apply
 it to these files and run as before.
 
+### `pt` on a CPU
+
+Measured 2026-12-07 with the acoustic 3.0 model (329 MiB file), PyTorch 2.15.0,
+Python 3.13, glibc 2.35, corpus `wav48k_240x10min`. `main` is c1a2200, whose
+library is that of b06544b; `branch` is `pt-cpu-backend`. seg/s and MiB of the
+largest worker (anonymous resident set) from `mem184/run2.sh`, 24 files.
+
+| workers | batch | main seg/s | branch seg/s | main MiB | branch MiB |
+|---|---|---|---|---|---|
+| left to the library | 1 | 34.7 (12) | 43.9 (12) | 733 | 730 |
+| left to the library | 16 | 31.7 (12) | 43.7 (12) | 1323 | 730 |
+| left to the library | 64 | 32.3 (11) | 44.2 (12) | 1705 | 730 |
+| left to the library | 256 | 31.2 (4) | 43.1 (12) | 3165 | 754 |
+| 4, one thread each | 1 | 28.4 | 32.5 | 730 | 725 |
+| 4, one thread each | 16 | 26.8 | 32.5 | 1324 | 728 |
+| 4, one thread each | 64 | 21.5 | 32.0 | 1861 | 725 |
+| 4, one thread each | 256 | 17.1 | 27.6 | 3121 | 756 |
+| 4, three threads each | 1 | 29.9 | 37.2 | 739 | 716 |
+| 4, three threads each | 16 | 35.5 | 44.9 | 1295 | 780 |
+| 4, three threads each | 64 | 31.4 | 45.1 | 1770 | 813 |
+| 4, three threads each | 256 | 28.5 | 44.7 | 3152 | 864 |
+| 1, 12 threads | 16 | 24.4 | 46.3 | 1210 | 1005 |
+
+In brackets the workers the library started; batch 64 ran under a limit of
+21 GiB. The four workers at batch 256 run 19 batches, so the last ones run
+alone. `bench_birdnet.py` legs (passes of 25 s, 60 s at batch 256) agree:
+34.8/31.9/27.4/28.7 seg/s on main, 43.5/43.6/44.5/46.2 on the branch.
+
+Under a memory limit, workers left to the library: at batch 16 and 8 GiB main
+started 7 workers, planned at 946 MiB, and one was killed (exit -9); the branch
+started 9 at 742 and finished (45.2 seg/s). At batch 32 and 6 GiB 4 against 6
+workers (32.9 and 44.4 seg/s), at batch 64 and 8 GiB 4 against 8 (31.7 and
+45.6).
+
+The causes, on main:
+
+- A call keeps the activations of all its rows: 593 MiB over the loaded model
+  at batch 16, 2349 at 256, with one thread. glibc keeps freed blocks under
+  32 MiB in the heap, 368 MiB at batch 16 (`malloc_trim` returns them). The
+  thread count hardly changes it.
+- Tensors over 32 MiB are fresh mappings that the kernel fills with zeros at
+  every call: on one thread 107 ms per segment at batch 1 and 161 at 256, of
+  which kernel time 1 and 67 ms, page faults per segment 1,346 and 77,086.
+- The exported module moves 148 MiB of tensors per segment (110 separate batch
+  normalizations, five calls of its 60 MB classification layer), and memory
+  bandwidth is the limit with many workers: one process took 112 ms per segment
+  alone, 125 beside seven that only compute and 425 beside seven that only
+  copy memory. `torch.jit.freeze` folds the normalizations and calls the layer
+  once (81 MiB per segment): eight one-thread processes 38 → 47 seg/s, one
+  alone 111 → 101 ms per segment, ONNX Runtime 81.
+- With several threads one worker ran 26 seg/s at batch 16 as one call and 50
+  with a pool of one-thread calls (frozen).
+
+Scores against main, 4 files of 200 segments, every class: at most 8.6e-6
+(largest score 0.891), embeddings 1.1e-5, the top class the same in every
+segment. On the branch the five configurations compared give the same bytes,
+since every segment runs alone on one thread there; on main they differ by up to
+1.4e-6. A batch of one row on a worker with several threads runs on all of them
+and differs from a one-thread run by up to 8.3e-7 in scores and 1.0e-6 in
+embeddings, on main as well.
+
+Two other machines ran a script of their own (`pt_cpu_check.py`: the same two
+trees, the branch at 73c1eff, 6 files unless named, the trees in the order
+main, branch, branch, main; seg/s of both passes, MiB of the largest worker):
+
+- **Windows 11 laptop, Core Ultra 7 155U** (12 cores, 15 W), torch 2.11.0. The
+  default worker count is level: 21.2/18.9 against 19.1/19.5 at batch 1,
+  19.5/20.2 against 20.0/19.8 at 16, and at 64 with 12 files 20.1/18.5 (6
+  workers) against 18.7/19.3 (12). With a fixed count the branch is faster at
+  batch 16, 17.3 → 20.2 with 4 workers and 13.4 → 17.5 with one, and 5 % slower
+  at batch 64 with 6 workers of two threads (22.8/20.2 against 21.4/19.3); the
+  laptop slowed by 10 % over that run. A worker holds 617 to 813 MiB against
+  651 to 1694 on main. Main's plan was not too low here: 856 MiB held at batch
+  16 against 946 planned. Freezing alone (batch 1) gains nothing here.
+- **MacBook Air M1**, 8 GiB, macOS 15.1, torch 2.13.0, with other programs
+  running. Main does not finish a session at batch 16 or more: from 16 rows a
+  convolution takes NNPACK's path (`_nnpack_spatial_convolution`), and one call
+  of 16 rows took 832 s with torch's 4 threads and 28.5 s with one, against
+  1.6 s for 15 rows or with NNPACK turned off, in 3.5 GB per process. The branch
+  never calls the model with more than one row in a session. Where main runs it
+  is slower: batch 1, 3 workers 12.7 against 14.3/14.8; batch 15, 2 workers
+  15.7/16.1 against 20.4/20.7; one worker 12.8/12.9 against 19.3/20.1. The
+  branch runs 19.5 to 20.4 seg/s at batch 16 and 64, 590 to 650 MiB of
+  physical footprint per worker against 700 to 840 for main at batch 15.
+
+Scores against main: up to 5.2e-6 on Windows and 7.3e-6 on the Mac, the top
+class the same in every segment.
+
 ### Not done, with the numbers that argue for it
 
 - **One process, many inference threads, for `onnx` on a CPU by default.** One
@@ -377,8 +465,10 @@ it to these files and run as before.
 - **Producers for compressed input.** One producer feeds 300 to 400 seg/s of
   FLAC or MP3. `n_producers` stays 1 unless the caller raises it; nothing
   detects a starved GPU.
-- **`pt` on a CPU** runs one thread as fast as ONNX Runtime (96 ms against 81 ms
-  per segment) but 12 workers reach only 34 seg/s against 72. Not looked into.
+- **`pt` against ONNX Runtime on a CPU.** Frozen, with a segment per call, 12
+  workers run 44 seg/s against 72 (section above). Adding `channels_last` on top
+  of the freeze gave 51 instead of 47 with eight one-thread processes; not
+  adopted, scores not compared.
 - **TensorRT** for `onnx` on NVIDIA cards, and anything on DirectML: unmeasured.
 - **Session logs.** Every session leaves one or two `birdnet_session_*.log`
   files in the temp directory and nothing removes them; 6400 had gathered in

@@ -1069,6 +1069,7 @@ class WorkerCosts(_FactDirective):
     for table, where, precision in (
       ("_WORKER_COSTS", "", ""),
       ("_FP16_WORKER_COSTS", ", ", "fp16"),
+      ("_GPU_WORKER_COSTS", " on a GPU", ""),
       ("_MAC_GPU_WORKER_COSTS", " on a Mac's GPU", ""),
     ):
       for key, cost in _mapping(memory, table).items():

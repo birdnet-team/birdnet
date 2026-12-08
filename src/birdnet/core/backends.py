@@ -473,6 +473,7 @@ class TorchBackend(Backend, ABC):
     self._device: TorchDevice | None = None
     self._n_species: int | None = None
     self._cpu_threads = cast(int | None, kwargs.get(CPU_THREADS_ARG))
+    self._row_pool: ThreadPoolExecutor | None = None
 
   @classmethod
   def name(cls) -> str:
@@ -506,20 +507,36 @@ class TorchBackend(Backend, ABC):
     """
     return False
 
+  @classmethod
+  def freezes_on_cpu(cls) -> bool:
+    """Whether the module is frozen once it is loaded for a CPU.
+
+    Freezing folds every batch normalization into its convolution and runs a
+    part that the module calls several times with the same input once, so a
+    segment moves less memory. It changes scores by float noise.
+    """
+    return False
+
   def load(self) -> None:
     assert self._model is None
 
     self._device = set_torch_device(self._device_name)
-    if self._cpu_threads is not None and self._device.type == "cpu":
+    on_cpu = self._device.type == "cpu"
+    if self._cpu_threads is not None and on_cpu:
       import torch
 
       torch.set_num_threads(self._cpu_threads)
-    self._model = load_torch_model(self._model_path, self._device)
+    self._model = load_torch_model(
+      self._model_path, self._device, freeze=on_cpu and self.freezes_on_cpu()
+    )
 
   def unload(self) -> None:
     self._model = None
     self._device = None
     self._n_species = None
+    if self._row_pool is not None:
+      self._row_pool.shutdown(wait=False)
+      self._row_pool = None
 
   @property
   def n_species(self) -> int:
@@ -532,7 +549,48 @@ class TorchBackend(Backend, ABC):
   def _infer(self, batch: TorchTensor, out_idx: int) -> TorchTensor:
     import torch
 
+    assert self._device is not None
+    run = partial(self._run, out_idx)
+    if batch.shape[0] == 1 or self._cpu_threads is None or self._device.type != "cpu":
+      return run(batch)
+    rows = _single_rows(batch)
+    if self._cpu_threads == 1:
+      results = [run(row) for row in rows]
+    else:
+      results = list(self._rows_in_parallel().map(run, rows))
+    with torch.inference_mode():
+      return torch.cat(results)
+
+  def _rows_in_parallel(self) -> ThreadPoolExecutor:
+    """The pool that runs every row of a batch on a thread of its own.
+
+    A worker with several threads spends them inside the operators of one call,
+    which loses to as many calls of one row each: the frozen acoustic 3.0 model
+    with 12 threads ran 50 segments per second against 26 at batch size 16 and
+    28 against 26 at batch size 3, but 20 against 21 at batch size 2 (torch
+    2.15). PyTorch counts the threads of an operator per calling thread, so a
+    call of one row keeps the worker's threads.
+    """
+    if self._row_pool is None:
+      import torch
+
+      assert self._cpu_threads is not None
+      # A thread that has not used its count yet takes the one set last in the
+      # process, which will be the pool's: reading it makes it this thread's.
+      torch.get_num_threads()
+      self._row_pool = ThreadPoolExecutor(
+        max_workers=self._cpu_threads,
+        thread_name_prefix="birdnet-pt-row",
+        initializer=torch.set_num_threads,
+        initargs=(1,),
+      )
+    return self._row_pool
+
+  def _run(self, out_idx: int, batch: TorchTensor) -> TorchTensor:
+    import torch
+
     assert self._model is not None
+    # Entered here: the mode belongs to the calling thread.
     with torch.inference_mode():
       outputs = self._model(batch)
 
@@ -1274,14 +1332,17 @@ def load_pb_model(model_path: Path, logical_device_name: str) -> Any:
   return model
 
 
-def _single_rows(batch: np.ndarray) -> list[np.ndarray]:
+def _single_rows(batch: BatchT) -> list[BatchT]:
   """The batch as batches of one row each.
 
   On one CPU thread a model gains nothing from a batch, and with a worker on
   every core it loses: the larger activations no longer fit the caches the
   workers share. With 12 workers on 12 cores the 3.0 ONNX model ran 71.7
   segments per second at batch size 1, 54.2 at 4 and 45.8 at 16, the 2.4 TFLite
-  model 236, 198 and 168.
+  model 236, 198 and 168. PyTorch also holds the activations of every row of a
+  call at once and takes the larger ones from the system anew in every call:
+  eight one-thread processes of the 3.0 model ran 47 segments per second at
+  batch size 1, 37 at 16 and 36 at 64, each holding 730, 1330 and 1730 MiB.
   """
   return [batch[i : i + 1] for i in range(batch.shape[0])]
 
@@ -1519,7 +1580,9 @@ def set_torch_device(device: str) -> TorchDevice:
     raise AssertionError()
 
 
-def load_torch_model(model_path: Path, device: TorchDevice) -> RecursiveScriptModule:
+def load_torch_model(
+  model_path: Path, device: TorchDevice, freeze: bool = False
+) -> RecursiveScriptModule:
   assert model_path.is_file()
   assert torch_installed()
 
@@ -1534,6 +1597,20 @@ def load_torch_model(model_path: Path, device: TorchDevice) -> RecursiveScriptMo
       "Ensure it is a valid TorchScript model."
     ) from e
   model.eval()
+  if freeze:
+    import warnings
+
+    with warnings.catch_warnings():
+      # PyTorch announces the end of TorchScript with every call.
+      warnings.filterwarnings("ignore", message=r".*torch\.jit\.freeze.*")
+      try:
+        model = torch.jit.freeze(model)
+      except Exception as e:
+        # Freezing only makes a module faster; one it fails on runs as loaded.
+        get_logger_for_package(__name__).warning(
+          f"Model '{model_path.absolute()}' could not be frozen and runs as "
+          f"exported: {e}"
+        )
   end = time.perf_counter()
 
   logger = get_logger_for_package(__name__)

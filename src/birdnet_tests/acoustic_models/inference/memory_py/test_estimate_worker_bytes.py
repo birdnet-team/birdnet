@@ -24,6 +24,7 @@ from birdnet.acoustic.models.v3_0.onnx import (
   AcousticOnnxBackendFP16V3_0,
   AcousticOnnxBackendFP32V3_0,
 )
+from birdnet.acoustic.models.v3_0.pt import AcousticPTBackendFP32V3_0
 from birdnet.acoustic.models.v3_0.tf import AcousticTFBackendFP16V3_0
 from birdnet.core.backends import (
   TF_BACKEND_LIB_ARG,
@@ -134,6 +135,7 @@ _TF_2_4_HALF = (AcousticTFBackendFP16V2_4, _TFLITE, 24.7, 144_000)
 _PB_2_4 = (AcousticPBBackendFP32V2_4, {}, 55.7, 144_000)
 _ONNX_3_0 = (AcousticOnnxBackendFP32V3_0, {}, 329.4, 96_000)
 _ONNX_3_0_HALF = (AcousticOnnxBackendFP16V3_0, {}, 165.8, 96_000)
+_PT_3_0 = (AcousticPTBackendFP32V3_0, {}, 329.2, 96_000)
 
 
 @pytest.mark.parametrize(
@@ -157,6 +159,21 @@ _ONNX_3_0_HALF = (AcousticOnnxBackendFP16V3_0, {}, 165.8, 96_000)
     (_ONNX_3_0, 256, 12, 694),
     (_ONNX_3_0_HALF, 64, 6, 605),
     (_ONNX_3_0_HALF, 11, 12, 694),
+    (_PT_3_0, 1, 1, 730),
+    (_PT_3_0, 64, 1, 730),
+    (_PT_3_0, 256, 1, 761),
+    (_PT_3_0, 2, 2, 763),
+    (_PT_3_0, 64, 2, 794),
+    (_PT_3_0, 3, 3, 799),
+    (_PT_3_0, 256, 3, 860),
+    (_PT_3_0, 6, 6, 865),
+    (_PT_3_0, 64, 6, 907),
+    (_PT_3_0, 1, 12, 729),
+    (_PT_3_0, 4, 12, 791),
+    (_PT_3_0, 8, 12, 925),
+    (_PT_3_0, 12, 12, 989),
+    (_PT_3_0, 16, 12, 976),
+    (_PT_3_0, 256, 12, 1159),
   ],
 )
 def test_the_estimate_follows_a_measured_worker_by_batch_size_and_threads(
@@ -259,7 +276,10 @@ def test_a_backend_not_measured_on_a_macs_gpu_keeps_its_row() -> None:
     (AcousticOnnxBackendFP32V3_0, 5, 6, 5),
     (_TF, 64, 1, 64),
     (_PB, 64, 1, 64),
-    (_Torch, 64, 12, 64),
+    (AcousticPTBackendFP32V3_0, 64, 1, 1),
+    (AcousticPTBackendFP32V3_0, 64, 6, 6),
+    (AcousticPTBackendFP32V3_0, 5, 6, 5),
+    (_Torch, 64, 12, 12),
   ],
 )
 def test_the_rows_of_a_batch_a_cpu_worker_has_in_the_model_at_once(
@@ -268,14 +288,29 @@ def test_the_rows_of_a_batch_a_cpu_worker_has_in_the_model_at_once(
   assert rows_at_once(backend, batch_size, cpu_threads) == rows  # type: ignore[arg-type]
 
 
-@pytest.mark.parametrize("backend", [_PB, _Torch])
-def test_a_backend_that_runs_the_batch_as_one_is_planned_with_all_of_it(
-  backend: type,
-) -> None:
+def test_a_backend_that_runs_the_batch_as_one_is_planned_with_all_of_it() -> None:
   def planned(**cpu_worker: int) -> int:
-    return estimate_worker_bytes(backend, {}, 100 * _MIB, 16, **cpu_worker)  # type: ignore[arg-type]
+    return estimate_worker_bytes(_PB, {}, 100 * _MIB, 16, **cpu_worker)
 
   assert planned(cpu_threads=4, slot_bytes=50 * _MIB) == planned()
+
+
+@pytest.mark.parametrize(
+  ("batch_size", "planned_mib"), [(1, 710), (16, 935), (64, 1655), (256, 4535)]
+)
+@pytest.mark.parametrize("on_mac_gpu", [False, True])
+def test_a_pt_worker_on_a_gpu_is_planned_with_the_whole_batch_and_a_row_of_its_own(
+  batch_size: int, planned_mib: int, on_mac_gpu: bool
+) -> None:
+  """No pt worker is measured on a GPU, so the CPU's figures do not move its plan."""
+  estimate = estimate_worker_bytes(
+    AcousticPTBackendFP32V3_0,
+    {},
+    int(329.2 * _MIB),
+    batch_size,
+    on_mac_gpu=on_mac_gpu,
+  )
+  assert estimate // _MIB == planned_mib
 
 
 def test_a_worker_on_a_macs_gpu_is_planned_with_the_whole_batch() -> None:
