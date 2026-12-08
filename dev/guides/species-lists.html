@@ -496,11 +496,16 @@ week.</p>
 <section id="write-a-species-list-file">
 <span id="species-lists-files"></span><h2>Write a species list file<a class="headerlink" href="#write-a-species-list-file" title="Link to this heading">#</a></h2>
 <p>A species list file, such as <a class="extlink-repo reference external" href="https://github.com/birdnet-team/birdnet/blob/main/example/species_list.txt">example/species_list.txt</a>, holds one label per line,
-encoded in UTF-8. Each line is a label exactly as it stands, so a space at the end of a
-line other than the last, an empty line between two labels or a byte order mark (“UTF-8
-with BOM”) fails the check. A repeated line counts once. A file that cannot be read or
-holds no label raises <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a>. <a class="reference internal" href="../reference/api/loading.html#birdnet.load_custom" title="birdnet.load_custom"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_custom()</span></code></a> reads its labels
-file by the same rules (<a class="reference internal" href="custom-classifiers.html#custom-classifiers-labels"><span class="std std-ref">Write the labels file</span></a>).</p>
+encoded in UTF-8; a byte order mark (“UTF-8 with BOM”) at its start is skipped. Each
+line is a label exactly as it stands, so a space at the end of a line other than the
+last or an empty line between two labels fails the check. A repeated line counts once.
+A file that cannot be read or holds no label raises <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a>.
+<a class="reference internal" href="../reference/api/loading.html#birdnet.load_custom" title="birdnet.load_custom"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_custom()</span></code></a> reads its labels file by the same rules
+(<a class="reference internal" href="custom-classifiers.html#custom-classifiers-labels"><span class="std std-ref">Write the labels file</span></a>).</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in the development version</span> A byte order mark at the start of the file is skipped; it was read as part of the
+first label.</p>
+</div>
 </section>
 <section id="use-a-raven-label-file">
 <span id="species-lists-raven"></span><h2>Use a Raven label file<a class="headerlink" href="#use-a-raven-label-file" title="Link to this heading">#</a></h2>

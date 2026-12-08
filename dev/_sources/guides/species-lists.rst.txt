@@ -152,11 +152,16 @@ Write a species list file
 -------------------------
 
 A species list file, such as :repo:`example/species_list.txt`, holds one label per line,
-encoded in UTF-8. Each line is a label exactly as it stands, so a space at the end of a
-line other than the last, an empty line between two labels or a byte order mark ("UTF-8
-with BOM") fails the check. A repeated line counts once. A file that cannot be read or
-holds no label raises :exc:`ValueError`. :func:`~birdnet.load_custom` reads its labels
-file by the same rules (:ref:`custom-classifiers-labels`).
+encoded in UTF-8; a byte order mark ("UTF-8 with BOM") at its start is skipped. Each
+line is a label exactly as it stands, so a space at the end of a line other than the
+last or an empty line between two labels fails the check. A repeated line counts once.
+A file that cannot be read or holds no label raises :exc:`ValueError`.
+:func:`~birdnet.load_custom` reads its labels file by the same rules
+(:ref:`custom-classifiers-labels`).
+
+.. versionchanged:: next
+   A byte order mark at the start of the file is skipped; it was read as part of the
+   first label.
 
 .. _species-lists-raven:
 
