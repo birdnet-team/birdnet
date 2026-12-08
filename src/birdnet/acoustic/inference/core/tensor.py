@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from abc import abstractmethod
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import ClassVar
 
 import numpy as np
@@ -142,3 +142,60 @@ class AcousticArrayTensorBase(AcousticTensorBase):
     return tuple(
       array[file_idx, :n_segments].copy()[np.newaxis] for array in self.arrays()
     )
+
+
+class AcousticPerFileTensor(AcousticTensorBase):
+  """Holds the blocks of the files in progress and drops a file's with its copy.
+
+  ``create(n_segments)`` returns an empty tensor for one input with that many
+  segments; ``copy_file_slice`` writes the file's blocks into one, so its copy
+  is the one that tensor returns.
+  """
+
+  def __init__(
+    self, create: Callable[[int], AcousticTensorBase], n_inputs: int
+  ) -> None:
+    super().__init__()
+    self._create = create
+    self._input_indices_dtype: np.dtype = np.dtype(np.uint8)
+    self._blocks: dict[int, list[tuple[np.ndarray, ...]]] = {}
+    self._copied = np.zeros(n_inputs, dtype=bool)
+
+  @property
+  def memory_usage_mb(self) -> float:
+    return (
+      sum(
+        array.nbytes
+        for blocks in self._blocks.values()
+        for block in blocks
+        for array in block
+      )
+      / 1024**2
+    )
+
+  def write_block(
+    self, input_indices: np.ndarray, segment_indices: np.ndarray, *values: np.ndarray
+  ) -> None:
+    self._input_indices_dtype = input_indices.dtype
+    files = np.unique(input_indices)
+    for file_idx in files:
+      if self._copied[file_idx]:
+        # An unprocessable file is copied as soon as it is known to be one,
+        # which can be before the last rows read from it arrive.
+        continue
+      if len(files) == 1:
+        block = (segment_indices, *values)
+      else:
+        rows = input_indices == file_idx
+        block = (segment_indices[rows], *(value[rows] for value in values))
+      self._blocks.setdefault(int(file_idx), []).append(block)
+
+  def copy_file_slice(self, file_idx: int, n_segments: int) -> tuple[np.ndarray, ...]:
+    blocks = self._blocks.pop(file_idx, [])
+    self._copied[file_idx] = True
+    tensor = self._create(n_segments)
+    while blocks and n_segments > 0:
+      segment_indices, *values = blocks.pop()
+      input_indices = np.zeros(len(segment_indices), self._input_indices_dtype)
+      tensor.write_block(input_indices, segment_indices, *values)
+    return tensor.copy_file_slice(0, n_segments)

@@ -37,6 +37,17 @@ NP_MODEL_VERSION_KEY = "model_version"
 _CSV_SIZE_UPDATE_BYTES = 100 * 1024**2
 
 
+def take_as_objects(values: np.ndarray, indices: np.ndarray) -> np.ndarray:
+  """Return ``values[indices]`` as objects, one object per distinct index.
+
+  Taken from a fixed-width array directly, every row is as wide as the longest
+  value, and an object field filled from that gets a new ``str`` per row.
+  """
+  used, positions = np.unique(indices, return_inverse=True)
+  taken: np.ndarray = values[used].astype(object)[positions]
+  return taken
+
+
 class AcousticResultBase(ResultBase):
   """Members shared by the prediction and encoding results of the acoustic models."""
 
@@ -274,7 +285,10 @@ class AcousticResultBase(ResultBase):
       self._input_durations[file_idx_flat].astype(time_dtype),
     )
     del start_times
-    structured[VAR_INPUT] = self._inputs[file_idx_flat]
+    if structured[VAR_INPUT].dtype == object:
+      structured[VAR_INPUT] = take_as_objects(self._inputs, file_idx_flat)
+    else:
+      structured[VAR_INPUT] = self._inputs[file_idx_flat]
 
   @abstractmethod
   def to_arrow_table(self) -> pa.Table: ...

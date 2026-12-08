@@ -135,6 +135,9 @@ The six methods share most of their parameters:
    * - ``on_file_complete``
      - ``predict``, ``encode`` and the session methods
      - :ref:`per-file results <per-file-results-receive>`
+   * - ``keep_result``
+     - ``predict``, ``encode`` and the session methods
+     - :ref:`no combined result <per-file-results-only>`
    * - ``max_n_files``
      - The session methods
      - :ref:`files per run <sessions-max-n-files>`

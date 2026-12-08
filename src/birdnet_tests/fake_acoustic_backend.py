@@ -531,8 +531,12 @@ def write_marked_audio(
   n_segments: int,
   segment_size_s: float = 3.0,
   sample_rate: int = 48_000,
+  first_marker: int = 0,
 ) -> Path:
   """A wav file whose every segment is a constant identifying that segment.
+
+  The constants are those of the segments from ``first_marker`` on, so two
+  files can differ.
 
   The pipeline is configured here so nothing alters the samples on the way in:
   the file's rate matches the model's (or each segment is resampled alone, which
@@ -546,7 +550,7 @@ def write_marked_audio(
   per_segment = int(segment_size_s * sample_rate)
   samples = np.empty(n_segments * per_segment, dtype=np.float32)
   for i in range(n_segments):
-    samples[i * per_segment : (i + 1) * per_segment] = segment_marker(i)
+    samples[i * per_segment : (i + 1) * per_segment] = segment_marker(first_marker + i)
   # Float samples, not the wav default of PCM-16, so the marker survives the
   # file exactly: at 16 bits a marker of 0.001 comes back as 32/32768.
   # Quantisation would only force the assertions to guess at a tolerance.

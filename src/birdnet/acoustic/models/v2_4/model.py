@@ -152,6 +152,7 @@ class AcousticModelV2_4(AcousticModelBase):
     device: str | list[str] = "CPU",
     max_n_files: int = 65_536,  # Limit to avoid excessive memory usage
     on_file_complete: Callable[[AcousticFileEncodingResult], None] | None = None,
+    keep_result: bool = True,
   ) -> AcousticEncodingSession:
     """Create an encoding session that keeps its processes running across analyses.
 
@@ -241,6 +242,12 @@ class AcousticModelV2_4(AcousticModelBase):
         session; ``run`` returns only after the last call has returned, and a callback
         that raises an :exc:`Exception` cancels the run. File inputs only: with it set,
         ``run_arrays`` raises a :exc:`RuntimeError`.
+      keep_result: Whether the result of ``run`` holds the segments of every file.
+        ``False`` needs ``on_file_complete``: the segments of a file then exist only in
+        the result its call receives, and ``run`` returns a result that names the
+        files, their durations and the unprocessable ones but has no segments. The
+        run then holds the files in progress in memory, where it otherwise holds
+        every file, each padded to the longest.
 
     Returns:
       The session, not started yet.
@@ -281,6 +288,7 @@ class AcousticModelV2_4(AcousticModelBase):
       device=device,
       max_n_files=max_n_files,
       on_file_complete=on_file_complete,
+      keep_result=keep_result,
     )
 
   def predict_session(
@@ -308,6 +316,7 @@ class AcousticModelV2_4(AcousticModelBase):
     device: str | list[str] = "CPU",
     max_n_files: int = 65_536,  # Limit to avoid excessive memory usage
     on_file_complete: Callable[[AcousticFilePredictionResult], None] | None = None,
+    keep_result: bool = True,
     apply_softmax: bool = False,
   ) -> AcousticPredictionSession:
     """Create a prediction session that keeps its processes running across analyses.
@@ -436,6 +445,12 @@ class AcousticModelV2_4(AcousticModelBase):
         session; ``run`` returns only after the last call has returned, and a callback
         that raises an :exc:`Exception` cancels the run. File inputs only: with it set,
         ``run_arrays`` raises a :exc:`RuntimeError`.
+      keep_result: Whether the result of ``run`` holds the segments of every file.
+        ``False`` needs ``on_file_complete``: the segments of a file then exist only in
+        the result its call receives, and ``run`` returns a result that names the
+        files, their durations and the unprocessable ones but has no segments. The
+        run then holds the files in progress in memory, where it otherwise holds
+        every file, each padded to the longest.
       apply_softmax: Turn the logits of each segment into a softmax across all classes
         of the model, before ``custom_species_list`` applies, so that the scores of all
         classes of a segment sum to 1. Needs ``apply_sigmoid=False``; with both
@@ -491,6 +506,7 @@ class AcousticModelV2_4(AcousticModelBase):
       device=device,
       max_n_files=max_n_files,
       on_file_complete=on_file_complete,
+      keep_result=keep_result,
     )
 
   def encode(
@@ -512,6 +528,7 @@ class AcousticModelV2_4(AcousticModelBase):
     progress_callback: Callable[[AcousticProgressStats], None] | None = None,
     device: str | list[str] = "CPU",
     on_file_complete: Callable[[AcousticFileEncodingResult], None] | None = None,
+    keep_result: bool = True,
   ) -> AcousticFileEncodingResult:
     """Compute the embeddings of every segment of audio files.
 
@@ -600,6 +617,12 @@ class AcousticModelV2_4(AcousticModelBase):
         process with a copy of the ``contextvars`` of the thread that starts the
         session; the method returns only after the last call has returned, and a
         callback that raises an :exc:`Exception` cancels the run.
+      keep_result: Whether the returned result holds the segments of every file.
+        ``False`` needs ``on_file_complete``: the segments of a file then exist only in
+        the result its call receives, and the returned result names the files, their
+        durations and the unprocessable ones but has no segments. The run then holds
+        the files in progress in memory, where it otherwise holds every file, each
+        padded to the longest.
 
     Returns:
       One embedding of ``get_embeddings_dim()`` values per segment of every file; the
@@ -637,6 +660,7 @@ class AcousticModelV2_4(AcousticModelBase):
       device=device,
       progress_callback=progress_callback,
       on_file_complete=on_file_complete,
+      keep_result=keep_result,
     ) as session:
       return session.run(input_files)
 
@@ -805,6 +829,7 @@ class AcousticModelV2_4(AcousticModelBase):
     show_stats: Literal["minimal", "progress", "benchmark"] | None = None,
     progress_callback: Callable[[AcousticProgressStats], None] | None = None,
     on_file_complete: Callable[[AcousticFilePredictionResult], None] | None = None,
+    keep_result: bool = True,
     apply_softmax: bool = False,
   ) -> AcousticFilePredictionResult:
     """Analyze audio files and return the best-scoring classes of each segment.
@@ -932,6 +957,12 @@ class AcousticModelV2_4(AcousticModelBase):
         process with a copy of the ``contextvars`` of the thread that starts the
         session; the method returns only after the last call has returned, and a
         callback that raises an :exc:`Exception` cancels the run.
+      keep_result: Whether the returned result holds the segments of every file.
+        ``False`` needs ``on_file_complete``: the segments of a file then exist only in
+        the result its call receives, and the returned result names the files, their
+        durations and the unprocessable ones but has no segments. The run then holds
+        the files in progress in memory, where it otherwise holds every file, each
+        padded to the longest.
       apply_softmax: Turn the logits of each segment into a softmax across all classes
         of the model, before ``custom_species_list`` applies, so that the scores of all
         classes of a segment sum to 1. Needs ``apply_sigmoid=False``; with both
@@ -978,6 +1009,7 @@ class AcousticModelV2_4(AcousticModelBase):
       max_n_files=max_n_files,
       device=device,
       on_file_complete=on_file_complete,
+      keep_result=keep_result,
     ) as session:
       return session.run(input_files)
 

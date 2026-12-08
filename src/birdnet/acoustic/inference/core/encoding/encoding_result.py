@@ -153,7 +153,8 @@ class AcousticEncodingResultBase(AcousticResultBase):
     At least the segment count of the longest input, and possibly larger when
     the run set ``max_audio_duration_min``. The positions past an input's own
     last segment are masked. A result passed to ``on_file_complete`` holds
-    exactly the segments of its file, none for an unprocessable file.
+    exactly the segments of its file, none for an unprocessable file. 0 in the
+    result a run with ``keep_result=False`` returns.
     """
     return int(self._embeddings.shape[1])
 

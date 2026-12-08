@@ -15,6 +15,7 @@ from birdnet.acoustic.inference.core.result_base import (
   VAR_INPUT,
   VAR_START_TIME,
   AcousticResultBase,
+  take_as_objects,
 )
 from birdnet.utils.csv_format import format_input_for_csv, hms_centis_fast
 
@@ -203,7 +204,8 @@ class AcousticPredictionResultBase(AcousticResultBase):
     At least the segment count of the longest input, and possibly larger when
     the run set ``max_audio_duration_min``. The positions past an input's own
     last segment are masked. A result passed to ``on_file_complete`` holds
-    exactly the segments of its file, none for an unprocessable file.
+    exactly the segments of its file, none for an unprocessable file. 0 in the
+    result a run with ``keep_result=False`` returns.
     """
     return int(self._species_ids.shape[1])
 
@@ -321,9 +323,9 @@ class AcousticPredictionResultBase(AcousticResultBase):
     self._fill_shared_columns(structured_array, file_idx_flat, chunk_idx_flat)
     del file_idx_flat
     del chunk_idx_flat
-    structured_array[VAR_SPECIES_NAME] = self._species_list[
-      self._species_ids[valid_indices]
-    ]
+    structured_array[VAR_SPECIES_NAME] = take_as_objects(
+      self._species_list, self._species_ids[valid_indices]
+    )
     structured_array[VAR_CONFIDENCE] = self._species_probs[valid_indices]
     del valid_indices
 
