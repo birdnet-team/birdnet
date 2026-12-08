@@ -63,8 +63,8 @@ worker with ``library="tflite"`` is planned with one more copy of the model file
 .. versionchanged:: next
    ``fp16`` models and, on Windows, TensorFlow's interpreter are planned with the
    memory their workers were measured to hold; the plan was too low before. A CPU
-   worker of the ``tf`` and ``onnx`` backends is planned with the segments it has in
-   the model at once, where the whole batch was counted, so a run with a larger
+   worker of the ``tf``, ``onnx`` and ``pt`` backends is planned with the segments it
+   has in the model at once, where the whole batch was counted, so a run with a larger
    ``batch_size`` can start more workers.
 
 Available memory is what ``psutil.virtual_memory()`` reports or, under a tighter cgroup
@@ -110,8 +110,7 @@ limit:
 
 * under a scheduler, since it counts every core of the machine (:ref:`clusters-size`);
 * on a GPU, whose memory it does not see (:ref:`gpus-workers`);
-* for the ``pt`` backend on the CPU with a ``batch_size`` of 4 to 64, where a worker
-  holds up to 1.5 times its estimate, and for Perch v2, which was not measured;
+* for Perch v2, which was not measured;
 * for sessions open at the same time (:ref:`sessions-several`);
 * when workers are killed for lack of memory (:ref:`errors-process-died`), on Windows
   also with ``WinError 1455``: enlarge the page file or run fewer workers.
@@ -179,7 +178,7 @@ Choose a batch size
    The BirdNET 3.0 methods default to ``batch_size=None``.
 
 On the CPU a larger batch does not speed up a ``tf`` worker or a single-thread
-``onnx`` worker; for the others, measure. On a GPU raise it and measure
+``onnx`` or ``pt`` worker; for the others, measure. On a GPU raise it and measure
 (:ref:`gpus-workers`). Each segment of a batch adds memory to every ring slot, 384,000
 bytes per 3 s segment of BirdNET 3.0, and to every worker that has the whole batch in
 the model at once, so a larger batch can lower the default worker count.
@@ -236,6 +235,9 @@ Peak memory of one worker of the official ``fp32`` models, at batch size 1:
    * - ``onnx``
      - –
      - 544 MiB
+   * - ``pt``
+     - –
+     - 730 MiB
    * - ``pb``
      - about 700 MiB
      - about 1,800 MiB
