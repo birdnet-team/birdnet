@@ -46,14 +46,14 @@ Differences from BirdNET 2.4 and Perch v2
   :bn-const:`birdnet.acoustic.inference.memory._MAC_GPU_BATCH_SIZE | int` on a Mac's
   GPU (:ref:`backends-batches`).
 
-  .. versionchanged:: next
+  .. versionchanged:: 1.7.0
      ``batch_size`` defaults to ``None``.
 
 * **A Mac's GPU.** :bdg-warning:`experimental` On a Mac with Apple silicon,
   ``device="GPU"`` runs the official ``onnx`` model in ``fp32`` through CoreML
   (:doc:`/deployment/mac-gpu`).
 
-  .. versionadded:: next
+  .. versionadded:: 1.7.0
 
 Model facts
 -----------
@@ -71,7 +71,7 @@ A result records ``"3.0"`` as its
 Members
 -------
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    ``predict``, ``predict_arrays``, ``encode`` and ``encode_arrays`` are annotated with
    the class they return, such as :class:`~birdnet.AcousticFilePredictionResult`, in
    place of its base class.

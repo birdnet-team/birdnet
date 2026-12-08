@@ -283,7 +283,7 @@ class GeoModelV4_0(GeoModelBase):
   year the model runs once for each of the 48 weeks, and ``year_round_aggregation``
   combines the 48 scores of each species.
 
-  .. versionadded:: next
+  .. versionadded:: 1.7.0
   """
 
   @classmethod

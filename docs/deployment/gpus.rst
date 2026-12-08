@@ -62,7 +62,7 @@ cuDNN versions it was built for, which `ONNX Runtime's CUDA requirements
 <https://onnxruntime.ai/docs/execution-providers/CUDA-ExecutionProvider.html#requirements>`_
 list per release.
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    The ``onnx`` backend names the command that repairs an install with two ONNX
    Runtime builds.
 

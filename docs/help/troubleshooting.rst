@@ -322,7 +322,7 @@ Creating a session
      - The model file was moved or deleted after loading.
      - Load the model again.
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    A ``segment_size_s`` of 0 or less raised an :exc:`AssertionError` without a message
    before.
 
@@ -376,7 +376,7 @@ Running an analysis
      - On Linux and macOS, the session log was removed while the session was open.
      - Create a new session (:ref:`logging-clean-up`).
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    Running outside the ``with`` block or nesting it, also on a geo session, and a geo
    model on ``tf`` with a device other than ``"CPU"``, raised an :exc:`AssertionError`
    without a message before.
@@ -452,7 +452,7 @@ Failed runs
      - ``progress_callback`` or ``on_file_complete`` raised it.
      - Fix the callback (:ref:`errors-failed-run`).
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    A run whose results come back incomplete fails. Before, it could return a result
    with segments missing.
 
@@ -512,7 +512,7 @@ An acoustic worker's error reaches you at the first run, after
 A Mac's GPU
 ^^^^^^^^^^^
 
-.. versionadded:: next
+.. versionadded:: 1.7.0
    ``device="GPU"`` on a Mac with Apple silicon runs the official acoustic 3.0 model
    through CoreML.
 

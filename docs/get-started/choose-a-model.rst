@@ -65,7 +65,7 @@ The backend is the format of the model file and the runtime that runs it
      - ``onnx``, for the official BirdNET 3.0 model in ``fp32``,
        :bdg-warning:`experimental` (:doc:`/deployment/mac-gpu`)
 
-.. versionadded:: next
+.. versionadded:: 1.7.0
    The GPU of a Mac with Apple silicon.
 
 The backends also differ in the batch sizes and segment lengths an analysis can ask for

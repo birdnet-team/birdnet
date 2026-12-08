@@ -111,6 +111,15 @@ it in inference mode.
 A GPU device raises :exc:`ValueError` when PyTorch reports no CUDA. birdnet never uses
 Apple's MPS, so on a Mac every GPU device raises.
 
+On the CPU, an acoustic 3.0 model, a custom one too, is frozen with
+``torch.jit.freeze`` when it loads, which adds about 0.2 s to the load and makes a
+worker faster; scores and embeddings move by float noise. A model that cannot be
+frozen runs as loaded, and the session log records
+:errmsg:`could not be frozen and runs as exported` (:ref:`logging-session-logs`).
+
+.. versionchanged:: 1.7.0
+   An acoustic 3.0 model is frozen when it loads on the CPU.
+
 .. _backends-onnx:
 
 ``onnx``: ONNX Runtime
@@ -148,7 +157,7 @@ for. The base install's ``onnxruntime`` has neither; install a build such as
 .. versionchanged:: 1.6.0
    A GPU provider that ONNX Runtime cannot create raises an error.
 
-.. versionadded:: next
+.. versionadded:: 1.7.0
    ``device="GPU"`` on a Mac with Apple silicon runs the official acoustic 3.0 ``onnx``
    model in ``fp32`` through CoreML.
 
@@ -250,7 +259,7 @@ Geo models and Perch v2
 A geo model takes a single string; a list raises :exc:`TypeError`. It has no CoreML
 path.
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    A geo model on the ``tf`` backend raises :exc:`ValueError` for a device other than
    ``"CPU"`` when the session is created.
 
@@ -341,7 +350,7 @@ pay off.
    The ``tf`` backends and single-threaded ``onnx`` workers run a batch one segment at
    a time on the CPU, and ``onnx`` fills short batches on a GPU.
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    The BirdNET 3.0 methods default to ``batch_size=None``, and an ``onnx`` worker with
    several threads runs the segments of a batch in parallel, where it ran the batch as
    one. So does a ``pt`` worker on the CPU, and one with a single thread runs them one

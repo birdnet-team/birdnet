@@ -78,7 +78,7 @@ the run: 0.01 s on ``tf``, ``pt`` and ``onnx``, and on ``tf`` also 0.1 s and 0.2
 which crash the worker with exit code -11. ``onnx`` and ``pt`` analyze 0.1 s segments,
 ``tf`` 0.3 s or longer.
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    0 or less raises :exc:`ValueError`, in place of an :exc:`AssertionError` without a
    message, and a value that is not a number a :exc:`TypeError` that names the
    parameter.
@@ -96,7 +96,7 @@ Overlap the segments
 segments share audio: they start ``(segment length - overlap_duration_s) × speed``
 seconds of the recording apart.
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    Where that step is no whole number of samples of a file, such as an overlap of
    1.5 s at 11,025 Hz, each segment starts at the sample nearest to its time. Before,
    the starts drifted from the times in the result, and the file could end with a
@@ -115,10 +115,10 @@ call at 30 kHz reaches the model at 3 kHz. The stretch comes before the resampli
 which removes everything above half the model's sample rate, so such calls are not
 lost.
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    A run no longer stops with a :exc:`ValueError` for some values of ``speed``
    (:issue:`192`). Where ``segment length × speed`` is no whole number of samples, its
-   scores differ from those of 1.6.0 (:ref:`upgrading-next-speed`).
+   scores differ from those of 1.6.0 (:ref:`upgrading-1-7-0-speed`).
 
 .. _segments-bandpass:
 

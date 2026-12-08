@@ -162,7 +162,7 @@ A file that cannot be read or holds no label raises :exc:`ValueError`.
 :func:`~birdnet.load_custom` reads its labels file by the same rules
 (:ref:`custom-classifiers-labels`).
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    A byte order mark at the start of the file is skipped; it was read as part of the
    first label.
 

@@ -177,7 +177,7 @@ class AcousticResultBase(ResultBase):
     second (shorter ones more finely), and an ``end_time`` clipped to the duration
     carries that rounding.
 
-    .. versionchanged:: next
+    .. versionchanged:: 1.7.0
        A run stores float32 at least; it stored float16 when no input was longer
        than 2048 s.
     """

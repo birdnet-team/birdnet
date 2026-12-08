@@ -56,7 +56,7 @@ segment:
      - none; ``run`` takes files, ``run_arrays`` arrays
      - :class:`~birdnet.AcousticEncodingSession`
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    ``predict``, ``predict_arrays``, ``encode`` and ``encode_arrays`` are annotated with
    the result classes of this table, in place of their base classes.
 
@@ -157,7 +157,7 @@ Between the classes, only these defaults differ:
    :classes: AcousticModelV3_0, AcousticModelV2_4, AcousticModelPerchV2
    :differing:
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    The BirdNET 3.0 methods default to ``batch_size=None``.
 
 Perch v2 returns logits by default, so its ``default_confidence_threshold`` is a logit

@@ -49,7 +49,7 @@ A result records ``"v2"`` as its
 Members
 -------
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    ``predict``, ``predict_arrays``, ``encode`` and ``encode_arrays`` are annotated with
    the class they return, such as :class:`~birdnet.AcousticFilePredictionResult`, in
    place of its base class.

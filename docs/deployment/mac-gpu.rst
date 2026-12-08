@@ -5,7 +5,7 @@ On a Mac with Apple silicon, ``device="GPU"`` runs the official acoustic BirdNET
 model on the ``onnx`` backend in ``fp32`` on the GPU through CoreML
 (:bdg-warning:`experimental`).
 
-.. versionadded:: next
+.. versionadded:: 1.7.0
    ``device="GPU"`` on a Mac with Apple silicon.
 
 .. _mac-gpu-run:

@@ -76,7 +76,7 @@ where it otherwise holds every file, each as long as the longest one
 A run still takes no more files than ``max_n_files``
 (:ref:`acoustic-models-parameters`).
 
-.. versionadded:: next
+.. versionadded:: 1.7.0
 
 .. _per-file-results-when:
 
