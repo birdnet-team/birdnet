@@ -22,6 +22,14 @@ def test_a_plain_file_is_read_line_by_line(tmp_path: Path) -> None:
   assert list(validate_species_list(species)) == ["Sci a_Common a", "Sci b_Common b"]
 
 
+def test_a_byte_order_mark_is_not_part_of_the_first_label(tmp_path: Path) -> None:
+  """Excel and Windows PowerShell 5.1 write UTF-8 with a byte order mark."""
+  species = tmp_path / "labels.txt"
+  species.write_bytes("Sci a_Common a\r\nSci b_Common b\r\n".encode("utf-8-sig"))
+
+  assert list(validate_species_list(species)) == ["Sci a_Common a", "Sci b_Common b"]
+
+
 def test_a_raven_label_file_drops_the_id_column(tmp_path: Path) -> None:
   labels = _write_raven_labels(
     tmp_path / "label_names.csv",

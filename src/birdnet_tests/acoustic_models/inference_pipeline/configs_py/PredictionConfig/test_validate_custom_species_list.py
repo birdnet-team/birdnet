@@ -39,6 +39,14 @@ def test_reads_from_string_path(tmp_path: Path) -> None:
   assert result == {"species_b"}
 
 
+def test_reads_a_file_with_a_byte_order_mark(tmp_path: Path) -> None:
+  species_file = tmp_path / "species.txt"
+  species_file.write_bytes("species_a\r\nspecies_c\r\n".encode("utf-8-sig"))
+
+  result = PredictionConfig.validate_custom_species_list(species_file, MODEL_SPECIES)
+  assert result == {"species_a", "species_c"}
+
+
 def test_unknown_species_raises_error() -> None:
   with pytest.raises(
     ValueError, match=r"species 'unknown' is not available in the model"

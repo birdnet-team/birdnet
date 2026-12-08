@@ -21,7 +21,7 @@ def validate_species_list(species_list: Path) -> OrderedSet[str]:
     if species_list.name == RAVEN_LABELS_NAME:
       loaded_species_list = get_species_from_raven_labels(species_list)
     else:
-      loaded_species_list = get_species_from_file(species_list, encoding="utf8")
+      loaded_species_list = get_species_from_file(species_list)
   except Exception as e:
     raise ValueError(
       f"Failed to read species list from '{species_list.absolute()}'. "
@@ -35,8 +35,10 @@ def validate_species_list(species_list: Path) -> OrderedSet[str]:
 
 
 def get_species_from_file(
-  species_file: Path, /, *, encoding: str = "utf8"
+  species_file: Path, /, *, encoding: str = "utf-8-sig"
 ) -> OrderedSet[str]:
+  # utf-8-sig drops the byte order mark that Excel and Windows PowerShell 5.1 write,
+  # which would otherwise become part of the first label.
   species = OrderedSet(species_file.read_text(encoding).strip().splitlines())
   return species
 
