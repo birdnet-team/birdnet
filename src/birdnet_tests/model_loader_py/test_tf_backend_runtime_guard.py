@@ -19,6 +19,7 @@ import birdnet.model_loader as ml
 from birdnet.acoustic.models.v2_4.model import AcousticModelV2_4
 from birdnet.acoustic.models.v2_4.tf import AcousticTFBackendFP32V2_4
 from birdnet.core.backends import TF_BACKEND_LIB_ARG
+from birdnet.geo.models.v4_0.model import GeoModelV4_0
 from birdnet.model_loader import load, load_custom
 from birdnet_tests.helper import ensure_not_intel_macos_or_skip, fake_wheels
 
@@ -265,7 +266,13 @@ def test_geo_v3_0_tf_message_without_tensorflow_wheels_offers_no_litert(
 
 @pytest.mark.parametrize(
   ("model_type", "version", "backend"),
-  [("geo", "3.0", "pb"), ("geo", "2.4", "tf"), ("acoustic", "3.0", "tf")],
+  [
+    ("geo", "3.0", "pb"),
+    ("geo", "2.4", "tf"),
+    ("geo", "4.0", "tf"),
+    ("geo", "4.0", "pb"),
+    ("acoustic", "3.0", "tf"),
+  ],
 )
 def test_other_models_and_backends_keep_the_install_advice(
   monkeypatch: pytest.MonkeyPatch,
@@ -281,6 +288,33 @@ def test_other_models_and_backends_keep_the_install_advice(
   message = str(exc_info.value)
   assert "Install it with 'pip install birdnet[tf]'" in message
   assert "2.18 or 2.19" not in message
+
+
+def test_geo_v4_0_tf_message_offers_litert_which_runs_the_model(
+  monkeypatch: pytest.MonkeyPatch, _no_tf: None, _litert: None, _onnxruntime: None
+) -> None:
+  fake_wheels(monkeypatch, 13)
+  with pytest.raises(ValueError) as exc_info:
+    load("geo", "4.0", "tf")
+
+  message = str(exc_info.value)
+  assert "pass library='litert' to run the TFLite model on ai-edge-litert" in message
+  assert "the geo 3.0 and 4.0 models" in message
+
+
+def test_geo_v4_0_tf_on_litert_needs_no_tensorflow(
+  monkeypatch: pytest.MonkeyPatch, _no_tf: None, _litert: None
+) -> None:
+  monkeypatch.setattr(
+    ml.GeoTFDownloaderV4_0,
+    "get_model_path_and_labels",
+    lambda lang, precision: (Path("model.tflite"), OrderedSet(["species_a"])),
+  )
+
+  model = load("geo", "4.0", "tf", library="litert")
+
+  assert type(model) is GeoModelV4_0
+  assert model.backend_kwargs == {TF_BACKEND_LIB_ARG: "litert"}
 
 
 def test_message_suggests_installing_litert_when_not_installed(
@@ -332,7 +366,7 @@ def test_tf_message_offers_pt_where_onnxruntime_cannot_be_installed(
 
   assert (
     "use the 'pt' backend ('pip install birdnet[pt]'), available for the acoustic "
-    "3.0 and geo 3.0 models"
+    "3.0 and the geo 3.0 and 4.0 models, e.g. birdnet.load('geo', '3.0', 'pt')"
   ) in message
   assert "'onnx' backend" not in message
 
@@ -350,7 +384,10 @@ def test_tf_message_offers_onnx_where_onnxruntime_is_available(
   fake_wheels(monkeypatch, 20, {"onnxruntime": onnx_wheels})
   monkeypatch.setattr(ml, "onnxruntime_installed", lambda: onnxruntime_installed)
 
-  assert "use the 'onnx' backend" in _tf_error()
+  assert (
+    "use the 'onnx' backend, available for the acoustic 3.0 and the geo 3.0 and 4.0 "
+    "models"
+  ) in _tf_error()
 
 
 @pytest.mark.parametrize(
@@ -366,7 +403,7 @@ def test_tf_message_mentions_pt_beside_onnx_only_where_it_can_run(
   fake_wheels(monkeypatch, 20, {"torch": torch_wheels})
   monkeypatch.setattr(ml, "torch_installed", lambda: False)
 
-  assert ("(both also offer 'pt')" in _tf_error()) is mentions_pt
+  assert ("(all also offer 'pt')" in _tf_error()) is mentions_pt
 
 
 def test_tf_message_does_not_suggest_litert_where_it_has_no_wheels(

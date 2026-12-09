@@ -70,23 +70,27 @@ With every official model of this release downloaded:
    │       └── .download.lock/
    ├── geo-models/
    │   ├── v2.4/                             tf/ and pb/ as for acoustic 2.4
-   │   └── v3.0/
-   │       ├── labels_raw-<tag>.txt          the model's label file
-   │       ├── tf/                           model-<precision>-<tag>.tflite, labels/
-   │       ├── onnx/                         model-<precision>-<tag>.onnx, labels/
-   │       ├── pt/                           model-fp32-<tag>.pt, labels/
-   │       └── pb/                           model-fp32/, labels/, .download.lock/
+   │   ├── v3.0/
+   │   │   ├── labels_raw-<tag>.txt          the model's label file
+   │   │   ├── tf/                           model-<precision>-<tag>.tflite, labels/
+   │   │   ├── onnx/                         model-<precision>-<tag>.onnx, labels/
+   │   │   ├── pt/                           model-fp32-<tag>.pt, labels/
+   │   │   └── pb/                           model-fp32/, labels/, .download.lock/
+   │   └── v4.0/                             as v3.0/, with pb/model-fp32-<tag>/
    ├── taxonomy-v3/<tag>/                    the taxonomy of the geo 3.0 labels
+   ├── taxonomy-v4/<tag>/                    the taxonomy of the geo 4.0 labels
    ├── .geo_model_v3_0_setup.lock/
+   ├── .geo_model_v4_0_setup.lock/
    ├── .taxonomy_v3_0.lock/
+   ├── .taxonomy_v4_0.lock/
    ├── coreml-v1/                            models prepared for a Mac's GPU
    └── acoustic-benchmarks/                  files of benchmark runs
 
 A lock folder exists while it is held, or after its holder was killed. A folder not in
 this tree, such as ``models/`` from a release before 1.0, is neither read nor removed.
 ``<tag>`` is the first 12 hexadecimal digits of the SHA-256 digest of the downloaded
-file (of the zip for acoustic 3.0 ``pb``), so the files of two releases lie side by
-side. See :ref:`mac-gpu-disk` for ``coreml-v1`` and :ref:`cli-files` for
+file (of the zip for acoustic 3.0 and geo 4.0 ``pb``, of the CSV taken from the zip for
+``taxonomy-v4``), so the files of two releases lie side by side. See :ref:`mac-gpu-disk` for ``coreml-v1`` and :ref:`cli-files` for
 ``acoustic-benchmarks``, which holds a folder ``lib-v<version>`` per birdnet release.
 
 .. _cache-identity:
@@ -111,14 +115,16 @@ file that fails.
      - ``saved_model.pb`` and the two files in ``variables/`` exist, and
        ``.birdnet_source`` holds this release's URL; for 2.4 ``pb`` also every language
        in ``labels/``, for Perch v2 ``assets/labels.csv``.
-   * - 3.0 ``tf``, ``onnx`` and ``pt`` model files
+   * - 3.0 and geo 4.0 ``tf``, ``onnx`` and ``pt`` model files
      - The file with this release's tag has the declared byte size.
-   * - 3.0 ``labels_raw-<tag>`` files and the taxonomy, 3.0 ``labels`` folders
+   * - 3.0 and geo 4.0 ``labels_raw-<tag>`` files and taxonomies, their ``labels``
+       folders
      - The label manifest matches (`The label manifest`_).
 
 * A load that finds every file current uses no network and takes no lock, so a
   read-only cache works if every file can be read (`File modes`_).
-* A 3.0 model file is hashed once, after the download; later loads compare its size.
+* A 3.0 or geo 4.0 model file is hashed once, after the download; later loads compare
+  its size.
 * Where a name carries no tag (2.4, geo 3.0 ``pb``, Perch v2), two birdnet releases that
   download different files replace each other's copy at every load.
 * A 3.0 file that an earlier release cached under an untagged name is renamed to the
@@ -137,9 +143,9 @@ File modes
 ^^^^^^^^^^
 
 On Linux and macOS, files that birdnet writes through a temporary file get mode
-``0600``: the 3.0 ``tf``, ``onnx`` and ``pt`` model files, the ``labels_raw-<tag>``
-files, the taxonomy and the generated labels. Unpacked zips and all folders follow the
-umask. A 3.0 model in a cache that one user filled therefore fails for another user with
+``0600``: the 3.0 and geo 4.0 ``tf``, ``onnx`` and ``pt`` model files, the
+``labels_raw-<tag>`` files, the geo 3.0 taxonomy and the generated labels. Unpacked
+zips, the geo 4.0 taxonomy, which is taken from a zip, and all folders follow the umask. A 3.0 model in a cache that one user filled therefore fails for another user with
 :exc:`PermissionError` until the files are made readable (:ref:`model-cache-share`).
 
 .. _cache-inventory:
@@ -204,6 +210,43 @@ The geo model and the taxonomy come from the geomodel repository on ``github.com
    * - ``pb/model-fp32/``, a zip
      - :bn-const:`birdnet.geo.models.v3_0.pb._PB_DL_SIZE | int`
 
+.. _cache-inventory-geo-4-0:
+
+Geo 4.0
+^^^^^^^
+
+The model comes from the geomodel repository on ``github.com`` into
+``geo-models/v4.0/``, every file checked against its digest. The taxonomy comes from the
+birdnet-taxonomy repository as a zip, of which birdnet keeps the CSV, checked against
+its digest; the zip is not kept, so its size is not pinned.
+
+.. list-table::
+   :header-rows: 1
+
+   * - File
+     - Bytes
+   * - ``labels_raw-<tag>.txt``
+     - :bn-const:`birdnet.geo.models.v4_0.model._LABELS_DL_SIZE | int`
+   * - ``taxonomy-v4/<tag>/`` in the app data folder, the CSV
+     - :bn-const:`birdnet.utils.taxonomy_v4._TAXONOMY_V4_CSV_SIZE | int`
+   * - ``tf/model-fp32-<tag>.tflite``
+     - :bn-const:`birdnet.geo.models.v4_0.tf.models["fp32"].dl_size | int`
+   * - ``tf/model-fp16-<tag>.tflite``
+     - :bn-const:`birdnet.geo.models.v4_0.tf.models["fp16"].dl_size | int`
+   * - ``onnx/model-fp32-<tag>.onnx``
+     - :bn-const:`birdnet.geo.models.v4_0.onnx.models["fp32"].dl_size | int`
+   * - ``onnx/model-fp16-<tag>.onnx``
+     - :bn-const:`birdnet.geo.models.v4_0.onnx.models["fp16"].dl_size | int`
+   * - ``onnx/model-int8-<tag>.onnx``
+     - :bn-const:`birdnet.geo.models.v4_0.onnx.models["int8"].dl_size | int`
+   * - ``pt/model-fp32-<tag>.pt``
+     - :bn-const:`birdnet.geo.models.v4_0.pt.models["fp32"].dl_size | int`
+   * - ``pb/model-fp32-<tag>/``, a zip
+     - :bn-const:`birdnet.geo.models.v4_0.pb._PB_DL_SIZE | int`
+
+.. versionadded:: next
+   The geo 4.0 model.
+
 .. _cache-inventory-2-4:
 
 BirdNET 2.4
@@ -257,10 +300,10 @@ A load downloads only what is missing or fails its check, in this order:
 
 * acoustic 3.0 ``tf``, ``onnx`` and ``pt``: the label file, then the model file;
 * acoustic 3.0 ``pb``: the zip, then the label file;
-* geo 3.0: the label file, the taxonomy, then the model file or zip;
+* geo 3.0 and 4.0: the label file, the taxonomy, then the model file or zip;
 * 2.4 and Perch v2: one zip.
 
-Another backend of a 3.0 model reuses the label file and the taxonomy. The hosts,
+Another backend of a 3.0 or geo 4.0 model reuses the label file and the taxonomy. The hosts,
 from which redirects can lead to others:
 
 .. bn-download-hosts::
@@ -361,19 +404,22 @@ process ID to the file ``owner`` inside, and removes the folder when done.
    * - ``.download.lock`` in a backend's folder and in ``perch-v2/``
      - a zip is downloaded; one lock covers the three acoustic 2.4 ``tf`` precisions,
        one both Perch v2 zips
-   * - ``.labels_setup.lock``, ``.geo_model_v3_0_setup.lock``
-     - the 3.0 label file is downloaded and labels are generated
-   * - ``.taxonomy_v3_0.lock``
+   * - ``.labels_setup.lock``, ``.geo_model_v3_0_setup.lock``,
+       ``.geo_model_v4_0_setup.lock``
+     - the label file and, for a geo model, the taxonomy are downloaded and labels are
+       generated
+   * - ``.taxonomy_v3_0.lock``, ``.taxonomy_v4_0.lock``
      - the taxonomy is downloaded
    * - ``coreml-v1/.prepare.lock``
      - a model is prepared for a Mac's GPU (:ref:`mac-gpu-session-start`)
 
-The 3.0 ``tf``, ``onnx`` and ``pt`` model files take no lock: processes that start
-together on an empty cache download a copy each.
+The 3.0 and geo 4.0 ``tf``, ``onnx`` and ``pt`` model files take no lock: processes that
+start together on an empty cache download a copy each.
 
 A waiter gives up with :exc:`TimeoutError` when the ``heartbeat`` file that the holder
-of a zip lock touches every 30 s has not changed for 300 s, and 300 s after it began to
-wait on a label or taxonomy lock, which has no heartbeat. It takes a lock over at once
+of a zip, label setup or ``.taxonomy_v4_0.lock`` lock touches every 30 s has not
+changed for 300 s, and 300 s after it began to wait on ``.taxonomy_v3_0.lock``, which
+has no heartbeat. It takes a lock over at once
 when no process with the ID in ``owner`` runs on its machine, once the folder is
 :bn-const:`birdnet.utils.filesystem._LOCK_ADOPTION_GRACE_S | int` s old when ``owner``
 holds no readable ID, and the CoreML lock once its heartbeat, touched every
@@ -389,9 +435,10 @@ Label files
 -----------
 
 The 2.4 models and Perch v2 bring their labels in their zip. For each backend of a 3.0
-model, birdnet generates one ``<lang>.txt`` per language in
+model and of the geo 4.0 model, birdnet generates one ``<lang>.txt`` per language in
 :data:`~birdnet.VALID_MODEL_LANGUAGES_V3_0`: the acoustic model's from its label file,
-the geo model's by joining its label file with the taxonomy on the species code. A file
+the geo 3.0 model's by joining its label file with its taxonomy on the species code, the
+geo 4.0 model's by joining it with its taxonomy on the BirdNET id. A file
 has one line per class in output order, UTF-8, with a line feed after every line but the
 last. :ref:`species-lists-fallbacks` says which name a language falls back to.
 
@@ -415,7 +462,8 @@ loaded last.
 Label check at every load
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Every load of an official model checks its label file (of ``lang`` for 2.4 and 3.0)
+Every load of an official model checks its label file (of ``lang`` for 2.4, 3.0 and
+4.0)
 and raises :exc:`RuntimeError` when it has not one line per class, or when the Perch v2
 file, ``assets/labels.csv``, does not start with the header ``inat2024_fsd50k``. A
 repeated line is replaced from ``en_us.txt`` where the English file names another
@@ -445,9 +493,9 @@ a loaded model opens its files only when an analysis starts.
        `Layout`_, such as ``models/``
      - Nothing for this release. An installed release that still uses them downloads
        them again.
-   * - ``labels/`` of a 3.0 model
+   * - ``labels/`` of a 3.0 or geo 4.0 model
      - Generated again, without a download while its inputs are cached.
-   * - ``labels_raw-<tag>.*`` or ``taxonomy-v3/``
+   * - ``labels_raw-<tag>.*``, ``taxonomy-v3/`` or ``taxonomy-v4/``
      - Downloaded again, and the labels generated again.
    * - ``labels/`` of a 2.4 model
      - The model's zip is downloaded again.

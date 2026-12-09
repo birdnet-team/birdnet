@@ -33,6 +33,7 @@ EXPORTED = [
   "GEO_MODEL_VERSIONS",
   "GeoModelV2_4",
   "GeoModelV3_0",
+  "GeoModelV4_0",
   "GeoPredictionResult",
   "GeoPredictionSession",
   "LIBRARY_TF_DEFAULT",

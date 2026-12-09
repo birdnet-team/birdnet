@@ -8,11 +8,12 @@ from birdnet.core.backends import BackendLoader
 from birdnet.geo.models.base import GeoModelBase
 from birdnet.geo.models.v2_4.model import GeoModelV2_4
 from birdnet.geo.models.v3_0.model import GeoModelV3_0
+from birdnet.geo.models.v4_0.model import GeoModelV4_0
 from birdnet_tests.geo_models.inference.test_geo_session import FakeGeoBackend
 
 pytestmark = pytest.mark.no_tf
 
-MODEL_CLASSES = [GeoModelV2_4, GeoModelV3_0]
+MODEL_CLASSES = [GeoModelV2_4, GeoModelV3_0, GeoModelV4_0]
 SPECIES = [
   "Turdus merula_Common Blackbird",
   "Parus major_Great Tit",

@@ -30,10 +30,11 @@ if TYPE_CHECKING:
 class GeoPredictionResult(ResultBase):
   """The scores of a geo model for one location, in one week or over the whole year.
 
-  Returned by the ``predict`` method of :class:`birdnet.GeoModelV2_4` and
-  :class:`birdnet.GeoModelV3_0` and by :meth:`birdnet.GeoPredictionSession.run`; its
-  constructor is internal. It holds one score for every class of the model, in the
-  order of the model's outputs, and a mask that marks the classes whose score is
+  Returned by the ``predict`` method of :class:`birdnet.GeoModelV2_4`,
+  :class:`birdnet.GeoModelV3_0` and :class:`birdnet.GeoModelV4_0` and by
+  :meth:`birdnet.GeoPredictionSession.run`; its constructor is internal. It holds
+  one score for every class of the model, in the order of the model's outputs,
+  and a mask that marks the classes whose score is
   below the ``min_confidence`` of the prediction. The exports :meth:`to_csv`,
   :meth:`to_txt`, :meth:`to_set`, :meth:`to_dataframe`, :meth:`to_arrow_table` and
   :meth:`to_structured_array` hold only the classes that are not masked;

@@ -11,6 +11,7 @@ from birdnet.acoustic.models.v3_0.model import AcousticModelV3_0
 from birdnet.core.base import ModelBase
 from birdnet.geo.models.v2_4.model import GeoModelV2_4
 from birdnet.geo.models.v3_0.model import GeoModelV3_0
+from birdnet.geo.models.v4_0.model import GeoModelV4_0
 
 pytestmark = pytest.mark.no_tf
 
@@ -20,6 +21,7 @@ _OFFICIAL_MODELS = [
   AcousticModelPerchV2,
   GeoModelV2_4,
   GeoModelV3_0,
+  GeoModelV4_0,
 ]
 
 

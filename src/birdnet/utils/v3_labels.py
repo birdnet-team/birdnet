@@ -1,10 +1,11 @@
-"""The localized label generation shared by the acoustic and geo V3.0 models.
+"""The localized label generation shared by the V3.0 models and the geo V4.0 model.
 
-Both build one ``<lang>.txt`` per language and record the result in a manifest.
-A domain supplies its inputs, its setup lock, how it parses its label file and
-where each language's names come from: the geo model joins its label file to the
-shared taxonomy (see the module docstring of ``birdnet/utils/taxonomy_v3.py``),
-the acoustic model's label file carries the names itself.
+Each builds one ``<lang>.txt`` per language and records the result in a manifest.
+A model supplies its inputs, its setup lock, how it parses its label file and
+where each language's names come from: a geo model joins its label file to a
+taxonomy (see the module docstrings of ``birdnet/utils/taxonomy_v3.py`` and
+``birdnet/utils/taxonomy_v4.py``), the acoustic model's label file carries the
+names itself.
 """
 
 from __future__ import annotations
@@ -12,7 +13,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import ClassVar
 
-from birdnet.utils.filesystem import directory_lock, write_text_atomic
+from birdnet.utils.filesystem import directory_lock, lock_heartbeat, write_text_atomic
 from birdnet.utils.label_manifest import (
   LabelInput,
   ensure_artifact,
@@ -20,6 +21,8 @@ from birdnet.utils.label_manifest import (
   labels_up_to_date,
   record_generation,
 )
+
+_LOCK_HEARTBEAT_S = 30.0
 
 
 class V3LabelDownloaderBase:
@@ -107,7 +110,12 @@ class V3LabelDownloaderBase:
       return
 
     name = cls._display_name()
-    with directory_lock(cls._labels_lock_dir(), f"{name} label setup"):
+    lock_dir = cls._labels_lock_dir()
+    with (
+      directory_lock(lock_dir, f"{name} label setup"),
+      # The downloads in here can outlast the timeout of a process that waits.
+      lock_heartbeat(lock_dir, interval_s=_LOCK_HEARTBEAT_S),
+    ):
       if cls._check_labels_available():
         return
 
@@ -148,8 +156,8 @@ class V3LabelDownloaderBase:
     species = cls._parse_labels(read_bytes["labels"])
     names = cls._index_names(read_bytes, species)
 
-    # Shared by both models: changing the fallback or the line format means
-    # bumping both models' _GENERATION_VERSION.
+    # Shared by every model: changing the fallback or the line format means
+    # bumping each model's _GENERATION_VERSION.
     languages = cls._languages()
     fallback_columns = cls._fallback_columns()
     written: list[Path] = []

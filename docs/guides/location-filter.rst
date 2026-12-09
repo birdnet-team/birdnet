@@ -5,6 +5,40 @@ To keep only the species expected at the place and week of a recording, ask the 
 model, which predicts the species expected at a location and week, and pass the labels
 it keeps as the acoustic model's ``custom_species_list``.
 
+.. _location-filter-4-0:
+
+Filter a BirdNET 3.0 analysis with the geo 4.0 model
+----------------------------------------------------
+
+The geo 4.0 model has a class for 11,655 of the 11,709 species of BirdNET 3.0, under the
+same label in every language, and no two of its classes share a name. Its labels
+restrict a BirdNET 3.0 analysis once those of species that BirdNET 3.0 lacks are
+dropped:
+
+.. code-block:: python
+
+   import birdnet
+
+   if __name__ == "__main__":
+     geo = birdnet.load("geo", "4.0", "onnx")
+     acoustic = birdnet.load("acoustic", "3.0", "onnx")
+     expected = geo.predict(42.5, -76.45, week=20, min_confidence=0.1).to_set()
+     species = expected & set(acoustic.species_list)
+     print(len(expected), "expected,", len(species), "in BirdNET 3.0")
+     if not species:
+       raise SystemExit("No species to keep: an empty list would keep every class.")
+     result = acoustic.predict("soundscape.wav", custom_species_list=species)
+     print(len(result.to_dataframe()), "detections")
+
+.. code-block:: text
+
+   280 expected, 223 in BirdNET 3.0
+   84 detections
+
+``min_confidence=0.1`` is the threshold that the model's authors recommend for a
+species list (:ref:`geo-threshold`). In another language, load both models with the
+same ``lang`` (`Use another language`_).
+
 .. _location-filter-3-0:
 
 Filter a BirdNET 3.0 analysis
@@ -106,7 +140,7 @@ Keep the sound classes
 ----------------------
 
 A location filter also removes the classes that are not species, such as engines and
-sirens, although they can be heard anywhere. The geo 3.0 model has species
+sirens, although they can be heard anywhere. The geo 3.0 and 4.0 models have species
 only, and the geo 2.4 model scores its sound classes below the default threshold
 (:ref:`geo-threshold`). Add the classes your analysis must keep from the acoustic
 model's own labels (:ref:`models-classes`), where they carry their English name before
@@ -144,7 +178,9 @@ Use another language
 
 For BirdNET 2.4, load both models with the same ``lang``. For BirdNET 3.0, match in
 ``en_us``, since ``match_labels`` needs English names, and take the label at the same
-position from a model loaded in your language (:ref:`species-lists-languages`).
+position from a model loaded in your language (:ref:`species-lists-languages`). With the
+geo 4.0 model, load both models with the same ``lang``: the script above keeps the same
+223 species in every language.
 
 .. _location-filter-weeks:
 

@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from birdnet.globals import VALID_MODEL_LANGUAGES_V3_0
 from birdnet.model_loader import load, load_custom
 
 
@@ -60,6 +61,56 @@ def test_v3_0_onnx_int8_precision_raises_error() -> None:
     r"Currently supported precisions are: fp32, fp16\.$",
   ):
     load("geo", "3.0", "onnx", precision="int8")
+
+
+def test_v4_0_tf_int8_precision_raises_error() -> None:
+  with pytest.raises(
+    ValueError,
+    match=r"Unsupported model precision for geo tf model: int8\. "
+    r"Currently supported precisions are: fp32, fp16\.$",
+  ):
+    load("geo", "4.0", "tf", precision="int8")  # type: ignore[call-overload]
+
+
+def test_v4_0_pb_non_fp32_precision_raises_error() -> None:
+  with pytest.raises(
+    ValueError,
+    match=r"Unsupported model precision for geo model: fp16\. "
+    r"Currently supported precision is: fp32\.$",
+  ):
+    load("geo", "4.0", "pb", precision="fp16")  # type: ignore[call-overload]
+
+
+@pytest.mark.no_tf
+def test_v4_0_pt_non_fp32_precision_raises_error() -> None:
+  with pytest.raises(
+    ValueError,
+    match=r"Unsupported model precision for geo pt model: int8\. "
+    r"Currently supported precision is: fp32\.$",
+  ):
+    load("geo", "4.0", "pt", precision="int8")  # type: ignore[call-overload]
+
+
+@pytest.mark.no_tf
+def test_v4_0_onnx_unknown_precision_raises_error() -> None:
+  with pytest.raises(ValueError, match=r"fp8"):
+    load("geo", "4.0", "onnx", precision="fp8")  # type: ignore[call-overload]
+
+
+# ----------------------------- load() languages ----------------------------------
+
+
+@pytest.mark.no_tf
+@pytest.mark.parametrize("lang", ["et", "en_uk", "EN_US", None])
+def test_v4_0_takes_the_languages_of_the_3_0_models(lang: object) -> None:
+  # `et` is in the taxonomy and `en_uk` a 2.4 language; neither is offered.
+  with pytest.raises(ValueError) as raised:
+    load("geo", "4.0", "onnx", lang=lang)  # type: ignore[call-overload]
+
+  assert str(raised.value) == (
+    f"Language '{lang}' is not supported by model v4.0. Available languages are: "
+    f"{', '.join(sorted(VALID_MODEL_LANGUAGES_V3_0))}."
+  )
 
 
 # ----------------------------- load() unsupported backend ------------------------
@@ -134,6 +185,38 @@ def test_custom_v3_0_onnx_int8_precision_raises_error(tmp_path: Path) -> None:
   ):
     load_custom(
       "geo", "3.0", "onnx", tmp_path, _species_file(tmp_path), precision="int8"
+    )
+
+
+def test_custom_v4_0_tf_int8_precision_raises_error(tmp_path: Path) -> None:
+  with pytest.raises(
+    ValueError,
+    match=r"Unsupported model precision for geo tf model: int8\. "
+    r"Currently supported precisions are: fp32, fp16\.$",
+  ):
+    load_custom(
+      "geo",
+      "4.0",
+      "tf",
+      tmp_path,
+      _species_file(tmp_path),
+      precision="int8",  # type: ignore[call-overload]
+    )
+
+
+def test_custom_v4_0_pb_non_fp32_precision_raises_error(tmp_path: Path) -> None:
+  with pytest.raises(
+    ValueError,
+    match=r"Unsupported model precision for geo model: fp16\. "
+    r"Currently supported precision is: fp32\.$",
+  ):
+    load_custom(
+      "geo",
+      "4.0",
+      "pb",
+      tmp_path,
+      _species_file(tmp_path),
+      precision="fp16",  # type: ignore[call-overload]
     )
 
 

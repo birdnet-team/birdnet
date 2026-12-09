@@ -62,7 +62,8 @@ class ResultBase(ABC):
   def model_version(self) -> str:
     """Version of the model that produced the result.
 
-    ``"2.4"`` or ``"3.0"``, and ``"v2"`` for Perch v2.
+    ``"2.4"`` or ``"3.0"``, ``"4.0"`` for the geo model 4.0, and ``"v2"`` for
+    Perch v2.
     """
     return str(self._model_version[0])
 

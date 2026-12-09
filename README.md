@@ -25,7 +25,7 @@ analyses with this library. An R package is available as
 
 * Scores and embeddings for audio files and NumPy arrays, with BirdNET 3.0, BirdNET 2.4
   and Perch v2
-* Species expected at a location and week, with the geo models of BirdNET 3.0 and 2.4
+* Species expected at a location and week, with the geo models 4.0, 3.0 and 2.4
 * Custom classifiers trained with BirdNET-Analyzer
 * CPU and GPU execution, with several worker processes and several GPUs at once
 * ONNX Runtime, LiteRT, TensorFlow and PyTorch as model runtimes
@@ -134,6 +134,11 @@ continues from here.
 * **Models**: The BirdNET 3.0 models, the acoustic model and its geo model, are licensed
   under the [Apache License 2.0](https://github.com/birdnet-team/model-converter/blob/main/MODEL_LICENSE.md)
   and come with an [acceptable use policy](https://github.com/birdnet-team/model-converter/blob/main/ACCEPTABLE_USE.md).
+  The geo model 4.0 is licensed under the Apache License 2.0 too, with an acceptable
+  use policy, both published with its
+  [release](https://github.com/birdnet-team/geomodel/releases/tag/v4.0); its names in
+  languages other than English come from the BirdNET+ Taxonomy, whose data is licensed
+  under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
   The BirdNET 2.4 models are licensed under the
   [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/).
   Perch v2, a model by Google, has its own license:

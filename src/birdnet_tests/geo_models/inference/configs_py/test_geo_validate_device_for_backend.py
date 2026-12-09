@@ -14,12 +14,16 @@ from birdnet.geo.models.v2_4.model import GeoModelV2_4
 from birdnet.geo.models.v2_4.tf import GeoTFBackendFP32V2_4
 from birdnet.geo.models.v3_0.onnx import GeoOnnxBackendFP32V3_0
 from birdnet.geo.models.v3_0.tf import GeoTFBackendFP32V3_0
+from birdnet.geo.models.v4_0.onnx import GeoOnnxBackendFP32V4_0
+from birdnet.geo.models.v4_0.tf import GeoTFBackendFP32V4_0
 from birdnet_tests.geo_models.inference.test_geo_session import FakeGeoBackend
 
 pytestmark = pytest.mark.no_tf
 
 _TFLITE_BACKENDS = pytest.mark.parametrize(
-  "backend", [GeoTFBackendFP32V2_4, GeoTFBackendFP32V3_0], ids=["v2_4", "v3_0"]
+  "backend",
+  [GeoTFBackendFP32V2_4, GeoTFBackendFP32V3_0, GeoTFBackendFP32V4_0],
+  ids=["v2_4", "v3_0", "v4_0"],
 )
 
 
@@ -39,7 +43,9 @@ def test_a_tflite_backend_takes_the_cpu(backend: type) -> None:
   ProcessingConfig.validate_device_for_backend("CPU", backend)
 
 
-@pytest.mark.parametrize("backend", [GeoOnnxBackendFP32V3_0, FakeGeoBackend])
+@pytest.mark.parametrize(
+  "backend", [GeoOnnxBackendFP32V3_0, GeoOnnxBackendFP32V4_0, FakeGeoBackend]
+)
 def test_another_backend_takes_a_gpu(backend: type) -> None:
   ProcessingConfig.validate_device_for_backend("GPU:1", backend)
 

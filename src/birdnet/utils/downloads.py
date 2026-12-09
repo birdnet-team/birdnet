@@ -427,8 +427,68 @@ def ensure_verified_file(
     temp_path.unlink(missing_ok=True)
 
 
+def ensure_verified_zip_member(
+  path: Path, url: str, member: str, size: int, sha256: str, description: str
+) -> None:
+  """Put the zip member `sha256` describes at `path`, downloading its zip if needed.
+
+  As `ensure_verified_file`, for a file that is published inside a zip only. The
+  member is what is pinned: a zip repacked around the same member is accepted,
+  one whose member differs raises. The zip is not kept.
+  """
+
+  def is_current() -> bool:
+    return (
+      path.is_file() and path.stat().st_size == size and sha256_file(path) == sha256
+    )
+
+  if is_current():
+    return
+
+  path.parent.mkdir(parents=True, exist_ok=True)
+  # Scratch space beside the target, so the last step is a rename.
+  with tempfile.TemporaryDirectory(
+    prefix="birdnet_download", dir=path.parent
+  ) as temp_dir:
+    zip_path = Path(temp_dir) / "download.zip"
+    download_file_tqdm(url, zip_path, description=description)
+
+    extracted = Path(temp_dir) / "member"
+    try:
+      with (
+        zipfile.ZipFile(zip_path, "r") as archive,
+        archive.open(member) as source,
+        open(extracted, "wb") as target,
+      ):
+        # One byte past the pinned size tells a longer member apart, however far
+        # it would unpack.
+        remaining = size + 1
+        while remaining > 0 and (chunk := source.read(min(remaining, 1024 * 1024))):
+          target.write(chunk)
+          remaining -= len(chunk)
+    except (KeyError, zipfile.BadZipFile) as error:
+      raise RuntimeError(
+        f"'{member}' could not be read from the zip downloaded from {url}: {error}. "
+        "Retry, and if this persists the published file has changed."
+      ) from error
+    actual = sha256_file(extracted)
+    if actual != sha256:
+      raise RuntimeError(
+        f"'{member}' in the zip downloaded from {url} does not match its expected "
+        f"checksum ({actual} instead of {sha256}). It was discarded; retry, and if "
+        "this persists the published file has changed."
+      )
+    try:
+      extracted.replace(path)
+    except OSError:
+      # Windows refuses this while a concurrent process still holds the file it
+      # just published open; a file there that passes the check is the wanted one.
+      if not is_current():
+        raise
+
+
 def ensure_single_file_model(
-  info: ModelInfo, model_path: Path, legacy_path: Path, description: str
+  info: ModelInfo, model_path: Path, legacy_path: Path | None, description: str
 ) -> None:
   """Put the model file `info` describes at `model_path`, downloading if needed.
 

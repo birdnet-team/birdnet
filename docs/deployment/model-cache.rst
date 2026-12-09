@@ -82,11 +82,12 @@ Copy a cache to another machine
 -------------------------------
 
 Copy the app data folder with its modification times, such as with ``cp -p``, and point
-``BIRDNET_APP_DATA`` at the copy; without them, loads of 3.0 models hash their label
-files again. The same birdnet release uses a copy in any folder; another release
+``BIRDNET_APP_DATA`` at the copy; without them, loads of 3.0 and geo 4.0 models hash
+their label files again. The same birdnet release uses a copy in any folder; another release
 downloads the files that fail its checks (:ref:`cache-identity`). To copy only some
-models, take each model's folder, the 3.0 label file in ``acoustic-models/v3.0/`` or
-``geo-models/v3.0/`` and, for the geo model, ``taxonomy-v3`` (:ref:`cache-layout`).
+models, take each model's folder, the label file in ``acoustic-models/v3.0/``,
+``geo-models/v3.0/`` or ``geo-models/v4.0/`` and, for a geo model, ``taxonomy-v3`` or
+``taxonomy-v4`` (:ref:`cache-layout`).
 
 .. _model-cache-share:
 

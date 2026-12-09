@@ -16,8 +16,8 @@ Loaders and backends
    :model-type: geo
    :columns: version, backend, precisions, runtime, devices
 
-:func:`~birdnet.load_custom` loads a custom geo model into the same two classes. The
-3.0 ``tf`` backend needs particular TensorFlow versions
+:func:`~birdnet.load_custom` loads a custom geo model into the same classes. The 3.0
+``tf`` backend needs particular TensorFlow versions
 (:ref:`support-matrix-geo-3-0-tf`).
 
 .. _api-geo-models:
@@ -26,7 +26,7 @@ Model classes
 -------------
 
 ``predict`` loads the model for each call; a session loads it once for many
-predictions (`Sessions`_). Both classes share these defaults:
+predictions (`Sessions`_). The three classes share these defaults:
 
 .. bn-parameter-defaults::
    :methods: predict
@@ -36,9 +36,13 @@ predictions (`Sessions`_). Both classes share these defaults:
    ``latitude``, ``longitude`` and ``week`` accept NumPy scalars, such as an
    ``np.int64`` week.
 
-The two classes share no public base class: annotate code that takes either as
-``GeoModelV3_0 | GeoModelV2_4``. :doc:`The models page </reference/models>` describes the two
-models.
+The classes share no public base class: annotate code that takes any of them as
+``GeoModelV4_0 | GeoModelV3_0 | GeoModelV2_4``. :doc:`The models page </reference/models>`
+describes the models.
+
+.. autoclass:: GeoModelV4_0
+   :members: get_version, get_model_type, get_n_classes, predict, predict_session,
+      species_list, n_species, model_path, is_custom_model
 
 .. versionadded:: 1.4.0
    The name ``GeoModelV3_0`` in ``birdnet``.

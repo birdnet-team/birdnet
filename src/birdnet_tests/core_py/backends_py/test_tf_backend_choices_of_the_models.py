@@ -26,6 +26,7 @@ from birdnet.core import backends
 from birdnet.core.backends import TFBackend
 from birdnet.geo.models.v2_4.tf import GeoTFBackendFP32V2_4
 from birdnet.geo.models.v3_0.tf import GeoTFBackendFP32V3_0
+from birdnet.geo.models.v4_0.tf import GeoTFBackendFP16V4_0, GeoTFBackendFP32V4_0
 
 pytestmark = pytest.mark.no_tf
 
@@ -45,6 +46,8 @@ pytestmark = pytest.mark.no_tf
     (AcousticTFBackendCustomFixedInputFP16V3_0, False, True),
     (GeoTFBackendFP32V2_4, False, False),
     (GeoTFBackendFP32V3_0, False, False),
+    (GeoTFBackendFP32V4_0, False, False),
+    (GeoTFBackendFP16V4_0, False, False),
   ],
 )
 def test_choices(backend: type[TFBackend], delegate: bool, row_by_row: bool) -> None:

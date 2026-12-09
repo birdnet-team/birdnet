@@ -40,6 +40,12 @@ LOAD_ACCEPTED: list[tuple[str, str, str, tuple[str, ...], dict, tuple[str, ...]]
   ("geo", "3.0", "pb", ("fp32",), {"lang": ("es_mx",)}, ("GeoModelV3_0",)),
   ("geo", "3.0", "pt", ("fp32",), {"lang": ("es_mx",)}, ("GeoModelV3_0",)),
   ("geo", "3.0", "onnx", ("fp32", "fp16"), {"lang": ("es_mx",)}, ("GeoModelV3_0",)),
+  ("geo", "4.0", "tf", ("fp32", "fp16"),
+   {"library": BOTH_LIBRARIES, "lang": ("es_mx",)}, ("GeoModelV4_0",)),
+  ("geo", "4.0", "pb", ("fp32",), {"lang": ("es_mx",)}, ("GeoModelV4_0",)),
+  ("geo", "4.0", "pt", ("fp32",), {"lang": ("es_mx",)}, ("GeoModelV4_0",)),
+  ("geo", "4.0", "onnx", ("int8", "fp16", "fp32"), {"lang": ("es_mx",)},
+   ("GeoModelV4_0",)),
 ]  # fmt: skip
 
 # Same for the `_load_custom_*` branches.
@@ -68,6 +74,11 @@ LOAD_CUSTOM_ACCEPTED: list[
   ("geo", "3.0", "pb", ("fp32",), {}, ("GeoModelV3_0",)),
   ("geo", "3.0", "pt", ("fp32",), {}, ("GeoModelV3_0",)),
   ("geo", "3.0", "onnx", ("fp32", "fp16"), {}, ("GeoModelV3_0",)),
+  ("geo", "4.0", "tf", ("fp32", "fp16"), {"library": BOTH_LIBRARIES},
+   ("GeoModelV4_0",)),
+  ("geo", "4.0", "pb", ("fp32",), {}, ("GeoModelV4_0",)),
+  ("geo", "4.0", "pt", ("fp32",), {}, ("GeoModelV4_0",)),
+  ("geo", "4.0", "onnx", ("int8", "fp16", "fp32"), {}, ("GeoModelV4_0",)),
 ]  # fmt: skip
 
 OTHER_ACCEPTED: list[tuple[str, tuple[str, ...]]] = [
@@ -75,6 +86,8 @@ OTHER_ACCEPTED: list[tuple[str, tuple[str, ...]]] = [
   ('inspect_custom_tflite("m.tflite", library="litert")', ("CustomTFLiteInfo",)),
   ('load("acoustic", "3.0", backend)', ("AcousticModelV3_0",)),
   ('load("geo", "3.0", backend)', ("GeoModelV3_0",)),
+  ('load("geo", "4.0", backend)', ("GeoModelV4_0",)),
+  ('load_custom("geo", "4.0", backend, "m", "s")', ("GeoModelV4_0",)),
   ('load_custom("acoustic", "3.0", backend, "m", "s")', ("AcousticModelV3_0",)),
 ]
 
@@ -90,6 +103,10 @@ REJECTED = [
   'load("geo", "3.0", "tf", library="litert")',
   'load("geo", "3.0", "pb", precision="int8")',
   'load("geo", "3.0", "pt", precision="fp16")',
+  'load("geo", "4.0", "tf", precision="int8")',
+  'load("geo", "4.0", "pb", precision="fp16")',
+  'load("geo", "4.0", "pt", library="tflite")',
+  'load("geo", "4.0", "onnx", lang="en_uk")',
   'load_custom("acoustic", "2.4", "tf", "m", "s", is_raven=True)',
   'load_custom("acoustic", "3.0", "pt", "m", "s", precision="fp16")',
   'load_custom("acoustic", "3.0", "onnx", "m", "s", library="tflite")',
@@ -97,6 +114,8 @@ REJECTED = [
   'load_custom("geo", "2.4", "pb", "m", "s", precision="fp16")',
   'load_custom("geo", "3.0", "tf", "m", "s", library="litert")',
   'load_custom("geo", "3.0", "pb", "m", "s", precision="int8")',
+  'load_custom("geo", "4.0", "tf", "m", "s", precision="int8")',
+  'load_custom("geo", "4.0", "pt", "m", "s", precision="fp16")',
   'load_perch_v2("TPU")',
   'inspect_custom_tflite("m.tflite", library="tf")',
 ]
