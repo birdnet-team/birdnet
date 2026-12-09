@@ -269,7 +269,7 @@ every value up to the next option, so write the inputs before it.</p>
 <dt><kbd>--show-stats</kbd></dt>
 <dd><p>either choice prints a status line about once per second and writes benchmark_stats.json and benchmark_stats.txt to the acoustic-benchmarks folder in birdnet’s app data folder, replacing the last run’s; at the end, progress prints a short summary; benchmark prints a detailed one and saves the run’s statistics, results and log in a session folder there; statistics cannot be turned off, since the command reads them (default: benchmark)</p>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> The choices <code class="docutils literal notranslate"><span class="pre">no</span></code> and <code class="docutils literal notranslate"><span class="pre">minimal</span></code> are removed: with either, the run failed
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> The choices <code class="docutils literal notranslate"><span class="pre">no</span></code> and <code class="docutils literal notranslate"><span class="pre">minimal</span></code> are removed: with either, the run failed
 once the model had loaded.</p>
 </div>
 <p class="bn-opt-meta bn-opt-choices"><span class="bn-opt-label">Choices</span> <span class="bn-opt-values"><code class="docutils literal notranslate"><span class="pre">progress</span></code> <code class="docutils literal notranslate"><span class="pre">benchmark</span></code></span></p>
@@ -436,7 +436,7 @@ without a traceback, after birdnet’s summary, with <code class="bn-errmsg docu
 <span class="pre">segment</span> <span class="pre">was</span> <span class="pre">analyzed,</span> <span class="pre">most</span> <span class="pre">likely</span> <span class="pre">because</span> <span class="pre">no</span> <span class="pre">input</span> <span class="pre">could</span> <span class="pre">be</span> <span class="pre">read</span> <span class="pre">as</span> <span class="pre">audio,</span> <span class="pre">so</span> <span class="pre">no</span>
 <span class="pre">benchmark</span> <span class="pre">statistics</span> <span class="pre">were</span> <span class="pre">written.</span></code> The files of the run before stay in place.</p>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> Such a run ended with an <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#AssertionError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">AssertionError</span></code></a> without a message.</p>
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> Such a run ended with an <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#AssertionError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">AssertionError</span></code></a> without a message.</p>
 </div>
 </section>
 </section>
@@ -504,7 +504,7 @@ sample; <code class="docutils literal notranslate"><span class="pre">nan</span><
 <p>When no worker finished a batch, the last line holds <code class="bn-errmsg docutils literal notranslate"><span class="pre">W:</span> <span class="pre">no</span> <span class="pre">batch</span> <span class="pre">analyzed</span></code> in
 place of the fields from <code class="docutils literal notranslate"><span class="pre">W-SPEED</span></code> to <code class="docutils literal notranslate"><span class="pre">BUSY</span></code>, and the command ends with exit code 1.</p>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> The text in place of the eight fields read <code class="docutils literal notranslate"><span class="pre">W:</span> <span class="pre">loading</span> <span class="pre">model...</span></code>, although no model
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> The text in place of the eight fields read <code class="docutils literal notranslate"><span class="pre">W:</span> <span class="pre">loading</span> <span class="pre">model...</span></code>, although no model
 is loading then.</p>
 </div>
 </section>
@@ -665,7 +665,7 @@ status line in <code class="docutils literal notranslate"><span class="pre">buff
 </tbody>
 </table>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> <code class="docutils literal notranslate"><span class="bn-wrap"><span class="pre">processing.memory_usage_max_MiB</span></span></code> holds the highest sample, not the median of the
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> <code class="docutils literal notranslate"><span class="bn-wrap"><span class="pre">processing.memory_usage_max_MiB</span></span></code> holds the highest sample, not the median of the
 last line, and <code class="docutils literal notranslate"><span class="pre">software.start_method</span></code> the method of the session, not the global
 method of the command’s process. The <code class="docutils literal notranslate"><span class="pre">output</span></code> section is new.</p>
 </div>
@@ -677,7 +677,7 @@ like birdnet’s block, but <code class="docutils literal notranslate"><span cla
 <code class="docutils literal notranslate"><span class="pre">Buffer</span></code>, <code class="docutils literal notranslate"><span class="pre">Busy</span> <span class="pre">workers</span></code> and the wait time are medians of the last line, and it has
 no start and end time, no size of the shared memory and no audio per second.</p>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> <code class="docutils literal notranslate"><span class="pre">Program</span></code> holds the highest sample; it held the median of the last line, although
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> <code class="docutils literal notranslate"><span class="pre">Program</span></code> holds the highest sample; it held the median of the last line, although
 the line says <code class="docutils literal notranslate"><span class="pre">(total</span> <span class="pre">max)</span></code>. <code class="docutils literal notranslate"><span class="pre">Worker</span> <span class="pre">performance:</span></code> starts a line of its own, and
 the file ends with a line break.</p>
 </div>

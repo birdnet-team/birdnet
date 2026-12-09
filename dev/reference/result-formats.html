@@ -526,7 +526,7 @@ when empty</p></td>
 </tbody>
 </table>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> A run stores <code class="docutils literal notranslate"><span class="pre">input_durations</span></code> as float32 at least. Before, it stored float16 when
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> A run stores <code class="docutils literal notranslate"><span class="pre">input_durations</span></code> as float32 at least. Before, it stored float16 when
 no input was longer than 2,048 s, which rounded the last <code class="docutils literal notranslate"><span class="pre">end_time</span></code> of an input:
 a recording of 1,234.567 s ended at 1,235.0 s (<a class="extlink-issue reference external" href="https://github.com/birdnet-team/birdnet/issues/192">#192</a>). A result that birdnet
 1.6.0 or older saved keeps its float16 durations when it is loaded.</p>
@@ -596,7 +596,7 @@ double quote or a line feed, which some labels in languages other than English d
 writes a score with all the digits of its value as a Python float: <code class="docutils literal notranslate"><span class="pre">0.9</span></code> stored as
 float32 is <code class="docutils literal notranslate"><span class="pre">0.8999999761581421</span></code>.</p>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> A label with a comma is enclosed in double quotes. Before, it split its line into
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> A label with a comma is enclosed in double quotes. Before, it split its line into
 more fields than the header names.</p>
 </div>
 <p>The <code class="docutils literal notranslate"><span class="pre">.npz</span></code> file holds the three model keys of the acoustic file and these;

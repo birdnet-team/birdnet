@@ -124,7 +124,7 @@ a session with :meth:`~birdnet.GeoModelV3_0.predict_session` and call its
 every run, and ``run`` the location, ``week`` and ``year_round_aggregation``. ``run``
 outside the ``with`` block raises :exc:`RuntimeError` (:ref:`api-geo-sessions`).
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    ``run`` outside the ``with`` block, and entering a session that is already open,
    raise :exc:`RuntimeError`.
 
@@ -177,6 +177,6 @@ The backend is the third argument of :func:`~birdnet.load`, and of
   (:ref:`environment-set`), so next to acoustic analyses on a GPU, run the geo model
   on ``onnx`` or ``pt``.
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    On the ``tf`` backend a device other than ``"CPU"`` raises :exc:`ValueError` when
    the session is created.

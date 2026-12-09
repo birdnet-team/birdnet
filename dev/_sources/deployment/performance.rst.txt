@@ -43,7 +43,7 @@ With ``n_workers=None``, the session picks the count when it is created:
 .. versionchanged:: 1.6.0
    A ``device`` list starts one worker per entry.
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    On a Mac, ``device="GPU"`` starts one worker.
 
 The estimate takes the available memory, less
@@ -60,7 +60,7 @@ A worker that has fewer segments in the model at once than the batch holds
 (:ref:`backends-batches`) is planned with one more ring slot. On Windows, a ``tf``
 worker with ``library="tflite"`` is planned with one more copy of the model file.
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    ``fp16`` models and, on Windows, TensorFlow's interpreter are planned with the
    memory their workers were measured to hold; the plan was too low before. A CPU
    worker of the ``tf``, ``onnx`` and ``pt`` backends is planned with the segments it
@@ -176,7 +176,7 @@ Choose a batch size
 (:ref:`backends-batches`). For BirdNET 3.0, ``None`` means 1, or
 :bn-const:`birdnet.acoustic.inference.memory._MAC_GPU_BATCH_SIZE | int` on a Mac's GPU.
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    The BirdNET 3.0 methods default to ``batch_size=None``.
 
 On the CPU a larger batch does not speed up a ``tf`` worker or a single-thread
@@ -189,7 +189,7 @@ To save memory on ``onnx``, run one worker on all cores: ``n_workers=1`` with a
 ``batch_size`` of four times the core count or more comes within 4 % of the speed of a
 worker per core, on one copy of the model (:ref:`backends-batches`).
 
-.. versionadded:: next
+.. versionadded:: 1.7.0
 
 .. _performance-producers:
 

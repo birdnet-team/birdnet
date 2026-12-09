@@ -215,7 +215,7 @@ physical CPU cores and at least one, even when one does not fit.</p></li>
 <p><span class="versionmodified changed">Changed in version 1.6.0</span> A <code class="docutils literal notranslate"><span class="pre">device</span></code> list starts one worker per entry.</p>
 </div>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> On a Mac, <code class="docutils literal notranslate"><span class="pre">device=&quot;GPU&quot;</span></code> starts one worker.</p>
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> On a Mac, <code class="docutils literal notranslate"><span class="pre">device=&quot;GPU&quot;</span></code> starts one worker.</p>
 </div>
 <p>The estimate takes the available memory, less
 128 MiB for your
@@ -289,7 +289,7 @@ size on disk + segments in the model at once × per segment.</span><a class="hea
 (<a class="reference internal" href="../reference/backends.html#backends-batches"><span class="std std-ref">Batches</span></a>) is planned with one more ring slot. On Windows, a <code class="docutils literal notranslate"><span class="pre">tf</span></code>
 worker with <code class="docutils literal notranslate"><span class="pre">library=&quot;tflite&quot;</span></code> is planned with one more copy of the model file.</p>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> <code class="docutils literal notranslate"><span class="pre">fp16</span></code> models and, on Windows, TensorFlow’s interpreter are planned with the
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> <code class="docutils literal notranslate"><span class="pre">fp16</span></code> models and, on Windows, TensorFlow’s interpreter are planned with the
 memory their workers were measured to hold; the plan was too low before. A CPU
 worker of the <code class="docutils literal notranslate"><span class="pre">tf</span></code>, <code class="docutils literal notranslate"><span class="pre">onnx</span></code> and <code class="docutils literal notranslate"><span class="pre">pt</span></code> backends is planned with the segments it
 has in the model at once, where the whole batch was counted, so a run with a larger
@@ -399,7 +399,7 @@ copy on top of it (<a class="reference internal" href="../apps/per-file-results.
 (<a class="reference internal" href="../reference/backends.html#backends-batches"><span class="std std-ref">Batches</span></a>). For BirdNET 3.0, <code class="docutils literal notranslate"><span class="pre">None</span></code> means 1, or
 8 on a Mac’s GPU.</p>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> The BirdNET 3.0 methods default to <code class="docutils literal notranslate"><span class="pre">batch_size=None</span></code>.</p>
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> The BirdNET 3.0 methods default to <code class="docutils literal notranslate"><span class="pre">batch_size=None</span></code>.</p>
 </div>
 <p>On the CPU a larger batch does not speed up a <code class="docutils literal notranslate"><span class="pre">tf</span></code> worker or a single-thread
 <code class="docutils literal notranslate"><span class="pre">onnx</span></code> or <code class="docutils literal notranslate"><span class="pre">pt</span></code> worker; for the others, measure. On a GPU raise it and measure
@@ -410,7 +410,7 @@ the model at once, so a larger batch can lower the default worker count.</p>
 <code class="docutils literal notranslate"><span class="pre">batch_size</span></code> of four times the core count or more comes within 4 % of the speed of a
 worker per core, on one copy of the model (<a class="reference internal" href="../reference/backends.html#backends-batches"><span class="std std-ref">Batches</span></a>).</p>
 <div class="bn-version-bare versionadded">
-<p><span class="versionmodified added">Added in the development version</span></p>
+<p><span class="versionmodified added">Added in version 1.7.0</span></p>
 </div>
 </section>
 <section id="balance-producers-and-workers">

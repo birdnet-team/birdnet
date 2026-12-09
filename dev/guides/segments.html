@@ -311,7 +311,7 @@ the run: 0.01 s on <code class="docutils literal notranslate"><span class="pre"
 which crash the worker with exit code -11. <code class="docutils literal notranslate"><span class="pre">onnx</span></code> and <code class="docutils literal notranslate"><span class="pre">pt</span></code> analyze 0.1 s segments,
 <code class="docutils literal notranslate"><span class="pre">tf</span></code> 0.3 s or longer.</p>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> 0 or less raises <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a>, in place of an <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#AssertionError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">AssertionError</span></code></a> without a
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> 0 or less raises <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a>, in place of an <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#AssertionError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">AssertionError</span></code></a> without a
 message, and a value that is not a number a <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">TypeError</span></code></a> that names the
 parameter.</p>
 </div>
@@ -326,7 +326,7 @@ that take 3 s only refuse another length when the session is created.</p>
 segments share audio: they start <code class="docutils literal notranslate"><span class="pre">(segment</span> <span class="pre">length</span> <span class="pre">-</span> <span class="pre">overlap_duration_s)</span> <span class="pre">×</span> <span class="pre">speed</span></code>
 seconds of the recording apart.</p>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> Where that step is no whole number of samples of a file, such as an overlap of
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> Where that step is no whole number of samples of a file, such as an overlap of
 1.5 s at 11,025 Hz, each segment starts at the sample nearest to its time. Before,
 the starts drifted from the times in the result, and the file could end with a
 segment too many or too few.</p>
@@ -342,9 +342,9 @@ call at 30 kHz reaches the model at 3 kHz. The stretch comes before the resamp
 which removes everything above half the model’s sample rate, so such calls are not
 lost.</p>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> A run no longer stops with a <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a> for some values of <code class="docutils literal notranslate"><span class="pre">speed</span></code>
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> A run no longer stops with a <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a> for some values of <code class="docutils literal notranslate"><span class="pre">speed</span></code>
 (<a class="extlink-issue reference external" href="https://github.com/birdnet-team/birdnet/issues/192">#192</a>). Where <code class="docutils literal notranslate"><span class="pre">segment</span> <span class="pre">length</span> <span class="pre">×</span> <span class="pre">speed</span></code> is no whole number of samples, its
-scores differ from those of 1.6.0 (<a class="reference internal" href="../get-started/upgrading.html#upgrading-next-speed"><span class="std std-ref">Development version</span></a>).</p>
+scores differ from those of 1.6.0 (<a class="reference internal" href="../get-started/upgrading.html#upgrading-1-7-0-speed"><span class="std std-ref">birdnet 1.7.0</span></a>).</p>
 </div>
 </section>
 <section id="filter-frequencies">

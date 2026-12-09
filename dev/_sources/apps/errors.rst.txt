@@ -241,7 +241,7 @@ A session refuses a call that its state does not allow with :exc:`RuntimeError`
 ``cancel()`` or ``end()``, leave the block and enter the session again before the next
 run (:ref:`sessions-recover`).
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    ``run`` and ``run_arrays`` outside the block and entering an open session raise
    :exc:`RuntimeError`, for the geo sessions too; they raised an
    :exc:`AssertionError` without a message before.

@@ -149,9 +149,8 @@
 <span id="upgrading-find"></span><h1>Upgrading<a class="headerlink" href="#upgrading" title="Link to this heading">#</a></h1>
 <p>The changes that can break code written for an earlier release, or change its results,
 newest first. Every other change is in the <a class="reference internal" href="../reference/changelog.html"><span class="doc">changelog</span></a>.</p>
-<section id="development-version">
-<span id="upgrading-next-speed"></span><span id="upgrading-next"></span><h2>Development version<a class="headerlink" href="#development-version" title="Link to this heading">#</a></h2>
-<p>On the main branch and in no release yet (<a class="reference internal" href="../reference/changelog.html#unreleased"><span class="std std-ref">Unreleased</span></a>).</p>
+<section id="birdnet-1-7-0">
+<span id="upgrading-1-7-0-speed"></span><span id="upgrading-1-7-0"></span><h2>birdnet 1.7.0<a class="headerlink" href="#birdnet-1-7-0" title="Link to this heading">#</a></h2>
 <ul class="simple">
 <li><p><strong>The 3.0 methods default to</strong> <code class="docutils literal notranslate"><span class="pre">batch_size=None</span></code>, which means 1, or 8 on a Mac’s
 GPU. Code that reads the default from the signature gets <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
@@ -184,6 +183,8 @@ stopped with an error finish, and values such as <code class="docutils literal n
 11,025 Hz, cuts each segment at its time in the result. Late segments of a long file
 hold other audio than in 1.6.0, and the file can have a segment more or fewer
 (<a class="reference internal" href="../guides/segments.html#segments-overlap"><span class="std std-ref">Overlap the segments</span></a>).</p></li>
+<li><p><strong>The</strong> <code class="docutils literal notranslate"><span class="pre">pt</span></code> <strong>backend freezes acoustic 3.0 models on the CPU</strong>, custom ones too.
+Scores and embeddings move by float noise (<a class="reference internal" href="../reference/backends.html#backends-pt"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">pt</span></code>: TorchScript</span></a>).</p></li>
 </ul>
 </section>
 <section id="birdnet-1-6-0">
@@ -325,7 +326,7 @@ so thresholds and species lists chosen for them carry over.</p></li>
     <p class="bn-toc-title">On this page</p>
     <ul>
 <li><a class="reference internal" href="#">Upgrading</a><ul>
-<li><a class="reference internal" href="#development-version">Development version</a></li>
+<li><a class="reference internal" href="#birdnet-1-7-0">birdnet 1.7.0</a></li>
 <li><a class="reference internal" href="#birdnet-1-6-0">birdnet 1.6.0</a></li>
 <li><a class="reference internal" href="#birdnet-1-5-1">birdnet 1.5.1</a></li>
 <li><a class="reference internal" href="#birdnet-1-5-0">birdnet 1.5.0</a></li>

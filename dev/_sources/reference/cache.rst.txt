@@ -244,7 +244,7 @@ its digest; the zip is not kept, so its size is not pinned.
    * - ``pb/model-fp32-<tag>/``, a zip
      - :bn-const:`birdnet.geo.models.v4_0.pb._PB_DL_SIZE | int`
 
-.. versionadded:: next
+.. versionadded:: 1.7.0
    The geo 4.0 model.
 
 .. _cache-inventory-2-4:

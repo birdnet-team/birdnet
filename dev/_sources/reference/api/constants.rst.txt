@@ -125,7 +125,7 @@ the acoustic versions although the method is annotated with their type.
    The values of :data:`ACOUSTIC_MODEL_VERSIONS`. ``load_custom`` also takes
    ``"auto"`` (`Values without an exported type`_).
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    ``"4.0"`` is a geo model version.
 
 .. autodata:: GEO_MODEL_VERSIONS

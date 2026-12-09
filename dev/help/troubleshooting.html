@@ -521,7 +521,7 @@ or with a model that applies the sigmoid itself, such as BirdNET 3.0.</p></td>
 </tbody>
 </table>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> A <code class="docutils literal notranslate"><span class="pre">segment_size_s</span></code> of 0 or less raised an <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#AssertionError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">AssertionError</span></code></a> without a message
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> A <code class="docutils literal notranslate"><span class="pre">segment_size_s</span></code> of 0 or less raised an <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#AssertionError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">AssertionError</span></code></a> without a message
 before.</p>
 </div>
 </section>
@@ -586,7 +586,7 @@ run, a process failed as it started.</p></td>
 </tbody>
 </table>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> Running outside the <code class="docutils literal notranslate"><span class="pre">with</span></code> block or nesting it, also on a geo session, and a geo
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> Running outside the <code class="docutils literal notranslate"><span class="pre">with</span></code> block or nesting it, also on a geo session, and a geo
 model on <code class="docutils literal notranslate"><span class="pre">tf</span></code> with a device other than <code class="docutils literal notranslate"><span class="pre">&quot;CPU&quot;</span></code>, raised an <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#AssertionError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">AssertionError</span></code></a>
 without a message before.</p>
 </div>
@@ -677,7 +677,7 @@ without a message before.</p>
 </tbody>
 </table>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> A run whose results come back incomplete fails. Before, it could return a result
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> A run whose results come back incomplete fails. Before, it could return a result
 with segments missing.</p>
 </div>
 <p>After a process was killed, a log handler of your own can show
@@ -744,7 +744,7 @@ process (<a class="reference internal" href="../guides/geo.html#geo-backends"><s
 <section id="a-mac-s-gpu">
 <span id="troubleshooting-mac-gpu"></span><h3>A Mac’s GPU<a class="headerlink" href="#a-mac-s-gpu" title="Link to this heading">#</a></h3>
 <div class="versionadded">
-<p><span class="versionmodified added">Added in the development version</span> <code class="docutils literal notranslate"><span class="pre">device=&quot;GPU&quot;</span></code> on a Mac with Apple silicon runs the official acoustic 3.0 model
+<p><span class="versionmodified added">Added in version 1.7.0</span> <code class="docutils literal notranslate"><span class="pre">device=&quot;GPU&quot;</span></code> on a Mac with Apple silicon runs the official acoustic 3.0 model
 through CoreML.</p>
 </div>
 <table class="bn-stack docutils align-default">

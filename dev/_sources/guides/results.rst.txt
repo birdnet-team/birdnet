@@ -180,7 +180,7 @@ it has no rows in a table export. Collect such files from the result:
   absolute paths. Only a file prediction result has it.
 * Test the indices with ``len()``, not with a bare ``if`` (:ref:`api-results-kinds`).
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    ``predict`` is annotated with :class:`~birdnet.AcousticFilePredictionResult`, so a
    type checker accepts ``get_unprocessed_files()`` without an :func:`isinstance`
    check.

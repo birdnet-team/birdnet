@@ -181,7 +181,7 @@ memory (<a class="reference internal" href="performance.html#performance-default
 first, since what <code class="docutils literal notranslate"><span class="pre">predict</span></code> checks fails only after the model has loaded. A run in
 which no input could be read ends with exit code 1 (<a class="reference internal" href="../reference/cli.html#cli-exit-codes"><span class="std std-ref">Exit codes and errors</span></a>).</p>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> A run in which no input could be read ended with an <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#AssertionError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">AssertionError</span></code></a> without a
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> A run in which no input could be read ended with an <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#AssertionError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">AssertionError</span></code></a> without a
 message.</p>
 </div>
 </section>
@@ -216,7 +216,7 @@ statistics, the session log and the result (<a class="reference internal" href="
 <code class="docutils literal notranslate"><span class="pre">progress</span></code> prints a shorter summary and writes none. The command then replaces its
 own <code class="docutils literal notranslate"><span class="pre">benchmark_stats.json</span></code> and <code class="docutils literal notranslate"><span class="pre">benchmark_stats.txt</span></code> (<a class="reference internal" href="../reference/cli.html#cli-files"><span class="std std-ref">Files</span></a>).</p>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> <code class="docutils literal notranslate"><span class="pre">--show-stats</span></code> takes <code class="docutils literal notranslate"><span class="pre">progress</span></code> or <code class="docutils literal notranslate"><span class="pre">benchmark</span></code>. The choices <code class="docutils literal notranslate"><span class="pre">no</span></code> and
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> <code class="docutils literal notranslate"><span class="pre">--show-stats</span></code> takes <code class="docutils literal notranslate"><span class="pre">progress</span></code> or <code class="docutils literal notranslate"><span class="pre">benchmark</span></code>. The choices <code class="docutils literal notranslate"><span class="pre">no</span></code> and
 <code class="docutils literal notranslate"><span class="pre">minimal</span></code>, which failed once the model had loaded, are removed.</p>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">real-time</span></code> (xRT), the seconds of audio analyzed per second (<a class="reference internal" href="../reference/cli.html#cli-speeds"><span class="std std-ref">Speeds</span></a>),
@@ -229,7 +229,7 @@ time after loading (<a class="reference internal" href="../reference/cli.html#cl
 or in a session (<a class="reference internal" href="#benchmark-from-python">Benchmark from Python</a>). <code class="docutils literal notranslate"><span class="pre">Program</span></code> is the largest <code class="docutils literal notranslate"><span class="pre">MEM</span></code> sample,
 <code class="docutils literal notranslate"><span class="pre">Buffer</span></code> the ring and <code class="docutils literal notranslate"><span class="pre">Result</span></code> the result’s arrays (<a class="reference internal" href="performance.html#performance-result"><span class="std std-ref">Estimate the memory of the result</span></a>).</p>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> <code class="docutils literal notranslate"><span class="pre">Program</span></code> in <code class="docutils literal notranslate"><span class="pre">benchmark_stats.txt</span></code> and <code class="docutils literal notranslate"><span class="pre">memory_usage_max_MiB</span></code> in
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> <code class="docutils literal notranslate"><span class="pre">Program</span></code> in <code class="docutils literal notranslate"><span class="pre">benchmark_stats.txt</span></code> and <code class="docutils literal notranslate"><span class="pre">memory_usage_max_MiB</span></code> in
 <code class="docutils literal notranslate"><span class="pre">benchmark_stats.json</span></code> hold the largest sample; they held the median of the last
 five <code class="docutils literal notranslate"><span class="pre">MEM</span></code> samples.</p>
 </div>

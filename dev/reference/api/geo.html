@@ -332,7 +332,7 @@ backend; a custom geo model trained for 4.0 loads into this class with
 year the model runs once for each of the 48 weeks, and <code class="docutils literal notranslate"><span class="pre">year_round_aggregation</span></code>
 combines the 48 scores of each species.</p>
 <div class="bn-version-bare versionadded">
-<p><span class="versionmodified added">Added in the development version</span></p>
+<p><span class="versionmodified added">Added in version 1.7.0</span></p>
 </div>
 <dl class="py method">
 <dt class="sig sig-object py" id="birdnet.GeoModelV4_0.get_version">
@@ -964,7 +964,7 @@ unchanged.</p>
 the block (<a class="reference internal" href="../../apps/processes.html#processes-your-process"><span class="std std-ref">What runs in your process</span></a>, <a class="reference internal" href="../environment.html#environment-set"><span class="std std-ref">Variables birdnet sets</span></a>).
 <a class="reference internal" href="../../guides/geo.html#geo-sessions"><span class="std std-ref">Species by location</span></a> shows sessions at work.</p>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> <code class="docutils literal notranslate"><span class="pre">run</span></code> outside the <code class="docutils literal notranslate"><span class="pre">with</span></code> block, and entering a session that is already open,
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> <code class="docutils literal notranslate"><span class="pre">run</span></code> outside the <code class="docutils literal notranslate"><span class="pre">with</span></code> block, and entering a session that is already open,
 raise <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">RuntimeError</span></code></a>.</p>
 </div>
 <dl class="py class">
@@ -1077,7 +1077,7 @@ inference.</p></li>
 Mac, <code class="docutils literal notranslate"><span class="pre">model.predict(91,</span> <span class="pre">0,</span> <span class="pre">device=&quot;GPU&quot;)</span></code> with the <code class="docutils literal notranslate"><span class="pre">onnx</span></code> backend raises the error
 of the GPU, not the one of the latitude.</p>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> The <code class="docutils literal notranslate"><span class="pre">tf</span></code> backend refuses a device other than <code class="docutils literal notranslate"><span class="pre">&quot;CPU&quot;</span></code> in step 1, with a
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> The <code class="docutils literal notranslate"><span class="pre">tf</span></code> backend refuses a device other than <code class="docutils literal notranslate"><span class="pre">&quot;CPU&quot;</span></code> in step 1, with a
 <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a>.</p>
 </div>
 </section>
@@ -1097,7 +1097,7 @@ scores as <code class="docutils literal notranslate"><span class="pre">float16</
 <code class="docutils literal notranslate"><span class="pre">species_ids</span></code> arrays.</p>
 </div>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> <code class="docutils literal notranslate"><span class="pre">to_csv</span></code> encloses a label that holds a comma, a double quote or a line feed in
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> <code class="docutils literal notranslate"><span class="pre">to_csv</span></code> encloses a label that holds a comma, a double quote or a line feed in
 double quotes.</p>
 </div>
 <dl class="py class">

@@ -347,7 +347,7 @@ The minimum clips a segment that runs past the end of its input
      - The smallest unsigned integer dtype that holds the largest index; ``uint8``
        when empty
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    A run stores ``input_durations`` as float32 at least. Before, it stored float16 when
    no input was longer than 2,048 s, which rounded the last ``end_time`` of an input:
    a recording of 1,234.567 s ended at 1,235.0 s (:issue:`192`). A result that birdnet
@@ -411,7 +411,7 @@ double quote or a line feed, which some labels in languages other than English d
 writes a score with all the digits of its value as a Python float: ``0.9`` stored as
 float32 is ``0.8999999761581421``.
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    A label with a comma is enclosed in double quotes. Before, it split its line into
    more fields than the header names.
 

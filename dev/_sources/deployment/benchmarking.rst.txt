@@ -37,7 +37,7 @@ memory (:ref:`performance-default-workers`). Try a new command on one short reco
 first, since what ``predict`` checks fails only after the model has loaded. A run in
 which no input could be read ends with exit code 1 (:ref:`cli-exit-codes`).
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    A run in which no input could be read ended with an :exc:`AssertionError` without a
    message.
 
@@ -79,7 +79,7 @@ statistics, the session log and the result (:ref:`pipeline-benchmark-folder`);
 ``progress`` prints a shorter summary and writes none. The command then replaces its
 own ``benchmark_stats.json`` and ``benchmark_stats.txt`` (:ref:`cli-files`).
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    ``--show-stats`` takes ``progress`` or ``benchmark``. The choices ``no`` and
    ``minimal``, which failed once the model had loaded, are removed.
 
@@ -94,7 +94,7 @@ time after loading (:ref:`cli-clocks`). Where the first is far below the second,
 or in a session (`Benchmark from Python`_). ``Program`` is the largest ``MEM`` sample,
 ``Buffer`` the ring and ``Result`` the result's arrays (:ref:`performance-result`).
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    ``Program`` in ``benchmark_stats.txt`` and ``memory_usage_max_MiB`` in
    ``benchmark_stats.json`` hold the largest sample; they held the median of the last
    five ``MEM`` samples.

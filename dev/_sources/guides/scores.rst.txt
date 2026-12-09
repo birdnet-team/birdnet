@@ -187,7 +187,7 @@ Finch at 0.537 misses its threshold of 0.6, so two classes fill the three slots.
   segment.
 * The slots of a segment are in no particular order (:ref:`results-arrays`).
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    With ``top_k=None`` the arrays were as wide as the class list.
 
 .. _scores-transfer:

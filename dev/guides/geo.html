@@ -302,7 +302,7 @@ a session with <a class="reference internal" href="../reference/api/geo.html#bir
 every run, and <code class="docutils literal notranslate"><span class="pre">run</span></code> the location, <code class="docutils literal notranslate"><span class="pre">week</span></code> and <code class="docutils literal notranslate"><span class="pre">year_round_aggregation</span></code>. <code class="docutils literal notranslate"><span class="pre">run</span></code>
 outside the <code class="docutils literal notranslate"><span class="pre">with</span></code> block raises <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">RuntimeError</span></code></a> (<a class="reference internal" href="../reference/api/geo.html#api-geo-sessions"><span class="std std-ref">Sessions</span></a>).</p>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> <code class="docutils literal notranslate"><span class="pre">run</span></code> outside the <code class="docutils literal notranslate"><span class="pre">with</span></code> block, and entering a session that is already open,
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> <code class="docutils literal notranslate"><span class="pre">run</span></code> outside the <code class="docutils literal notranslate"><span class="pre">with</span></code> block, and entering a session that is already open,
 raise <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">RuntimeError</span></code></a>.</p>
 </div>
 </section>
@@ -417,7 +417,7 @@ in one call.</p></li>
 on <code class="docutils literal notranslate"><span class="pre">onnx</span></code> or <code class="docutils literal notranslate"><span class="pre">pt</span></code>.</p></li>
 </ul>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> On the <code class="docutils literal notranslate"><span class="pre">tf</span></code> backend a device other than <code class="docutils literal notranslate"><span class="pre">&quot;CPU&quot;</span></code> raises <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a> when
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> On the <code class="docutils literal notranslate"><span class="pre">tf</span></code> backend a device other than <code class="docutils literal notranslate"><span class="pre">&quot;CPU&quot;</span></code> raises <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a> when
 the session is created.</p>
 </div>
 </section>

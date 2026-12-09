@@ -346,6 +346,14 @@ it in inference mode.</p>
 </table>
 <p>A GPU device raises <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a> when PyTorch reports no CUDA. birdnet never uses
 Apple’s MPS, so on a Mac every GPU device raises.</p>
+<p>On the CPU, an acoustic 3.0 model, a custom one too, is frozen with
+<code class="docutils literal notranslate"><span class="pre">torch.jit.freeze</span></code> when it loads, which adds about 0.2 s to the load and makes a
+worker faster; scores and embeddings move by float noise. A model that cannot be
+frozen runs as loaded, and the session log records
+<code class="bn-errmsg docutils literal notranslate"><span class="pre">could</span> <span class="pre">not</span> <span class="pre">be</span> <span class="pre">frozen</span> <span class="pre">and</span> <span class="pre">runs</span> <span class="pre">as</span> <span class="pre">exported</span></code> (<a class="reference internal" href="../apps/logging.html#logging-session-logs"><span class="std std-ref">Find and read the session logs</span></a>).</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> An acoustic 3.0 model is frozen when it loads on the CPU.</p>
+</div>
 </section>
 <section id="onnx-onnx-runtime">
 <span id="backends-onnx"></span><h3><code class="docutils literal notranslate"><span class="pre">onnx</span></code>: ONNX Runtime<a class="headerlink" href="#onnx-onnx-runtime" title="Link to this heading">#</a></h3>
@@ -406,7 +414,7 @@ for. The base install’s <code class="docutils literal notranslate"><span class
 <p><span class="versionmodified changed">Changed in version 1.6.0</span> A GPU provider that ONNX Runtime cannot create raises an error.</p>
 </div>
 <div class="versionadded">
-<p><span class="versionmodified added">Added in the development version</span> <code class="docutils literal notranslate"><span class="pre">device=&quot;GPU&quot;</span></code> on a Mac with Apple silicon runs the official acoustic 3.0 <code class="docutils literal notranslate"><span class="pre">onnx</span></code>
+<p><span class="versionmodified added">Added in version 1.7.0</span> <code class="docutils literal notranslate"><span class="pre">device=&quot;GPU&quot;</span></code> on a Mac with Apple silicon runs the official acoustic 3.0 <code class="docutils literal notranslate"><span class="pre">onnx</span></code>
 model in <code class="docutils literal notranslate"><span class="pre">fp32</span></code> through CoreML.</p>
 </div>
 </section>
@@ -514,7 +522,7 @@ starts one per entry (<a class="reference internal" href="../deployment/gpus.htm
 <p>A geo model takes a single string; a list raises <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">TypeError</span></code></a>. It has no CoreML
 path.</p>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> A geo model on the <code class="docutils literal notranslate"><span class="pre">tf</span></code> backend raises <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a> for a device other than
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> A geo model on the <code class="docutils literal notranslate"><span class="pre">tf</span></code> backend raises <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a> for a device other than
 <code class="docutils literal notranslate"><span class="pre">&quot;CPU&quot;</span></code> when the session is created.</p>
 </div>
 <p>The <code class="docutils literal notranslate"><span class="pre">device</span></code> of <a class="reference internal" href="api/loading.html#birdnet.load_perch_v2" title="birdnet.load_perch_v2"><code class="xref py py-func docutils literal notranslate"><span class="pre">birdnet.load_perch_v2()</span></code></a>, <code class="docutils literal notranslate"><span class="pre">&quot;CPU&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;GPU&quot;</span></code>, only chooses
@@ -616,7 +624,7 @@ pay off.</p>
 a time on the CPU, and <code class="docutils literal notranslate"><span class="pre">onnx</span></code> fills short batches on a GPU.</p>
 </div>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> The BirdNET 3.0 methods default to <code class="docutils literal notranslate"><span class="pre">batch_size=None</span></code>, and an <code class="docutils literal notranslate"><span class="pre">onnx</span></code> worker with
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> The BirdNET 3.0 methods default to <code class="docutils literal notranslate"><span class="pre">batch_size=None</span></code>, and an <code class="docutils literal notranslate"><span class="pre">onnx</span></code> worker with
 several threads runs the segments of a batch in parallel, where it ran the batch as
 one. So does a <code class="docutils literal notranslate"><span class="pre">pt</span></code> worker on the CPU, and one with a single thread runs them one
 at a time.</p>

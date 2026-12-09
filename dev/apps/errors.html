@@ -395,7 +395,7 @@ the workers, and the producers it had started remain until your process ends.</p
 <code class="docutils literal notranslate"><span class="pre">cancel()</span></code> or <code class="docutils literal notranslate"><span class="pre">end()</span></code>, leave the block and enter the session again before the next
 run (<a class="reference internal" href="sessions.html#sessions-recover"><span class="std std-ref">Recover from a failed run</span></a>).</p>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> <code class="docutils literal notranslate"><span class="pre">run</span></code> and <code class="docutils literal notranslate"><span class="pre">run_arrays</span></code> outside the block and entering an open session raise
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> <code class="docutils literal notranslate"><span class="pre">run</span></code> and <code class="docutils literal notranslate"><span class="pre">run_arrays</span></code> outside the block and entering an open session raise
 <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">RuntimeError</span></code></a>, for the geo sessions too; they raised an
 <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#AssertionError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">AssertionError</span></code></a> without a message before.</p>
 </div>

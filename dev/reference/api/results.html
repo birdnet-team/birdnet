@@ -208,7 +208,7 @@ variant differ in <code class="docutils literal notranslate"><span class="pre">i
 <a class="reference internal" href="#birdnet.AcousticEncodingResultBase" title="birdnet.AcousticEncodingResultBase"><code class="xref py py-class docutils literal notranslate"><span class="pre">AcousticEncodingResultBase</span></code></a> are never returned; annotate code that
 takes either variant with them.</p>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> <code class="docutils literal notranslate"><span class="pre">predict</span></code>, <code class="docutils literal notranslate"><span class="pre">predict_arrays</span></code>, <code class="docutils literal notranslate"><span class="pre">encode</span></code> and <code class="docutils literal notranslate"><span class="pre">encode_arrays</span></code> are annotated with
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> <code class="docutils literal notranslate"><span class="pre">predict</span></code>, <code class="docutils literal notranslate"><span class="pre">predict_arrays</span></code>, <code class="docutils literal notranslate"><span class="pre">encode</span></code> and <code class="docutils literal notranslate"><span class="pre">encode_arrays</span></code> are annotated with
 the class they return, one of the four above, in place of its base class.</p>
 </div>
 <p>A result lives in your process, and no later run or the end of the session changes it
@@ -423,7 +423,7 @@ result a run with <code class="docutils literal notranslate"><span class="pre">k
 the segment with the most of them, and 1 when no segment has one; a result
 passed to <code class="docutils literal notranslate"><span class="pre">on_file_complete</span></code> counts the segments of its file only.</p>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> It was <code class="docutils literal notranslate"><span class="pre">n_species</span></code> when the <code class="docutils literal notranslate"><span class="pre">top_k</span></code> of the run was <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> It was <code class="docutils literal notranslate"><span class="pre">n_species</span></code> when the <code class="docutils literal notranslate"><span class="pre">top_k</span></code> of the run was <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 </div>
 </dd></dl>
 
@@ -577,7 +577,7 @@ can hold float16, which rounds a duration between 1024 and 2048 s to a whole
 second (shorter ones more finely), and an <code class="docutils literal notranslate"><span class="pre">end_time</span></code> clipped to the duration
 carries that rounding.</p>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> A run stores float32 at least; it stored float16 when no input was longer
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> A run stores float32 at least; it stored float16 when no input was longer
 than 2048 s.</p>
 </div>
 </dd></dl>
@@ -1074,7 +1074,7 @@ can hold float16, which rounds a duration between 1024 and 2048 s to a whole
 second (shorter ones more finely), and an <code class="docutils literal notranslate"><span class="pre">end_time</span></code> clipped to the duration
 carries that rounding.</p>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> A run stores float32 at least; it stored float16 when no input was longer
+<p><span class="versionmodified changed">Changed in version 1.7.0</span> A run stores float32 at least; it stored float16 when no input was longer
 than 2048 s.</p>
 </div>
 </dd></dl>
