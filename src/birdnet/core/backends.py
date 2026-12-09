@@ -199,6 +199,9 @@ class VersionedGeoBackendProtocol(VersionedBackendProtocol, Protocol):
   @classmethod
   def year_round_week_inputs(cls) -> tuple[float, ...]: ...
 
+  @classmethod
+  def max_batch_size(cls) -> int | None: ...
+
 
 TF_BACKEND_LIB_ARG = "inference_library"
 CPU_THREADS_ARG = "cpu_threads"

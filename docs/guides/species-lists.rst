@@ -33,7 +33,7 @@ Read the labels of a model
 :attr:`~birdnet.AcousticModelV3_0.species_list` is an ordered set of the labels in the
 order of the model's outputs, in every language and with every backend.
 
-* The labels of BirdNET 3.0, BirdNET 2.4 and the geo model, which predicts the species
+* The labels of BirdNET 3.0, BirdNET 2.4 and the geo models, which predict the species
   expected at a location and week, join a scientific and a common name with exactly one
   ``_``. The scientific name identifies a class in every language; the common name
   follows ``lang``.
@@ -79,9 +79,12 @@ Where a language has no name for a class, its label silently carries another one
 
 * BirdNET 3.0 reads ``pt_pt``, ``es_ec``, ``es_es``, ``es_mx`` and ``zh`` from the base
   language next (``pt``, ``es``, the other Chinese column), and English last.
+* The 4.0 geo model reads the same base languages next, and English last: in every
+  language but ``en_us``, between 3,607 (``cs``) and 9,159 (``cy``) of its 17,612
+  labels are English.
 * The 3.0 geo model falls back to English, in ``pt_pt``, ``es_ec``, ``es_es`` and
   ``es_mx`` also for many classes that the base language names: prefer ``pt`` or
-  ``es`` for the geo model.
+  ``es`` for the geo 3.0 model.
 * In the 2.4 models, 12 languages have more than 5,000 of their 6,522 labels in English:
   ``af``, ``ar``, ``da``, ``fi``, ``hu``, ``it``, ``ko``, ``pt``, ``ro``, ``sl``,
   ``th`` and ``zh``.
@@ -182,8 +185,8 @@ Move a list to another model
 ----------------------------
 
 Labels change between models: the 2.4 geo model has the labels of BirdNET 2.4 in the
-same order, but BirdNET 3.0 keeps 5,128 of its 6,522 labels, and the 3.0 geo model
-10,750 of the 11,725 of BirdNET 3.0. Match a list to the new model's labels by
+same order, but BirdNET 3.0 keeps 5,128 of its 6,522 labels, the 3.0 geo model
+10,750 of the 11,725 of BirdNET 3.0, and the 4.0 geo model 11,655. Match a list to the new model's labels by
 scientific name first and by English name for the rest. The example moves the
 repository's 2.4 list, :repo-raw:`species_list.txt <example/species_list.txt>`, to
 BirdNET 3.0:

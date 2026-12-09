@@ -24,6 +24,7 @@ from birdnet.geo.inference.prediction_result import GeoPredictionResult
 from birdnet.geo.inference.session import GeoPredictionSession
 from birdnet.geo.models.v2_4.model import GeoModelV2_4
 from birdnet.geo.models.v3_0.model import GeoModelV3_0
+from birdnet.geo.models.v4_0.model import GeoModelV4_0
 from birdnet.globals import (
   ACOUSTIC_MODEL_VERSIONS,
   CUSTOM_CLASSIFIER_TYPES,
@@ -105,6 +106,7 @@ __all__ = [
   # geo models
   "GeoModelV2_4",
   "GeoModelV3_0",
+  "GeoModelV4_0",
   # model vocabulary: versions, backends, precisions, languages
   "ACOUSTIC_MODEL_VERSIONS",
   "CUSTOM_CLASSIFIER_TYPES",

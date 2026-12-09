@@ -12,6 +12,7 @@ import pytest
 
 import birdnet.acoustic.models.v3_0.model as acoustic_model
 import birdnet.geo.models.v3_0.model as geo_model
+import birdnet.geo.models.v4_0.model as geo_model_v4_0
 from birdnet.acoustic.models.v3_0.onnx import AcousticOnnxDownloaderV3_0
 from birdnet.acoustic.models.v3_0.pb import AcousticPBDownloaderV3_0
 from birdnet.acoustic.models.v3_0.pt import AcousticPTDownloaderV3_0
@@ -20,6 +21,10 @@ from birdnet.geo.models.v3_0.onnx import GeoOnnxDownloaderV3_0
 from birdnet.geo.models.v3_0.pb import GeoPBDownloaderV3_0
 from birdnet.geo.models.v3_0.pt import GeoPTDownloaderV3_0
 from birdnet.geo.models.v3_0.tf import GeoTFDownloaderV3_0
+from birdnet.geo.models.v4_0.onnx import GeoOnnxDownloaderV4_0
+from birdnet.geo.models.v4_0.pb import GeoPBDownloaderV4_0
+from birdnet.geo.models.v4_0.pt import GeoPTDownloaderV4_0
+from birdnet.geo.models.v4_0.tf import GeoTFDownloaderV4_0
 from birdnet.globals import ENV_VAR_APP_DATA
 from birdnet.utils import v3_labels
 from birdnet.utils.v3_labels import V3LabelDownloaderBase
@@ -35,6 +40,10 @@ _DOWNLOADERS = [
     (GeoOnnxDownloaderV3_0, geo_model),
     (GeoPTDownloaderV3_0, geo_model),
     (GeoPBDownloaderV3_0, geo_model),
+    (GeoTFDownloaderV4_0, geo_model_v4_0),
+    (GeoOnnxDownloaderV4_0, geo_model_v4_0),
+    (GeoPTDownloaderV4_0, geo_model_v4_0),
+    (GeoPBDownloaderV4_0, geo_model_v4_0),
   )
 ]
 

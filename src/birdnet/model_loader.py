@@ -107,6 +107,22 @@ from birdnet.geo.models.v3_0.tf import (
   supported_tf_unavailable_on,
   supported_tf_versions_for_v3_0,
 )
+from birdnet.geo.models.v4_0.model import (
+  GeoModelV4_0,
+)
+from birdnet.geo.models.v4_0.onnx import (
+  GeoOnnxBackendFP16V4_0,
+  GeoOnnxBackendFP32V4_0,
+  GeoOnnxBackendInt8V4_0,
+  GeoOnnxDownloaderV4_0,
+)
+from birdnet.geo.models.v4_0.pb import GeoPBBackendFP32V4_0, GeoPBDownloaderV4_0
+from birdnet.geo.models.v4_0.pt import GeoPTBackendFP32V4_0, GeoPTDownloaderV4_0
+from birdnet.geo.models.v4_0.tf import (
+  GeoTFBackendFP16V4_0,
+  GeoTFBackendFP32V4_0,
+  GeoTFDownloaderV4_0,
+)
 from birdnet.globals import (
   ACOUSTIC_MODEL_VERSION_AUTO,
   ACOUSTIC_MODEL_VERSION_V2_4,
@@ -120,6 +136,7 @@ from birdnet.globals import (
   CUSTOM_PB_IS_RAVEN_PARAM,
   GEO_MODEL_VERSION_V2_4,
   GEO_MODEL_VERSION_V3_0,
+  GEO_MODEL_VERSION_V4_0,
   GEO_MODEL_VERSIONS,
   LIBRARY_LITERT,
   LIBRARY_TF_DEFAULT,
@@ -251,6 +268,16 @@ def _validate_language_v3_0(lang: Any) -> MODEL_LANGUAGES_V3_0:  # noqa: ANN401
   if lang not in VALID_MODEL_LANGUAGES_V3_0:
     raise ValueError(
       f"Language '{lang}' is not supported by model v3.0. "
+      f"Available languages are: {', '.join(VALID_MODEL_LANGUAGES_V3_0)}."
+    )
+  return cast(MODEL_LANGUAGES_V3_0, lang)
+
+
+def _validate_language_v4_0(lang: Any) -> MODEL_LANGUAGES_V3_0:  # noqa: ANN401
+  # The geo 4.0 model takes the languages of the 3.0 models.
+  if lang not in VALID_MODEL_LANGUAGES_V3_0:
+    raise ValueError(
+      f"Language '{lang}' is not supported by model v4.0. "
       f"Available languages are: {', '.join(VALID_MODEL_LANGUAGES_V3_0)}."
     )
   return cast(MODEL_LANGUAGES_V3_0, lang)
@@ -582,16 +609,16 @@ def _tensorflow_missing_message(
     )
   pt_option = _pt_option()
   if onnxruntime_installed() or _has_wheels("onnxruntime"):
-    also_pt = "" if pt_option is None else f" (both also offer '{MODEL_BACKEND_PT}')"
+    also_pt = "" if pt_option is None else f" (all also offer '{MODEL_BACKEND_PT}')"
     options.append(
       f"use the '{MODEL_BACKEND_ONNX}' backend, available for the acoustic 3.0 and "
-      f"geo 3.0 models{also_pt}, e.g. birdnet.load('geo', '3.0', "
+      f"the geo 3.0 and 4.0 models{also_pt}, e.g. birdnet.load('geo', '3.0', "
       f"'{MODEL_BACKEND_ONNX}')"
     )
   elif pt_option is not None:
     options.append(
-      f"use {pt_option}, available for the acoustic 3.0 and geo 3.0 models, e.g. "
-      f"birdnet.load('geo', '3.0', '{MODEL_BACKEND_PT}')"
+      f"use {pt_option}, available for the acoustic 3.0 and the geo 3.0 and 4.0 "
+      f"models, e.g. birdnet.load('geo', '3.0', '{MODEL_BACKEND_PT}')"
     )
   alternative = f"Alternatively, {', or '.join(options)}. " if options else ""
   return base + reason + alternative + "The Perch model is TensorFlow-only."
@@ -760,7 +787,8 @@ def load(
     model_type: ``"acoustic"`` for a model that identifies species in audio,
       ``"geo"`` for a model that predicts the species expected at a location and
       week.
-    version: The model release, ``"2.4"`` or ``"3.0"``, as a string.
+    version: The model release as a string: ``"2.4"`` or ``"3.0"``, and for a
+      geo model also ``"4.0"``.
     backend: The format of the model file and the runtime that runs it:
       ``"tf"`` (TFLite, see ``library``), ``"pb"`` (TensorFlow SavedModel),
       ``"pt"`` (PyTorch) or ``"onnx"`` (ONNX Runtime). The 2.4 models come as
@@ -771,7 +799,8 @@ def load(
     lang: The language of the species names in the model's ``species_list``, as
       a code such as ``"en_us"`` or ``"de"``. The codes differ between the
       versions: :data:`birdnet.VALID_MODEL_LANGUAGES_V2_4` and
-      :data:`birdnet.VALID_MODEL_LANGUAGES_V3_0` list them.
+      :data:`birdnet.VALID_MODEL_LANGUAGES_V3_0` list them, and the geo 4.0
+      model takes those of 3.0.
     **model_kwargs: Only ``library``, and only with ``backend="tf"``: the
       interpreter that runs the TFLite file, ``"tflite"`` (the default, part of
       TensorFlow) or ``"litert"`` (the ``ai-edge-litert`` package, which needs no
@@ -779,8 +808,8 @@ def load(
       2.18 or 2.19.
 
   Returns:
-    AcousticModelV2_4 | AcousticModelV3_0 | GeoModelV2_4 | GeoModelV3_0: The
-    model of ``model_type`` and ``version``.
+    AcousticModelV2_4 | AcousticModelV3_0 | GeoModelV2_4 | GeoModelV3_0 | GeoModelV4_0:
+    The model of ``model_type`` and ``version``.
 
   Raises:
     ValueError: An argument is not one of the accepted values, the model does not
@@ -825,6 +854,7 @@ def load(
 _LANGUAGE_VALIDATORS: dict[str, Callable[[Any], str]] = {
   ACOUSTIC_MODEL_VERSION_V2_4: _validate_language_v2_4,
   ACOUSTIC_MODEL_VERSION_V3_0: _validate_language_v3_0,
+  GEO_MODEL_VERSION_V4_0: _validate_language_v4_0,
 }
 
 _BackendType = (
@@ -979,6 +1009,38 @@ _OFFICIAL_MODELS: dict[tuple[str, str, str], _OfficialSpec] = {
       MODEL_PRECISION_FP16: GeoOnnxBackendFP16V3_0,
     },
     precision_subject="geo onnx",
+  ),
+  (MODEL_TYPE_GEO, GEO_MODEL_VERSION_V4_0, MODEL_BACKEND_TF): _OfficialSpec(
+    model=GeoModelV4_0,
+    downloader=GeoTFDownloaderV4_0,
+    backends={
+      MODEL_PRECISION_FP32: GeoTFBackendFP32V4_0,
+      MODEL_PRECISION_FP16: GeoTFBackendFP16V4_0,
+    },
+    precision_subject="geo tf",
+  ),
+  (MODEL_TYPE_GEO, GEO_MODEL_VERSION_V4_0, MODEL_BACKEND_PB): _OfficialSpec(
+    model=GeoModelV4_0,
+    downloader=GeoPBDownloaderV4_0,
+    backends={MODEL_PRECISION_FP32: GeoPBBackendFP32V4_0},
+    precision_subject="geo",
+    downloader_takes_precision=False,
+  ),
+  (MODEL_TYPE_GEO, GEO_MODEL_VERSION_V4_0, MODEL_BACKEND_PT): _OfficialSpec(
+    model=GeoModelV4_0,
+    downloader=GeoPTDownloaderV4_0,
+    backends={MODEL_PRECISION_FP32: GeoPTBackendFP32V4_0},
+    precision_subject="geo pt",
+  ),
+  (MODEL_TYPE_GEO, GEO_MODEL_VERSION_V4_0, MODEL_BACKEND_ONNX): _OfficialSpec(
+    model=GeoModelV4_0,
+    downloader=GeoOnnxDownloaderV4_0,
+    backends={
+      MODEL_PRECISION_FP32: GeoOnnxBackendFP32V4_0,
+      MODEL_PRECISION_FP16: GeoOnnxBackendFP16V4_0,
+      MODEL_PRECISION_INT8: GeoOnnxBackendInt8V4_0,
+    },
+    precision_subject=None,
   ),
 }
 
@@ -1174,7 +1236,8 @@ def load_custom(
     model_type: ``"acoustic"`` for a model that identifies species in audio,
       ``"geo"`` for a model that predicts the species expected at a location and
       week.
-    version: The official release the model is built on, ``"2.4"`` or ``"3.0"``.
+    version: The official release the model is built on, ``"2.4"`` or ``"3.0"``,
+      and for a geo model also ``"4.0"``.
       For an acoustic model with ``backend="tf"``, ``"auto"`` reads it from the
       file, which is then inspected as by :func:`birdnet.inspect_custom_tflite`
       even with ``check_validity=False``.
@@ -1225,9 +1288,9 @@ def load_custom(
       without effect: the layout of the classifier is read from the file.
 
   Returns:
-    AcousticModelV2_4 | AcousticModelV3_0 | GeoModelV2_4 | GeoModelV3_0: The
-    model of ``model_type`` and of the version given or read from the file, with
-    ``is_custom_model`` set to ``True``.
+    AcousticModelV2_4 | AcousticModelV3_0 | GeoModelV2_4 | GeoModelV3_0 | GeoModelV4_0:
+    The model of ``model_type`` and of the version given or read from the file,
+    with ``is_custom_model`` set to ``True``.
 
   Raises:
     ValueError: An argument is not one of the accepted values, the version does
@@ -1466,6 +1529,38 @@ _CUSTOM_MODELS: dict[tuple[str, str, str], _CustomSpec] = {
       MODEL_PRECISION_FP16: GeoOnnxBackendFP16V3_0,
     },
     precision_subject="geo onnx",
+  ),
+  (MODEL_TYPE_GEO, GEO_MODEL_VERSION_V4_0, MODEL_BACKEND_TF): _CustomSpec(
+    model=GeoModelV4_0,
+    validate_model_path=_validate_tf_file,
+    backends={
+      MODEL_PRECISION_FP32: GeoTFBackendFP32V4_0,
+      MODEL_PRECISION_FP16: GeoTFBackendFP16V4_0,
+    },
+    precision_subject="geo tf",
+    allowed_kwargs={LIBRARY_TF_PARAM},
+  ),
+  (MODEL_TYPE_GEO, GEO_MODEL_VERSION_V4_0, MODEL_BACKEND_PB): _CustomSpec(
+    model=GeoModelV4_0,
+    validate_model_path=_validate_pb_model_folder,
+    backends={MODEL_PRECISION_FP32: GeoPBBackendFP32V4_0},
+    precision_subject="geo",
+  ),
+  (MODEL_TYPE_GEO, GEO_MODEL_VERSION_V4_0, MODEL_BACKEND_PT): _CustomSpec(
+    model=GeoModelV4_0,
+    validate_model_path=_validate_pt_file,
+    backends={MODEL_PRECISION_FP32: GeoPTBackendFP32V4_0},
+    precision_subject="geo pt",
+  ),
+  (MODEL_TYPE_GEO, GEO_MODEL_VERSION_V4_0, MODEL_BACKEND_ONNX): _CustomSpec(
+    model=GeoModelV4_0,
+    validate_model_path=_validate_onnx_file,
+    backends={
+      MODEL_PRECISION_FP32: GeoOnnxBackendFP32V4_0,
+      MODEL_PRECISION_FP16: GeoOnnxBackendFP16V4_0,
+      MODEL_PRECISION_INT8: GeoOnnxBackendInt8V4_0,
+    },
+    precision_subject=None,
   ),
 }
 

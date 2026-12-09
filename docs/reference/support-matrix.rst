@@ -22,11 +22,12 @@ Platforms and versions
 
 A runtime runs only where it has wheels (:ref:`installation-runtimes`):
 
-* **Python 3.15**: only the ``pt`` backend runs (``birdnet[pt]``), with the 3.0 models
-  and custom ``pt`` models; not on an Intel Mac.
+* **Python 3.15**: only the ``pt`` backend runs (``birdnet[pt]``), with the 3.0 models,
+  the geo 4.0 model and custom ``pt`` models; not on an Intel Mac.
 * **Intel Mac**: no LiteRT. ONNX Runtime runs on Python 3.11 to 3.13, TensorFlow 2.16
-  and PyTorch on 3.11 and 3.12 only, so from Python 3.14 on nothing runs. Perch v2 does
-  not run at all (`Perch v2`_).
+  and PyTorch on 3.11 and 3.12 only, so from Python 3.14 on nothing runs. TensorFlow
+  2.16 cannot run the ``pb`` files of the acoustic 3.0 and geo 4.0 models. Perch v2
+  does not run at all (`Perch v2`_).
 * **TensorFlow**: the geo 3.0 model on ``tf`` needs 2.18 or 2.19
   (:ref:`support-matrix-geo-3-0-tf`) and Perch v2 2.20 or newer, so one environment
   cannot run both.
@@ -118,4 +119,8 @@ embeddings and fixes its input to 3 s.
    :model-type: geo
    :columns: version, backend, devices
 
-A custom geo 3.0 ``pt`` model must return logits: the backend applies the sigmoid.
+A custom geo 3.0 ``pt`` model must return logits: the backend applies the sigmoid. A
+custom geo 4.0 ``pt`` model returns scores, as its official file does. For a whole year,
+a custom geo 4.0 model gets one row a call on ``tf`` and ``pb``, as the official files
+need, and all 48 rows at once on ``onnx`` and ``pt``, so a file for those two needs a
+batch dimension that is not fixed.

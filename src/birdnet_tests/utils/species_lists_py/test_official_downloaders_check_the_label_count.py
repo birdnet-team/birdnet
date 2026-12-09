@@ -27,6 +27,11 @@ from birdnet.geo.models.v3_0.onnx import GeoOnnxDownloaderV3_0
 from birdnet.geo.models.v3_0.pb import GeoPBDownloaderV3_0
 from birdnet.geo.models.v3_0.pt import GeoPTDownloaderV3_0
 from birdnet.geo.models.v3_0.tf import GeoTFDownloaderV3_0
+from birdnet.geo.models.v4_0.model import GeoModelV4_0
+from birdnet.geo.models.v4_0.onnx import GeoOnnxDownloaderV4_0
+from birdnet.geo.models.v4_0.pb import GeoPBDownloaderV4_0
+from birdnet.geo.models.v4_0.pt import GeoPTDownloaderV4_0
+from birdnet.geo.models.v4_0.tf import GeoTFDownloaderV4_0
 from birdnet_tests.helper import (
   ensure_not_intel_macos_or_skip,
   ensure_onnxruntime_or_skip,
@@ -49,9 +54,13 @@ _CASES: list[tuple[type[ModelBase], type, tuple[str, ...]]] = [
   (GeoModelV3_0, GeoOnnxDownloaderV3_0, ("en_us", "fp32")),
   (GeoModelV3_0, GeoPTDownloaderV3_0, ("en_us", "fp32")),
   (GeoModelV3_0, GeoPBDownloaderV3_0, ("en_us",)),
+  (GeoModelV4_0, GeoTFDownloaderV4_0, ("en_us", "fp32")),
+  (GeoModelV4_0, GeoOnnxDownloaderV4_0, ("en_us", "fp32")),
+  (GeoModelV4_0, GeoPTDownloaderV4_0, ("en_us", "fp32")),
+  (GeoModelV4_0, GeoPBDownloaderV4_0, ("en_us",)),
 ]
-_ONNX = (AcousticOnnxDownloaderV3_0, GeoOnnxDownloaderV3_0)
-_PT = (AcousticPTDownloaderV3_0, GeoPTDownloaderV3_0)
+_ONNX = (AcousticOnnxDownloaderV3_0, GeoOnnxDownloaderV3_0, GeoOnnxDownloaderV4_0)
+_PT = (AcousticPTDownloaderV3_0, GeoPTDownloaderV3_0, GeoPTDownloaderV4_0)
 # The 2.4 tflite files are in every lane: the get_n_classes tests fetch them.
 _NO_TF = (AcousticTFDownloaderV2_4, GeoTFDownloaderV2_4, *_ONNX, *_PT)
 
@@ -85,8 +94,8 @@ def test_a_label_file_of_another_length_is_refused(
     ensure_onnxruntime_or_skip()
   if downloader in _PT:
     ensure_torch_or_skip()
-  if downloader is GeoPTDownloaderV3_0:
-    # The geo 3.0 pt load test skips on Intel macOS; keep that lane's download set.
+  if downloader in (GeoPTDownloaderV3_0, GeoPTDownloaderV4_0):
+    # The geo pt load tests skip on Intel macOS; keep that lane's download set.
     ensure_v3_0_torch_backend_or_skip()
   downloader.get_model_path_and_labels(*args)
   monkeypatch.setattr(model, "get_n_classes", classmethod(lambda cls: 1))

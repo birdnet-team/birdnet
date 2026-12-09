@@ -7,6 +7,7 @@ from birdnet.acoustic.models.v2_4.model import AcousticModelV2_4
 from birdnet.acoustic.models.v3_0.model import AcousticModelV3_0
 from birdnet.geo.models.v2_4.model import GeoModelV2_4
 from birdnet.geo.models.v3_0.model import GeoModelV3_0
+from birdnet.geo.models.v4_0.model import GeoModelV4_0
 from birdnet.globals import (
   CUSTOM_CLASSIFIER_TYPES,
   CUSTOM_PB_IS_RAVEN_DEFAULT,
@@ -198,6 +199,59 @@ def load(
   precision: Literal["fp32"] = MODEL_PRECISION_FP32,
   lang: MODEL_LANGUAGES_V3_0 = MODEL_LANGUAGE_EN_US,
 ) -> GeoModelV3_0: ...
+@overload
+def load(
+  model_type: Literal["geo"],
+  version: Literal["4.0"],
+  backend: Literal["tf"],
+  /,
+  *,
+  precision: Literal["fp32", "fp16"] = MODEL_PRECISION_FP32,
+  lang: MODEL_LANGUAGES_V3_0 = MODEL_LANGUAGE_EN_US,
+  library: LIBRARY_TYPES = LIBRARY_TF_DEFAULT,
+) -> GeoModelV4_0: ...
+@overload
+def load(
+  model_type: Literal["geo"],
+  version: Literal["4.0"],
+  backend: Literal["pb"],
+  /,
+  *,
+  precision: Literal["fp32"] = MODEL_PRECISION_FP32,
+  lang: MODEL_LANGUAGES_V3_0 = MODEL_LANGUAGE_EN_US,
+) -> GeoModelV4_0: ...
+@overload
+def load(
+  model_type: Literal["geo"],
+  version: Literal["4.0"],
+  backend: Literal["pt"],
+  /,
+  *,
+  precision: Literal["fp32"] = MODEL_PRECISION_FP32,
+  lang: MODEL_LANGUAGES_V3_0 = MODEL_LANGUAGE_EN_US,
+) -> GeoModelV4_0: ...
+@overload
+def load(
+  model_type: Literal["geo"],
+  version: Literal["4.0"],
+  backend: Literal["onnx"],
+  /,
+  *,
+  precision: MODEL_PRECISIONS = MODEL_PRECISION_FP32,
+  lang: MODEL_LANGUAGES_V3_0 = MODEL_LANGUAGE_EN_US,
+) -> GeoModelV4_0: ...
+
+# NOTE: to see "tf", "pb", "pt" and "onnx" overloads in the IDE
+@overload
+def load(
+  model_type: Literal["geo"],
+  version: Literal["4.0"],
+  backend: Literal["tf", "pb", "pt", "onnx"],
+  /,
+  *,
+  precision: Literal["fp32"] = MODEL_PRECISION_FP32,
+  lang: MODEL_LANGUAGES_V3_0 = MODEL_LANGUAGE_EN_US,
+) -> GeoModelV4_0: ...
 @overload
 def load_custom(
   model_type: Literal["acoustic"],
@@ -422,3 +476,66 @@ def load_custom(
   precision: Literal["fp32"] = MODEL_PRECISION_FP32,
   check_validity: bool = True,
 ) -> GeoModelV3_0: ...
+@overload
+def load_custom(
+  model_type: Literal["geo"],
+  version: Literal["4.0"],
+  backend: Literal["tf"],
+  model: str | PathLike[str],
+  species_list: str | PathLike[str],
+  /,
+  *,
+  precision: Literal["fp32", "fp16"] = MODEL_PRECISION_FP32,
+  check_validity: bool = True,
+  library: LIBRARY_TYPES = LIBRARY_TF_DEFAULT,
+) -> GeoModelV4_0: ...
+@overload
+def load_custom(
+  model_type: Literal["geo"],
+  version: Literal["4.0"],
+  backend: Literal["pb"],
+  model: str | PathLike[str],
+  species_list: str | PathLike[str],
+  /,
+  *,
+  precision: Literal["fp32"] = MODEL_PRECISION_FP32,
+  check_validity: bool = True,
+) -> GeoModelV4_0: ...
+@overload
+def load_custom(
+  model_type: Literal["geo"],
+  version: Literal["4.0"],
+  backend: Literal["pt"],
+  model: str | PathLike[str],
+  species_list: str | PathLike[str],
+  /,
+  *,
+  precision: Literal["fp32"] = MODEL_PRECISION_FP32,
+  check_validity: bool = True,
+) -> GeoModelV4_0: ...
+@overload
+def load_custom(
+  model_type: Literal["geo"],
+  version: Literal["4.0"],
+  backend: Literal["onnx"],
+  model: str | PathLike[str],
+  species_list: str | PathLike[str],
+  /,
+  *,
+  precision: MODEL_PRECISIONS = MODEL_PRECISION_FP32,
+  check_validity: bool = True,
+) -> GeoModelV4_0: ...
+
+# NOTE: to see "tf", "pb", "pt" and "onnx" overloads in the IDE
+@overload
+def load_custom(
+  model_type: Literal["geo"],
+  version: Literal["4.0"],
+  backend: Literal["tf", "pb", "pt", "onnx"],
+  model: str | PathLike[str],
+  species_list: str | PathLike[str],
+  /,
+  *,
+  precision: Literal["fp32"] = MODEL_PRECISION_FP32,
+  check_validity: bool = True,
+) -> GeoModelV4_0: ...

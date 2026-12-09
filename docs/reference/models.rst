@@ -1,7 +1,7 @@
 Models
 ======
 
-The facts of the acoustic models BirdNET 3.0, BirdNET 2.4 and Perch v2, and of the two
+The facts of the acoustic models BirdNET 3.0, BirdNET 2.4 and Perch v2, and of the three
 versions of the geo model, which predicts the species expected at a location and week.
 A model version such as BirdNET 3.0 and a birdnet release such as birdnet 1.6.0 are two
 different numbers. :doc:`/get-started/choose-a-model` helps you choose.
@@ -15,7 +15,7 @@ Model facts
    :models: AcousticModelV3_0, AcousticModelV2_4, AcousticModelPerchV2
 
 .. bn-model-facts::
-   :models: GeoModelV3_0, GeoModelV2_4
+   :models: GeoModelV4_0, GeoModelV3_0, GeoModelV2_4
    :rows: version, classes
 
 .. _models-classes:
@@ -38,6 +38,10 @@ BirdNET 2.4
 Perch v2
    14,597 species from iNaturalist 2024 and 198 sound-event classes from FSD50K, such as
    Accordion, Aircraft and Dog.
+
+Geo 4.0
+   17,612 species of birds, mammals, amphibians, insects, reptiles and fish, and no
+   other classes. 11,655 of them are species of BirdNET 3.0, under the same labels.
 
 Geo 3.0
    14,082 species of birds, insects, amphibians and mammals, and no other classes.
@@ -69,6 +73,14 @@ Perch v2
    The model is on
    `Kaggle <https://www.kaggle.com/models/google/bird-vocalization-classifier>`__ and
    its code in `perch-hoplite <https://github.com/google-research/perch-hoplite>`__.
+
+Geo 4.0
+   Published by the BirdNET team as *BirdNET+ Geomodel V4.0 Global 17K*. Its scores
+   follow how often a species is reported, learned from the share of eBird checklists
+   for birds and of observer-days on naturalist platforms for the other groups
+   (`release notes <https://github.com/birdnet-team/geomodel/releases/tag/v4.0>`__).
+   Its species and English names are those of the BirdNET+ taxonomy v0.5; birdnet takes
+   the names in the other languages from the taxonomy release v0.6-Dec2026.
 
 Geo 3.0
    The BirdNET+ geomodel. 124 of the 10,874 species that it shares with BirdNET 3.0 by
@@ -133,6 +145,13 @@ birdnet downloads each official model on first use (:ref:`cache-inventory`).
        with an
        `acceptable use policy <https://github.com/birdnet-team/model-converter/blob/main/ACCEPTABLE_USE.md>`__
      - `Zenodo, DOI 10.5281/zenodo.24362980 <https://doi.org/10.5281/zenodo.24362980>`__
+   * - Geo 4.0
+     - Apache License 2.0, with an acceptable use policy, both in its release; its
+       names in languages other than English come from taxonomy data under
+       `CC BY-SA 4.0 <https://creativecommons.org/licenses/by-sa/4.0/>`__
+     - `geomodel release v4.0 <https://github.com/birdnet-team/geomodel/releases/tag/v4.0>`__
+       on GitHub; the names from
+       `birdnet-taxonomy release v0.6-Dec2026 <https://github.com/birdnet-team/birdnet-taxonomy/releases/tag/v0.6-Dec2026>`__
    * - Geo 3.0
      - Apache License 2.0, with the same acceptable use policy
      - `geomodel release v3.0.4 <https://github.com/birdnet-team/geomodel/releases/tag/v3.0.4>`__
@@ -145,6 +164,11 @@ birdnet downloads each official model on first use (:ref:`cache-inventory`).
        `model page <https://www.kaggle.com/models/google/bird-vocalization-classifier>`__
        states
      - Two SavedModels on ``tuc.cloud``
+
+The label files that birdnet generates for the geo 4.0 model in languages other than
+``en_us`` are adapted from that taxonomy data. If you share them, its license applies,
+which asks for the credit *BirdNET+ Taxonomy v0.6-Dec2026,
+https://birdnet.cornell.edu/taxonomy, CC BY-SA 4.0*.
 
 The BirdNET team considers educational and research purposes non-commercial use. The
 source code of birdnet is licensed under the MIT License (:repo:`LICENSE.md`).

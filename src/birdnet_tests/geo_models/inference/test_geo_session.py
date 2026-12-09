@@ -88,14 +88,35 @@ class FakeGeoBackend:
   def year_round_week_inputs(cls) -> tuple[float, ...]:
     return cls.configured_week_inputs
 
+  @classmethod
+  def max_batch_size(cls) -> int | None:
+    return None
 
-def create_geo_session(model_path: Path) -> GeoPredictionSession:
+
+class TwoRowGeoBackend(FakeGeoBackend):
+  """An export with a fixed batch dimension: refuses more than two rows a call."""
+
+  @classmethod
+  def max_batch_size(cls) -> int | None:
+    return 2
+
+  def predict(self, batch: np.ndarray) -> np.ndarray:
+    assert len(batch) <= 2, f"{len(batch)} rows in one call"
+    type(self).captured_batches.append(batch.copy())
+    weeks = type(self).configured_week_inputs
+    rows = [weeks.index(float(week)) for week in batch[:, 2]]
+    return type(self).configured_prediction_batch[rows].copy()
+
+
+def create_geo_session(
+  model_path: Path, backend_type: type[FakeGeoBackend] = FakeGeoBackend
+) -> GeoPredictionSession:
   return GeoPredictionSession(
     species_list=OrderedSet(["species_a", "species_b", "species_c"]),
     model_path=model_path,
     model_is_custom=False,
     model_version="3.0",
-    model_backend_type=FakeGeoBackend,
+    model_backend_type=backend_type,
     model_backend_custom_kwargs={},
     min_confidence=0.5,
     half_precision=False,
@@ -213,4 +234,59 @@ def test_run_week_none_with_single_week_input_squeezes(tmp_path: Path) -> None:
     np.array([[10.0, 30.0, 1.0]], dtype=np.float32),
   )
   assert result.week == -1
+  np.testing.assert_array_equal(result.species_probs, prediction_batch[0])
+
+
+@pytest.mark.parametrize(
+  ("aggregation", "expected_probs"),
+  [
+    (GEO_YEAR_ROUND_AGGREGATION_MAX, np.array([0.5, 0.8, 0.9], dtype=np.float32)),
+    (
+      GEO_YEAR_ROUND_AGGREGATION_AVERAGE,
+      np.array([0.3, 0.5, 0.54], dtype=np.float32),
+    ),
+  ],
+)
+def test_run_week_none_feeds_a_fixed_batch_backend_in_parts(
+  tmp_path: Path, aggregation: str, expected_probs: np.ndarray
+) -> None:
+  model_path = tmp_path / "geo-model.bin"
+  model_path.touch()
+  # Five weeks for a limit of two rows: two full parts and a last, shorter one.
+  prediction_batch = np.array(
+    [
+      [0.1, 0.8, 0.4],
+      [0.5, 0.2, 0.9],
+      [0.3, 0.6, 0.7],
+      [0.2, 0.4, 0.1],
+      [0.4, 0.5, 0.6],
+    ],
+    dtype=np.float32,
+  )
+  week_inputs = (1.0, 12.0, 24.0, 36.0, 48.0)
+  TwoRowGeoBackend.configure(prediction_batch=prediction_batch, week_inputs=week_inputs)
+
+  with create_geo_session(model_path, TwoRowGeoBackend) as session:
+    result = session.run(20, 50, week=None, year_round_aggregation=aggregation)
+
+  # Every week once, in order, however the rows were split.
+  assert [len(batch) for batch in TwoRowGeoBackend.captured_batches] == [2, 2, 1]
+  np.testing.assert_array_equal(
+    np.concatenate(TwoRowGeoBackend.captured_batches),
+    np.array([[20.0, 50.0, week] for week in week_inputs], dtype=np.float32),
+  )
+  assert result.week == -1
+  np.testing.assert_allclose(result.species_probs, expected_probs, rtol=1e-6)
+
+
+def test_run_with_a_week_feeds_a_fixed_batch_backend_once(tmp_path: Path) -> None:
+  model_path = tmp_path / "geo-model.bin"
+  model_path.touch()
+  prediction_batch = np.array([[0.1, 0.8, 0.9]], dtype=np.float32)
+  TwoRowGeoBackend.configure(prediction_batch=prediction_batch, week_inputs=(12.0,))
+
+  with create_geo_session(model_path, TwoRowGeoBackend) as session:
+    result = session.run(20, 50, week=12)
+
+  assert [len(batch) for batch in TwoRowGeoBackend.captured_batches] == [1]
   np.testing.assert_array_equal(result.species_probs, prediction_batch[0])

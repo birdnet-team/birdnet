@@ -72,6 +72,19 @@ class GeoSessionBase(SessionBase, ABC):
     return self
 
   def _predict(self, samples: np.ndarray) -> np.ndarray:
+    assert self._backend is not None
+    # An export with a fixed batch dimension takes the weeks of a year in parts.
+    max_batch = self._backend.max_batch_size()
+    if max_batch is None or len(samples) <= max_batch:
+      return self._predict_batch(samples)
+    return np.concatenate(
+      [
+        self._predict_batch(samples[start : start + max_batch])
+        for start in range(0, len(samples), max_batch)
+      ]
+    )
+
+  def _predict_batch(self, samples: np.ndarray) -> np.ndarray:
     # Go through the backend's transfer methods instead of handing it the NumPy
     # array directly: the TF/ONNX backends pass it through, while the PB and PT
     # backends need their own tensor type on the target device.
@@ -149,12 +162,12 @@ class GeoPredictionSession(GeoSessionBase):
   """A geo model kept loaded for any number of predictions.
 
   Obtain it from the ``predict_session(..)`` method of a geo model
-  (:class:`birdnet.GeoModelV2_4` or :class:`birdnet.GeoModelV3_0`); its constructor is
-  internal. Its settings, ``min_confidence``, ``half_precision`` and ``device``, are
-  fixed when it is created, while the location, the week and
-  ``year_round_aggregation`` change from run to run. Everything happens in the calling
-  process: the session starts no process, and :meth:`run` blocks until its result is
-  ready.
+  (:class:`birdnet.GeoModelV2_4`, :class:`birdnet.GeoModelV3_0` or
+  :class:`birdnet.GeoModelV4_0`); its constructor is internal. Its settings,
+  ``min_confidence``, ``half_precision`` and ``device``, are fixed when it is created,
+  while the location, the week and ``year_round_aggregation`` change from run to run.
+  Everything happens in the calling process: the session starts no process, and
+  :meth:`run` blocks until its result is ready.
 
   The life of a session:
 
@@ -253,9 +266,9 @@ class GeoPredictionSession(GeoSessionBase):
         year, and the result's ``week`` is then ``-1``.
       year_round_aggregation: How a prediction for the whole year combines the
         weeks: ``"max"`` keeps the highest of a class's 48 weekly scores,
-        ``"average"`` their mean. Only the 3.0 model runs the 48 weeks; the 2.4 model
-        has an input for the whole year, runs once and ignores this option. It is
-        checked even when ``week`` is given, where it has no effect.
+        ``"average"`` their mean. The 3.0 and 4.0 models run the 48 weeks; the 2.4
+        model has an input for the whole year, runs once and ignores this option. It
+        is checked even when ``week`` is given, where it has no effect.
 
     Returns:
       The score of every class of the model, with those below the session's

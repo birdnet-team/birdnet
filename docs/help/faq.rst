@@ -229,7 +229,7 @@ whole year, and the third week of May is week 19. For a date, the week is
 Why are non-species classes missing after a location filter?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The 3.0 geo model has none of the 16 sound classes of BirdNET 3.0, such as
+The 3.0 and 4.0 geo models have none of the 16 sound classes of BirdNET 3.0, such as
 ``Engine_Engine``, and the 2.4 geo model scores its 11 far below the default
 ``min_confidence``. Add the labels you want to keep to the list
 (:ref:`location-filter-sound-classes`).

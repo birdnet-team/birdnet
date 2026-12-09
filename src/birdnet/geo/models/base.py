@@ -99,7 +99,7 @@ class GeoModelBase(ModelBase):
   @classmethod
   @abstractmethod
   def get_version(cls) -> GEO_MODEL_VERSIONS:
-    """Return the version of the model, ``"2.4"`` or ``"3.0"``.
+    """Return the version of the model, ``"2.4"``, ``"3.0"`` or ``"4.0"``.
 
     The results of the model record it as ``model_version``.
     """
@@ -181,9 +181,9 @@ class GeoModelBase(ModelBase):
         year, and the result's ``week`` is then ``-1``.
       year_round_aggregation: How a prediction for the whole year combines the
         weeks: ``"max"`` keeps the highest of a class's 48 weekly scores,
-        ``"average"`` their mean. Only the 3.0 model runs the 48 weeks; the 2.4 model
-        has an input for the whole year, runs once and ignores this option. It is
-        checked even when ``week`` is given, where it has no effect.
+        ``"average"`` their mean. The 3.0 and 4.0 models run the 48 weeks; the 2.4
+        model has an input for the whole year, runs once and ignores this option. It
+        is checked even when ``week`` is given, where it has no effect.
       min_confidence: Threshold on the scores, from 0.0 up to but not including 1.0: a
         class whose score is below it is masked in the result and left out of its
         exports. ``0.0`` keeps every class.

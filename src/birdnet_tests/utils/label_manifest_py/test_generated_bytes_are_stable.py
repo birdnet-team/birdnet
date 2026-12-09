@@ -1,4 +1,4 @@
-"""Golden digests for both V3.0 label generators.
+"""Golden digests for the label generators of the 3.0 models and geo 4.0.
 
 Code comments tell a maintainer that changing the join, the tie-break, the
 fallback or the line format means bumping `_GENERATION_VERSION`. Nothing else
@@ -22,6 +22,7 @@ import pytest
 
 import birdnet.acoustic.models.v3_0.model as acoustic_model
 import birdnet.geo.models.v3_0.model as geo_model
+import birdnet.geo.models.v4_0.model as geo_model_v4_0
 from birdnet.globals import ENV_VAR_APP_DATA
 from birdnet.utils.label_manifest import LabelInput, read_manifest, sha256_bytes
 
@@ -47,6 +48,23 @@ _ACOUSTIC_LABELS = (
   b"2,BN3,Sound_(event),Sound_(event),,,\n"
   b"3,BN4,Scivia ten,,,,\n"
   b"4,BN5,,Noise,,,\n"
+)
+
+
+# The geo 4.0 label file carries the English names and the taxonomy the rest:
+# one localized name, one blank cell falling back to English, for the regional
+# pt_PT one blank cell falling back to pt, one species missing from the taxonomy,
+# and an English column that differs from the label file and is not read.
+_GEO_V4_0_LABELS = (
+  b"BN00001\tScivia one\tRobin\n"
+  b"BN00002\tScivia two\tSparrow\n"
+  b"BN00009\tScivia nine\tEagle\n"
+)
+_GEO_V4_0_TAXONOMY = (
+  b"birdnet_id,scientific_name,common_name,common_name_de,common_name_pt,"
+  b"common_name_pt_PT\n"
+  b"BN00001,Scivia one,Robin Renamed,Rotkehlchen,Pisco,Pisco-de-peito-ruivo\n"
+  b"BN00002,Scivia two,Sparrow Renamed,,Pardal,\n"
 )
 
 
@@ -154,3 +172,50 @@ def test_acoustic_generated_bytes_are_unchanged(
     "a28a012fcc77ea7108fd14a8c005183d2e5a927f5ececcba85fe75291ffa3f22"
   )
   _assert_recorded(lang_dir, "acoustic_v3_0", 5, languages)
+
+
+@pytest.mark.no_tf
+def test_geo_v4_0_generated_bytes_are_unchanged(
+  tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+  languages = {
+    "en_us": "common_name",
+    "de": "common_name_de",
+    "pt_pt": "common_name_pt_PT",
+  }
+  lang_dir = _prepare(
+    monkeypatch, geo_model_v4_0, tmp_path, _GEO_V4_0_LABELS, languages
+  )
+  taxonomy = tmp_path / "taxonomy.csv"
+  taxonomy.write_bytes(_GEO_V4_0_TAXONOMY)
+  monkeypatch.setattr(
+    geo_model_v4_0,
+    "get_taxonomy_v4_input",
+    lambda: LabelInput(
+      path=taxonomy,
+      url="https://example.test/taxonomy.zip",
+      size=len(_GEO_V4_0_TAXONOMY),
+      sha256=sha256_bytes(_GEO_V4_0_TAXONOMY),
+    ),
+  )
+
+  class _D(geo_model_v4_0.GeoDownloaderBaseV4_0):
+    @classmethod
+    def _get_lang_dir(cls) -> Path:
+      return lang_dir
+
+  _D._generate_lang_files()
+
+  assert (lang_dir / "pt_pt.txt").read_bytes() == (
+    b"Scivia one_Pisco-de-peito-ruivo\nScivia two_Pardal\nScivia nine_Eagle"
+  )
+  assert _digest(lang_dir / "en_us.txt") == (
+    "19bfc26f550c1c9927b1b3b06dded4ae396231ec09d7afcd2f83d1541a33e0cd"
+  )
+  assert _digest(lang_dir / "de.txt") == (
+    "7eaba39b35a29b40be81bf8141c9bdb0d539ca1b85c06fc562e0675e0daa3c48"
+  )
+  assert _digest(lang_dir / "pt_pt.txt") == (
+    "e24021960ea05c492cbf879bdd6dd94889629ec6b89a6a7a46f880b839ea03e0"
+  )
+  _assert_recorded(lang_dir, "geo_v4_0", 1, languages)
