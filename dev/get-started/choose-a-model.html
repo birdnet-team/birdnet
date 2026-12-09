@@ -294,11 +294,14 @@ no <code class="docutils literal notranslate"><span class="pre">lang</span></cod
 </section>
 <section id="choose-a-geo-model">
 <span id="choose-a-model-geo"></span><h2>Choose a geo model<a class="headerlink" href="#choose-a-geo-model" title="Link to this heading">#</a></h2>
-<p>The geo model predicts the species expected at a location and week. Pair it with the
-acoustic model of the same version, and prefer <code class="docutils literal notranslate"><span class="pre">onnx</span></code> for the geo 3.0 model:</p>
+<p>The geo model predicts the species expected at a location and week. Pair BirdNET 2.4
+with the geo 2.4 model and BirdNET 3.0 with the geo 3.0 or 4.0 model, and prefer
+<code class="docutils literal notranslate"><span class="pre">onnx</span></code> for the geo 3.0 and 4.0 models:</p>
 <ul class="simple">
 <li><p>The geo 2.4 model has the labels of BirdNET 2.4, so its species restrict a 2.4
 analysis as they are (<a class="reference internal" href="../guides/location-filter.html#location-filter-2-4"><span class="std std-ref">Filter a BirdNET 2.4 analysis</span></a>).</p></li>
+<li><p>The geo 4.0 model has the labels of BirdNET 3.0 for the species the two share, and
+its scores follow how often a species is reported (<a class="reference internal" href="../guides/location-filter.html#location-filter-4-0"><span class="std std-ref">Filter a BirdNET 3.0 analysis with the geo 4.0 model</span></a>).</p></li>
 <li><p>The geo 3.0 model names some classes differently than BirdNET 3.0, so match the
 labels first (<a class="reference internal" href="../guides/location-filter.html#location-filter-3-0"><span class="std std-ref">Filter a BirdNET 3.0 analysis</span></a>).</p></li>
 </ul>

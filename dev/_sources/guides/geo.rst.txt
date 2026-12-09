@@ -38,11 +38,11 @@ the model's order. Its exports and :meth:`~birdnet.GeoPredictionResult.to_set` h
 the classes that reached the threshold (`Set the threshold`_).
 
 .. bn-model-facts::
-   :models: GeoModelV3_0, GeoModelV2_4
+   :models: GeoModelV4_0, GeoModelV3_0, GeoModelV2_4
    :rows: classes
 
-Both versions take the same keyword arguments, with the same defaults. The language of
-the labels is the ``lang`` argument of :func:`~birdnet.load`
+All three versions take the same keyword arguments, with the same defaults. The language
+of the labels is the ``lang`` argument of :func:`~birdnet.load`
 (:ref:`species-lists-languages`).
 
 .. bn-parameter-defaults::
@@ -73,10 +73,10 @@ week of a month and day 22 to its end as the fourth:
 Without ``week``, or with ``week=None``, the model predicts for the whole year, and the
 result's :attr:`~birdnet.GeoPredictionResult.week` is ``-1``:
 
-* **3.0** scores each of the 48 weeks. With ``year_round_aggregation="max"``, the
-  default, a class is kept when it reaches the threshold in at least one week; with
-  ``"average"`` its mean must reach it, so a class of only part of the year can drop
-  out.
+* **4.0** and **3.0** score each of the 48 weeks. With
+  ``year_round_aggregation="max"``, the default, a class is kept when it reaches the
+  threshold in at least one week; with ``"average"`` its mean must reach it, so a class
+  of only part of the year can drop out.
 * **2.4** runs once, on the model's own input for the whole year, and ignores
   ``year_round_aggregation``.
 
@@ -89,10 +89,16 @@ Set the threshold
 and takes a value from 0.0, which keeps every class, up to but not including 1.0.
 :attr:`~birdnet.GeoPredictionResult.species_probs` keeps the score of every class,
 masked or not, so one prediction with ``min_confidence=0.0`` lets you compare
-thresholds. A threshold chosen for one version does not carry over to the other
+thresholds. A threshold chosen for one version does not carry over to another
 (:ref:`scores-transfer`). The 2.4 model scores its 11 classes that are not species, such
 as ``Engine_Engine``, far below 0.03, so the default threshold leaves them out
 (:ref:`location-filter-sound-classes`).
+
+The scores of the 4.0 model follow how often a species is reported at a place, where
+the 3.0 model scores a species near 1 wherever it was recorded: a common species scores
+near 1, a rare visitor near 0. Its authors recommend 0.1 for a species list, the score
+of a species reported on about 0.3 % of eBird checklists. At the location of the
+example above, in week 20, 0.03 keeps 367 of its 17,612 classes and 0.1 keeps 280.
 
 .. _geo-sessions:
 
@@ -161,6 +167,9 @@ The backend is the third argument of :func:`~birdnet.load`, and of
 
 * The 3.0 model on ``tf`` needs TensorFlow 2.18 or 2.19
   (:ref:`support-matrix-geo-3-0-tf`).
+* The 4.0 files for ``tf`` and ``pb`` take one row a call, so a prediction for the
+  whole year calls them once for each week, where ``onnx`` and ``pt`` take the 48 weeks
+  in one call.
 * A device the backend cannot use raises :exc:`ValueError` when a session is created
   (:ref:`backends-device-geo-perch`). The GPU guide shows
   :ref:`a geo model on a GPU <gpus-geo-perch>`.

@@ -100,7 +100,8 @@ Model types
 .. autodata:: MODEL_TYPES
 
    The type of ``model_type``, and the return type of ``get_model_type()`` of
-   :class:`~birdnet.GeoModelV2_4` and :class:`~birdnet.GeoModelV3_0`.
+   :class:`~birdnet.GeoModelV2_4`, :class:`~birdnet.GeoModelV3_0` and
+   :class:`~birdnet.GeoModelV4_0`.
 
 .. autodata:: VALID_MODEL_TYPES
 
@@ -124,10 +125,14 @@ the acoustic versions although the method is annotated with their type.
    The values of :data:`ACOUSTIC_MODEL_VERSIONS`. ``load_custom`` also takes
    ``"auto"`` (`Values without an exported type`_).
 
+.. versionchanged:: next
+   ``"4.0"`` is a geo model version.
+
 .. autodata:: GEO_MODEL_VERSIONS
 
    The type of ``version`` for a geo model, and the return type of ``get_version()`` of
-   :class:`~birdnet.GeoModelV2_4` and :class:`~birdnet.GeoModelV3_0`.
+   :class:`~birdnet.GeoModelV2_4`, :class:`~birdnet.GeoModelV3_0` and
+   :class:`~birdnet.GeoModelV4_0`.
 
 .. autodata:: VALID_GEO_MODEL_VERSIONS
 
@@ -169,7 +174,8 @@ that also offer ``"fp16"`` or ``"int8"``.
 Languages
 ---------
 
-Each version has its own codes, which its acoustic and its geo model share.
+Each version has its own codes, which its acoustic and its geo model share; the geo 4.0
+model takes those of 3.0.
 :doc:`/guides/species-lists` lists the languages and the rules for their labels.
 
 .. autodata:: MODEL_LANGUAGES_V2_4

@@ -194,7 +194,7 @@ Cyanocitta cristata | Blue Jay
 <p><a class="reference internal" href="../reference/api/acoustic-model-v3-0.html#birdnet.AcousticModelV3_0.species_list" title="birdnet.AcousticModelV3_0.species_list"><code class="xref py py-attr docutils literal notranslate"><span class="pre">species_list</span></code></a> is an ordered set of the labels in the
 order of the model’s outputs, in every language and with every backend.</p>
 <ul class="simple">
-<li><p>The labels of BirdNET 3.0, BirdNET 2.4 and the geo model, which predicts the species
+<li><p>The labels of BirdNET 3.0, BirdNET 2.4 and the geo models, which predict the species
 expected at a location and week, join a scientific and a common name with exactly one
 <code class="docutils literal notranslate"><span class="pre">_</span></code>. The scientific name identifies a class in every language; the common name
 follows <code class="docutils literal notranslate"><span class="pre">lang</span></code>.</p></li>
@@ -431,9 +431,12 @@ names and defaults to <code class="docutils literal notranslate"><span class="pr
 <ul class="simple">
 <li><p>BirdNET 3.0 reads <code class="docutils literal notranslate"><span class="pre">pt_pt</span></code>, <code class="docutils literal notranslate"><span class="pre">es_ec</span></code>, <code class="docutils literal notranslate"><span class="pre">es_es</span></code>, <code class="docutils literal notranslate"><span class="pre">es_mx</span></code> and <code class="docutils literal notranslate"><span class="pre">zh</span></code> from the base
 language next (<code class="docutils literal notranslate"><span class="pre">pt</span></code>, <code class="docutils literal notranslate"><span class="pre">es</span></code>, the other Chinese column), and English last.</p></li>
+<li><p>The 4.0 geo model reads the same base languages next, and English last: in every
+language but <code class="docutils literal notranslate"><span class="pre">en_us</span></code>, between 3,607 (<code class="docutils literal notranslate"><span class="pre">cs</span></code>) and 9,159 (<code class="docutils literal notranslate"><span class="pre">cy</span></code>) of its 17,612
+labels are English.</p></li>
 <li><p>The 3.0 geo model falls back to English, in <code class="docutils literal notranslate"><span class="pre">pt_pt</span></code>, <code class="docutils literal notranslate"><span class="pre">es_ec</span></code>, <code class="docutils literal notranslate"><span class="pre">es_es</span></code> and
 <code class="docutils literal notranslate"><span class="pre">es_mx</span></code> also for many classes that the base language names: prefer <code class="docutils literal notranslate"><span class="pre">pt</span></code> or
-<code class="docutils literal notranslate"><span class="pre">es</span></code> for the geo model.</p></li>
+<code class="docutils literal notranslate"><span class="pre">es</span></code> for the geo 3.0 model.</p></li>
 <li><p>In the 2.4 models, 12 languages have more than 5,000 of their 6,522 labels in English:
 <code class="docutils literal notranslate"><span class="pre">af</span></code>, <code class="docutils literal notranslate"><span class="pre">ar</span></code>, <code class="docutils literal notranslate"><span class="pre">da</span></code>, <code class="docutils literal notranslate"><span class="pre">fi</span></code>, <code class="docutils literal notranslate"><span class="pre">hu</span></code>, <code class="docutils literal notranslate"><span class="pre">it</span></code>, <code class="docutils literal notranslate"><span class="pre">ko</span></code>, <code class="docutils literal notranslate"><span class="pre">pt</span></code>, <code class="docutils literal notranslate"><span class="pre">ro</span></code>, <code class="docutils literal notranslate"><span class="pre">sl</span></code>,
 <code class="docutils literal notranslate"><span class="pre">th</span></code> and <code class="docutils literal notranslate"><span class="pre">zh</span></code>.</p></li>
@@ -520,8 +523,8 @@ comma must be in double quotes.</p>
 <section id="move-a-list-to-another-model">
 <span id="species-lists-match"></span><h2>Move a list to another model<a class="headerlink" href="#move-a-list-to-another-model" title="Link to this heading">#</a></h2>
 <p>Labels change between models: the 2.4 geo model has the labels of BirdNET 2.4 in the
-same order, but BirdNET 3.0 keeps 5,128 of its 6,522 labels, and the 3.0 geo model
-10,750 of the 11,725 of BirdNET 3.0. Match a list to the new model’s labels by
+same order, but BirdNET 3.0 keeps 5,128 of its 6,522 labels, the 3.0 geo model
+10,750 of the 11,725 of BirdNET 3.0, and the 4.0 geo model 11,655. Match a list to the new model’s labels by
 scientific name first and by English name for the rest. The example moves the
 repository’s 2.4 list, <a class="extlink-repo-raw reference external" href="https://github.com/birdnet-team/birdnet/raw/main/example/species_list.txt">species_list.txt</a>, to
 BirdNET 3.0:</p>

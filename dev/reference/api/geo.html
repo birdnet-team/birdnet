@@ -243,16 +243,40 @@ prediction runs in your process, blocks the calling thread and starts no process
 <td><p>ONNX Runtime</p></td>
 <td><p><span class="bn-list">CPU, GPU</span></p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tf</span></code></p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code>, <code class="docutils literal notranslate"><span class="pre">fp16</span></code></span></p></td>
+<td><p>TensorFlow or LiteRT</p></td>
+<td><p><span class="bn-list">CPU</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pb</span></code></p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code></span></p></td>
+<td><p>TensorFlow</p></td>
+<td><p><span class="bn-list">CPU, GPU</span></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pt</span></code></p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code></span></p></td>
+<td><p>PyTorch</p></td>
+<td><p><span class="bn-list">CPU, GPU</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">onnx</span></code></p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code>, <code class="docutils literal notranslate"><span class="pre">fp16</span></code>, <code class="docutils literal notranslate"><span class="pre">int8</span></code></span></p></td>
+<td><p>ONNX Runtime</p></td>
+<td><p><span class="bn-list">CPU, GPU</span></p></td>
+</tr>
 </tbody>
 </table>
-<p><a class="reference internal" href="loading.html#birdnet.load_custom" title="birdnet.load_custom"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_custom()</span></code></a> loads a custom geo model into the same two classes. The
-3.0 <code class="docutils literal notranslate"><span class="pre">tf</span></code> backend needs particular TensorFlow versions
+<p><a class="reference internal" href="loading.html#birdnet.load_custom" title="birdnet.load_custom"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_custom()</span></code></a> loads a custom geo model into the same classes. The 3.0
+<code class="docutils literal notranslate"><span class="pre">tf</span></code> backend needs particular TensorFlow versions
 (<a class="reference internal" href="../support-matrix.html#support-matrix-geo-3-0-tf"><span class="std std-ref">Geo 3.0 on the <code class="docutils literal notranslate"><span class="pre">tf</span></code> backend</span></a>).</p>
 </section>
 <section id="model-classes">
 <span id="api-geo-models"></span><h2>Model classes<a class="headerlink" href="#model-classes" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">predict</span></code> loads the model for each call; a session loads it once for many
-predictions (<a class="reference internal" href="#sessions">Sessions</a>). Both classes share these defaults:</p>
+predictions (<a class="reference internal" href="#sessions">Sessions</a>). The three classes share these defaults:</p>
 <table class="bn-fit docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Parameter</p></th>
@@ -281,9 +305,228 @@ predictions (<a class="reference internal" href="#sessions">Sessions</a>). Both 
 <p><span class="versionmodified changed">Changed in version 1.4.0</span> <code class="docutils literal notranslate"><span class="pre">latitude</span></code>, <code class="docutils literal notranslate"><span class="pre">longitude</span></code> and <code class="docutils literal notranslate"><span class="pre">week</span></code> accept NumPy scalars, such as an
 <code class="docutils literal notranslate"><span class="pre">np.int64</span></code> week.</p>
 </div>
-<p>The two classes share no public base class: annotate code that takes either as
-<code class="docutils literal notranslate"><span class="pre">GeoModelV3_0</span> <span class="pre">|</span> <span class="pre">GeoModelV2_4</span></code>. <a class="reference internal" href="../models.html"><span class="doc">The models page</span></a> describes the two
-models.</p>
+<p>The classes share no public base class: annotate code that takes any of them as
+<code class="docutils literal notranslate"><span class="pre">GeoModelV4_0</span> <span class="pre">|</span> <span class="pre">GeoModelV3_0</span> <span class="pre">|</span> <span class="pre">GeoModelV2_4</span></code>. <a class="reference internal" href="../models.html"><span class="doc">The models page</span></a>
+describes the models.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="birdnet.GeoModelV4_0">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">GeoModelV4_0</span></span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/models/v4_0/model.py#L261-L311"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV4_0" title="Link to this definition">#</a></dt>
+<dd><p>The geo model 4.0, published as BirdNET+ Geomodel V4.0.</p>
+<p>It predicts how likely each of its 17,612 species is to be encountered at a
+location in a week of the year, or over the whole year: birds, mammals,
+amphibians, insects, reptiles and fish. Its scores follow how often a species is
+reported at a place, where those of the 3.0 model (<a class="reference internal" href="#birdnet.GeoModelV3_0" title="birdnet.GeoModelV3_0"><code class="xref py py-class docutils literal notranslate"><span class="pre">birdnet.GeoModelV3_0</span></code></a>)
+are high wherever a species was ever recorded: a common species scores near 1 and
+a rare visitor near 0. Its authors recommend 0.1 as the threshold for a species
+list, a score that corresponds to a species reported on about 0.3 % of eBird
+checklists; <code class="docutils literal notranslate"><span class="pre">min_confidence</span></code> defaults to 0.03, as for the other geo models.</p>
+<p>The model has a class for 11,655 of the 11,709 species of the acoustic 3.0 model
+(<a class="reference internal" href="acoustic-model-v3-0.html#birdnet.AcousticModelV3_0" title="birdnet.AcousticModelV3_0"><code class="xref py py-class docutils literal notranslate"><span class="pre">birdnet.AcousticModelV3_0</span></code></a>), under the same label in every language, and
+none for that model’s 16 sound classes. To restrict an acoustic analysis to the
+species of a place, load both models with the same <code class="docutils literal notranslate"><span class="pre">lang</span></code> and keep the labels
+the acoustic model has.</p>
+<p>Get an instance from <a class="reference internal" href="loading.html#birdnet.load" title="birdnet.load"><code class="xref py py-func docutils literal notranslate"><span class="pre">birdnet.load()</span></code></a>, for example
+<code class="docutils literal notranslate"><span class="pre">birdnet.load(&quot;geo&quot;,</span> <span class="pre">&quot;4.0&quot;,</span> <span class="pre">&quot;onnx&quot;)</span></code>, with the <code class="docutils literal notranslate"><span class="pre">tf</span></code>, <code class="docutils literal notranslate"><span class="pre">pb</span></code>, <code class="docutils literal notranslate"><span class="pre">pt</span></code> or <code class="docutils literal notranslate"><span class="pre">onnx</span></code>
+backend; a custom geo model trained for 4.0 loads into this class with
+<a class="reference internal" href="loading.html#birdnet.load_custom" title="birdnet.load_custom"><code class="xref py py-func docutils literal notranslate"><span class="pre">birdnet.load_custom()</span></code></a>. Predictions run in the calling process. For the whole
+year the model runs once for each of the 48 weeks, and <code class="docutils literal notranslate"><span class="pre">year_round_aggregation</span></code>
+combines the 48 scores of each species.</p>
+<div class="bn-version-bare versionadded">
+<p><span class="versionmodified added">Added in the development version</span></p>
+</div>
+<dl class="py method">
+<dt class="sig sig-object py" id="birdnet.GeoModelV4_0.get_version">
+<em class="property"><span class="k"><span class="pre">final</span></span><span class="w"> </span><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">get_version</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/models/v4_0/model.py#L289-L296"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV4_0.get_version" title="Link to this definition">#</a></dt>
+<dd><p>Return <code class="docutils literal notranslate"><span class="pre">&quot;4.0&quot;</span></code>, the version of the geo model 4.0.</p>
+<p>The results of the model record it as <code class="docutils literal notranslate"><span class="pre">model_version</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="bn-field-type"><a class="reference internal" href="constants.html#birdnet.GEO_MODEL_VERSIONS" title="birdnet.GEO_MODEL_VERSIONS"><em>GEO_MODEL_VERSIONS</em></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="birdnet.GeoModelV4_0.get_model_type">
+<em class="property"><span class="k"><span class="pre">final</span></span><span class="w"> </span><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">get_model_type</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/models/v4_0/model.py#L298-L302"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV4_0.get_model_type" title="Link to this definition">#</a></dt>
+<dd><p>Return the model type, <code class="docutils literal notranslate"><span class="pre">&quot;geo&quot;</span></code>, as <a class="reference internal" href="loading.html#birdnet.load" title="birdnet.load"><code class="xref py py-func docutils literal notranslate"><span class="pre">birdnet.load()</span></code></a> takes it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="bn-field-type"><a class="reference internal" href="constants.html#birdnet.MODEL_TYPES" title="birdnet.MODEL_TYPES"><em>MODEL_TYPES</em></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="birdnet.GeoModelV4_0.get_n_classes">
+<em class="property"><span class="k"><span class="pre">final</span></span><span class="w"> </span><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">get_n_classes</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/models/v4_0/model.py#L304-L311"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV4_0.get_n_classes" title="Link to this definition">#</a></dt>
+<dd><p>Return the number of classes of the official 4.0 output, 17,612.</p>
+<p>All of them species: birds, mammals, amphibians, insects, reptiles and fish.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="bn-field-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="birdnet.GeoModelV4_0.predict">
+<span class="sig-name descname"><span class="pre">predict</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="n"><span class="pre">latitude</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">longitude</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em>,</dd>
+<dd><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">week</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">year_round_aggregation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'max'</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">min_confidence</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.03</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">half_precision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'CPU'</span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/models/base.py#L157-L224"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV4_0.predict" title="Link to this definition">#</a></dt>
+<dd><p>Predict the species to expect at a location in a week, or over the whole year.</p>
+<p>Loads the model, runs one prediction and unloads the model again, all in the
+calling process. For several locations or weeks, create one session with
+<code class="docutils literal notranslate"><span class="pre">predict_session(..)</span></code> and call its <code class="docutils literal notranslate"><span class="pre">run</span></code> for each, so the model loads once.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><span class="bn-field-name"><strong>latitude</strong></span> <span class="bn-field-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a></span> <span class="bn-field-desc">Latitude in decimal degrees, from -90 (south) to 90 (north).</span></p></li>
+<li><p><span class="bn-field-name"><strong>longitude</strong></span> <span class="bn-field-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a></span> <span class="bn-field-desc">Longitude in decimal degrees, from -180 (west) to 180 (east).</span></p></li>
+<li><p><span class="bn-field-name"><strong>week</strong></span> <span class="bn-field-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><em>None</em></a></span> <span class="bn-field-desc">Week of the year, an integer from 1 to 48. The BirdNET-Analyzer
+documentation counts the weeks four to a month, so they are not calendar
+weeks: the third week of May is week 19. <code class="docutils literal notranslate"><span class="pre">None</span></code> predicts for the whole
+year, and the result’s <code class="docutils literal notranslate"><span class="pre">week</span></code> is then <code class="docutils literal notranslate"><span class="pre">-1</span></code>.</span></p></li>
+<li><p><span class="bn-field-name"><strong>year_round_aggregation</strong></span> <span class="bn-field-type"><em>'max'</em><em> | </em><em>'average'</em></span> <span class="bn-field-desc">How a prediction for the whole year combines the
+weeks: <code class="docutils literal notranslate"><span class="pre">&quot;max&quot;</span></code> keeps the highest of a class’s 48 weekly scores,
+<code class="docutils literal notranslate"><span class="pre">&quot;average&quot;</span></code> their mean. The 3.0 and 4.0 models run the 48 weeks; the 2.4
+model has an input for the whole year, runs once and ignores this option. It
+is checked even when <code class="docutils literal notranslate"><span class="pre">week</span></code> is given, where it has no effect.</span></p></li>
+<li><p><span class="bn-field-name"><strong>min_confidence</strong></span> <span class="bn-field-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a></span> <span class="bn-field-desc">Threshold on the scores, from 0.0 up to but not including 1.0: a
+class whose score is below it is masked in the result and left out of its
+exports. <code class="docutils literal notranslate"><span class="pre">0.0</span></code> keeps every class.</span></p></li>
+<li><p><span class="bn-field-name"><strong>half_precision</strong></span> <span class="bn-field-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a></span> <span class="bn-field-desc">Cast the scores to float16 after inference; inference itself
+runs at the model’s precision, which the result’s <code class="docutils literal notranslate"><span class="pre">model_precision</span></code> names.</span></p></li>
+<li><p><span class="bn-field-name"><strong>device</strong></span> <span class="bn-field-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a></span> <span class="bn-field-desc">Where the model runs: <code class="docutils literal notranslate"><span class="pre">&quot;CPU&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;GPU&quot;</span></code> (the first GPU) or
+<code class="docutils literal notranslate"><span class="pre">&quot;GPU:N&quot;</span></code> (the GPU with index <code class="docutils literal notranslate"><span class="pre">N</span></code>). The <code class="docutils literal notranslate"><span class="pre">tf</span></code> backend runs on the CPU
+only and rejects any other device before the model loads. A GPU that another
+backend cannot use, as on a Mac for <code class="docutils literal notranslate"><span class="pre">pt</span></code> and <code class="docutils literal notranslate"><span class="pre">onnx</span></code>, raises a
+<a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a> when the model loads.</span></p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="bn-field-type"><a class="reference internal" href="#birdnet.GeoPredictionResult" title="birdnet.GeoPredictionResult"><em>GeoPredictionResult</em></a></span> <span class="bn-field-desc">The score of every class of the model, with those below
+<code class="docutils literal notranslate"><span class="pre">min_confidence</span></code> masked.</span></p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><span class="bn-field-name"><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a></span> <span class="bn-field-desc"><code class="docutils literal notranslate"><span class="pre">latitude</span></code>, <code class="docutils literal notranslate"><span class="pre">longitude</span></code>, <code class="docutils literal notranslate"><span class="pre">week</span></code> or <code class="docutils literal notranslate"><span class="pre">min_confidence</span></code> is out
+    of range, <code class="docutils literal notranslate"><span class="pre">year_round_aggregation</span></code> is neither <code class="docutils literal notranslate"><span class="pre">&quot;max&quot;</span></code> nor <code class="docutils literal notranslate"><span class="pre">&quot;average&quot;</span></code>,
+    <code class="docutils literal notranslate"><span class="pre">device</span></code> contains neither <code class="docutils literal notranslate"><span class="pre">&quot;CPU&quot;</span></code> nor <code class="docutils literal notranslate"><span class="pre">&quot;GPU&quot;</span></code>, the <code class="docutils literal notranslate"><span class="pre">tf</span></code> backend is
+    given a <code class="docutils literal notranslate"><span class="pre">device</span></code> other than <code class="docutils literal notranslate"><span class="pre">&quot;CPU&quot;</span></code>, or the backend cannot use the GPU
+    requested.</span></p></li>
+<li><p><span class="bn-field-name"><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a></span> <span class="bn-field-desc"><code class="docutils literal notranslate"><span class="pre">latitude</span></code> or <code class="docutils literal notranslate"><span class="pre">longitude</span></code> is not a real number, <code class="docutils literal notranslate"><span class="pre">week</span></code> is
+    neither an integer nor <code class="docutils literal notranslate"><span class="pre">None</span></code>, <code class="docutils literal notranslate"><span class="pre">half_precision</span></code> is not a <code class="docutils literal notranslate"><span class="pre">bool</span></code>,
+    <code class="docutils literal notranslate"><span class="pre">device</span></code> is not a <code class="docutils literal notranslate"><span class="pre">str</span></code>, or <code class="docutils literal notranslate"><span class="pre">min_confidence</span></code> is not a number.</span></p></li>
+<li><p><span class="bn-field-name"><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a></span> <span class="bn-field-desc">The <code class="docutils literal notranslate"><span class="pre">pb</span></code> backend cannot run the model on the GPU because
+    TensorFlow’s oneDNN optimizations are on; the message names the ways out.</span></p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="birdnet.GeoModelV4_0.predict_session">
+<span class="sig-name descname"><span class="pre">predict_session</span></span><span class="sig-paren">(</span>
+
+<dl>
+<dd><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">min_confidence</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.03</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">half_precision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>,</dd>
+<dd><em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'CPU'</span></span></em>,</dd>
+</dl>
+
+<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/models/base.py#L107-L155"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV4_0.predict_session" title="Link to this definition">#</a></dt>
+<dd><p>Create a session that keeps the model loaded across any number of predictions.</p>
+<p>Creating the session checks its parameters but loads nothing. Use it in a <code class="docutils literal notranslate"><span class="pre">with</span></code>
+block: entering it loads the model into the calling process, and leaving it
+unloads the model again. Inside the block, the session’s <code class="docutils literal notranslate"><span class="pre">run</span></code> predicts for one
+location and week per call, with the settings given here, so the load is paid
+once for many locations or weeks. No process is started.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><span class="bn-field-name"><strong>min_confidence</strong></span> <span class="bn-field-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a></span> <span class="bn-field-desc">Threshold on the scores, from 0.0 up to but not including 1.0: a
+class whose score is below it is masked in the result and left out of its
+exports. <code class="docutils literal notranslate"><span class="pre">0.0</span></code> keeps every class.</span></p></li>
+<li><p><span class="bn-field-name"><strong>half_precision</strong></span> <span class="bn-field-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a></span> <span class="bn-field-desc">Cast the scores to float16 after inference; inference itself
+runs at the model’s precision, which the result’s <code class="docutils literal notranslate"><span class="pre">model_precision</span></code> names.</span></p></li>
+<li><p><span class="bn-field-name"><strong>device</strong></span> <span class="bn-field-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a></span> <span class="bn-field-desc">Where the model runs: <code class="docutils literal notranslate"><span class="pre">&quot;CPU&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;GPU&quot;</span></code> (the first GPU) or
+<code class="docutils literal notranslate"><span class="pre">&quot;GPU:N&quot;</span></code> (the GPU with index <code class="docutils literal notranslate"><span class="pre">N</span></code>). The <code class="docutils literal notranslate"><span class="pre">tf</span></code> backend runs on the CPU
+only and rejects any other device when the session is created. A GPU that
+another backend cannot use, as on a Mac for <code class="docutils literal notranslate"><span class="pre">pt</span></code> and <code class="docutils literal notranslate"><span class="pre">onnx</span></code>, raises a
+<a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a> when the model loads, that is, when the session is entered.</span></p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="bn-field-type"><a class="reference internal" href="#birdnet.GeoPredictionSession" title="birdnet.GeoPredictionSession"><em>GeoPredictionSession</em></a></span> <span class="bn-field-desc">The session, with its model not loaded yet.</span></p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><span class="bn-field-name"><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a></span> <span class="bn-field-desc"><code class="docutils literal notranslate"><span class="pre">min_confidence</span></code> is out of range, <code class="docutils literal notranslate"><span class="pre">device</span></code> contains neither
+    <code class="docutils literal notranslate"><span class="pre">&quot;CPU&quot;</span></code> nor <code class="docutils literal notranslate"><span class="pre">&quot;GPU&quot;</span></code>, or the <code class="docutils literal notranslate"><span class="pre">tf</span></code> backend is given a <code class="docutils literal notranslate"><span class="pre">device</span></code> other
+    than <code class="docutils literal notranslate"><span class="pre">&quot;CPU&quot;</span></code>.</span></p></li>
+<li><p><span class="bn-field-name"><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a></span> <span class="bn-field-desc"><code class="docutils literal notranslate"><span class="pre">half_precision</span></code> is not a <code class="docutils literal notranslate"><span class="pre">bool</span></code>, <code class="docutils literal notranslate"><span class="pre">device</span></code> is not a <code class="docutils literal notranslate"><span class="pre">str</span></code>, or
+    <code class="docutils literal notranslate"><span class="pre">min_confidence</span></code> is not a number.</span></p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="birdnet.GeoModelV4_0.species_list">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">species_list</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">OrderedSet</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/core/base.py#L273-L285"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV4_0.species_list" title="Link to this definition">#</a></dt>
+<dd><p>Labels of the model’s classes, in the order of its outputs.</p>
+<p>The label at position <code class="docutils literal notranslate"><span class="pre">i</span></code> names output <code class="docutils literal notranslate"><span class="pre">i</span></code>; the <code class="docutils literal notranslate"><span class="pre">species_ids</span></code> of a
+result are such positions. Official BirdNET labels have the form
+<code class="docutils literal notranslate"><span class="pre">Scientific</span> <span class="pre">name_Common</span> <span class="pre">name</span></code>, with the common name in the language chosen
+with <code class="docutils literal notranslate"><span class="pre">lang</span></code>; Perch v2 labels are scientific names and sound class names. A
+custom model’s labels come from the species list file given to
+<a class="reference internal" href="loading.html#birdnet.load_custom" title="birdnet.load_custom"><code class="xref py py-func docutils literal notranslate"><span class="pre">birdnet.load_custom()</span></code></a>. The ordered set supports <code class="docutils literal notranslate"><span class="pre">in</span></code>, indexing by
+position, and <code class="docutils literal notranslate"><span class="pre">index(label)</span></code>, which returns a label’s position.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="birdnet.GeoModelV4_0.n_species">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">n_species</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/core/base.py#L287-L297"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV4_0.n_species" title="Link to this definition">#</a></dt>
+<dd><p>Number of labels in <code class="docutils literal notranslate"><span class="pre">species_list</span></code>.</p>
+<p>A class count, so it can include classes that are not species. For an
+official model it equals <code class="docutils literal notranslate"><span class="pre">get_n_classes()</span></code>. For a custom model it is the
+number of distinct labels in its species list file, which
+<a class="reference internal" href="loading.html#birdnet.load_custom" title="birdnet.load_custom"><code class="xref py py-func docutils literal notranslate"><span class="pre">birdnet.load_custom()</span></code></a> checks against the model’s outputs unless
+<code class="docutils literal notranslate"><span class="pre">check_validity=False</span></code>.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="birdnet.GeoModelV4_0.model_path">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">model_path</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/core/base.py#L262-L271"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV4_0.model_path" title="Link to this definition">#</a></dt>
+<dd><p>Path of the model file or folder the model runs from.</p>
+<p>A file for the <code class="docutils literal notranslate"><span class="pre">tf</span></code>, <code class="docutils literal notranslate"><span class="pre">pt</span></code> and <code class="docutils literal notranslate"><span class="pre">onnx</span></code> backends, a SavedModel folder for
+<code class="docutils literal notranslate"><span class="pre">pb</span></code> and for Perch v2. An official model’s path lies in birdnet’s model
+cache; a custom model’s is the path given to <a class="reference internal" href="loading.html#birdnet.load_custom" title="birdnet.load_custom"><code class="xref py py-func docutils literal notranslate"><span class="pre">birdnet.load_custom()</span></code></a>,
+unchanged.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="birdnet.GeoModelV4_0.is_custom_model">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">is_custom_model</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/core/base.py#L299-L302"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV4_0.is_custom_model" title="Link to this definition">#</a></dt>
+<dd><p>Whether the model was loaded with <a class="reference internal" href="loading.html#birdnet.load_custom" title="birdnet.load_custom"><code class="xref py py-func docutils literal notranslate"><span class="pre">birdnet.load_custom()</span></code></a>.</p>
+</dd></dl>
+
+</dd></dl>
+
 <div class="versionadded">
 <p><span class="versionmodified added">Added in version 1.4.0</span> The name <code class="docutils literal notranslate"><span class="pre">GeoModelV3_0</span></code> in <code class="docutils literal notranslate"><span class="pre">birdnet</span></code>.</p>
 </div>
@@ -375,9 +618,9 @@ weeks: the third week of May is week 19. <code class="docutils literal notransla
 year, and the result’s <code class="docutils literal notranslate"><span class="pre">week</span></code> is then <code class="docutils literal notranslate"><span class="pre">-1</span></code>.</span></p></li>
 <li><p><span class="bn-field-name"><strong>year_round_aggregation</strong></span> <span class="bn-field-type"><em>'max'</em><em> | </em><em>'average'</em></span> <span class="bn-field-desc">How a prediction for the whole year combines the
 weeks: <code class="docutils literal notranslate"><span class="pre">&quot;max&quot;</span></code> keeps the highest of a class’s 48 weekly scores,
-<code class="docutils literal notranslate"><span class="pre">&quot;average&quot;</span></code> their mean. Only the 3.0 model runs the 48 weeks; the 2.4 model
-has an input for the whole year, runs once and ignores this option. It is
-checked even when <code class="docutils literal notranslate"><span class="pre">week</span></code> is given, where it has no effect.</span></p></li>
+<code class="docutils literal notranslate"><span class="pre">&quot;average&quot;</span></code> their mean. The 3.0 and 4.0 models run the 48 weeks; the 2.4
+model has an input for the whole year, runs once and ignores this option. It
+is checked even when <code class="docutils literal notranslate"><span class="pre">week</span></code> is given, where it has no effect.</span></p></li>
 <li><p><span class="bn-field-name"><strong>min_confidence</strong></span> <span class="bn-field-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a></span> <span class="bn-field-desc">Threshold on the scores, from 0.0 up to but not including 1.0: a
 class whose score is below it is masked in the result and left out of its
 exports. <code class="docutils literal notranslate"><span class="pre">0.0</span></code> keeps every class.</span></p></li>
@@ -461,7 +704,7 @@ another backend cannot use, as on a Mac for <code class="docutils literal notran
 
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.GeoModelV3_0.species_list">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">species_list</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">OrderedSet</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/core/base.py#L272-L284"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV3_0.species_list" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">species_list</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">OrderedSet</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/core/base.py#L273-L285"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV3_0.species_list" title="Link to this definition">#</a></dt>
 <dd><p>Labels of the model’s classes, in the order of its outputs.</p>
 <p>The label at position <code class="docutils literal notranslate"><span class="pre">i</span></code> names output <code class="docutils literal notranslate"><span class="pre">i</span></code>; the <code class="docutils literal notranslate"><span class="pre">species_ids</span></code> of a
 result are such positions. Official BirdNET labels have the form
@@ -474,7 +717,7 @@ position, and <code class="docutils literal notranslate"><span class="pre">index
 
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.GeoModelV3_0.n_species">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">n_species</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/core/base.py#L286-L296"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV3_0.n_species" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">n_species</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/core/base.py#L287-L297"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV3_0.n_species" title="Link to this definition">#</a></dt>
 <dd><p>Number of labels in <code class="docutils literal notranslate"><span class="pre">species_list</span></code>.</p>
 <p>A class count, so it can include classes that are not species. For an
 official model it equals <code class="docutils literal notranslate"><span class="pre">get_n_classes()</span></code>. For a custom model it is the
@@ -485,7 +728,7 @@ number of distinct labels in its species list file, which
 
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.GeoModelV3_0.model_path">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">model_path</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/core/base.py#L261-L270"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV3_0.model_path" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">model_path</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/core/base.py#L262-L271"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV3_0.model_path" title="Link to this definition">#</a></dt>
 <dd><p>Path of the model file or folder the model runs from.</p>
 <p>A file for the <code class="docutils literal notranslate"><span class="pre">tf</span></code>, <code class="docutils literal notranslate"><span class="pre">pt</span></code> and <code class="docutils literal notranslate"><span class="pre">onnx</span></code> backends, a SavedModel folder for
 <code class="docutils literal notranslate"><span class="pre">pb</span></code> and for Perch v2. An official model’s path lies in birdnet’s model
@@ -495,7 +738,7 @@ unchanged.</p>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.GeoModelV3_0.is_custom_model">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">is_custom_model</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/core/base.py#L298-L301"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV3_0.is_custom_model" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">is_custom_model</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/core/base.py#L299-L302"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV3_0.is_custom_model" title="Link to this definition">#</a></dt>
 <dd><p>Whether the model was loaded with <a class="reference internal" href="loading.html#birdnet.load_custom" title="birdnet.load_custom"><code class="xref py py-func docutils literal notranslate"><span class="pre">birdnet.load_custom()</span></code></a>.</p>
 </dd></dl>
 
@@ -588,9 +831,9 @@ weeks: the third week of May is week 19. <code class="docutils literal notransla
 year, and the result’s <code class="docutils literal notranslate"><span class="pre">week</span></code> is then <code class="docutils literal notranslate"><span class="pre">-1</span></code>.</span></p></li>
 <li><p><span class="bn-field-name"><strong>year_round_aggregation</strong></span> <span class="bn-field-type"><em>'max'</em><em> | </em><em>'average'</em></span> <span class="bn-field-desc">How a prediction for the whole year combines the
 weeks: <code class="docutils literal notranslate"><span class="pre">&quot;max&quot;</span></code> keeps the highest of a class’s 48 weekly scores,
-<code class="docutils literal notranslate"><span class="pre">&quot;average&quot;</span></code> their mean. Only the 3.0 model runs the 48 weeks; the 2.4 model
-has an input for the whole year, runs once and ignores this option. It is
-checked even when <code class="docutils literal notranslate"><span class="pre">week</span></code> is given, where it has no effect.</span></p></li>
+<code class="docutils literal notranslate"><span class="pre">&quot;average&quot;</span></code> their mean. The 3.0 and 4.0 models run the 48 weeks; the 2.4
+model has an input for the whole year, runs once and ignores this option. It
+is checked even when <code class="docutils literal notranslate"><span class="pre">week</span></code> is given, where it has no effect.</span></p></li>
 <li><p><span class="bn-field-name"><strong>min_confidence</strong></span> <span class="bn-field-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a></span> <span class="bn-field-desc">Threshold on the scores, from 0.0 up to but not including 1.0: a
 class whose score is below it is masked in the result and left out of its
 exports. <code class="docutils literal notranslate"><span class="pre">0.0</span></code> keeps every class.</span></p></li>
@@ -674,7 +917,7 @@ another backend cannot use, as on a Mac for <code class="docutils literal notran
 
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.GeoModelV2_4.species_list">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">species_list</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">OrderedSet</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/core/base.py#L272-L284"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV2_4.species_list" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">species_list</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">OrderedSet</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">]</span></span></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/core/base.py#L273-L285"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV2_4.species_list" title="Link to this definition">#</a></dt>
 <dd><p>Labels of the model’s classes, in the order of its outputs.</p>
 <p>The label at position <code class="docutils literal notranslate"><span class="pre">i</span></code> names output <code class="docutils literal notranslate"><span class="pre">i</span></code>; the <code class="docutils literal notranslate"><span class="pre">species_ids</span></code> of a
 result are such positions. Official BirdNET labels have the form
@@ -687,7 +930,7 @@ position, and <code class="docutils literal notranslate"><span class="pre">index
 
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.GeoModelV2_4.n_species">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">n_species</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/core/base.py#L286-L296"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV2_4.n_species" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">n_species</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/core/base.py#L287-L297"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV2_4.n_species" title="Link to this definition">#</a></dt>
 <dd><p>Number of labels in <code class="docutils literal notranslate"><span class="pre">species_list</span></code>.</p>
 <p>A class count, so it can include classes that are not species. For an
 official model it equals <code class="docutils literal notranslate"><span class="pre">get_n_classes()</span></code>. For a custom model it is the
@@ -698,7 +941,7 @@ number of distinct labels in its species list file, which
 
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.GeoModelV2_4.model_path">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">model_path</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/core/base.py#L261-L270"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV2_4.model_path" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">model_path</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><span class="pre">Path</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/core/base.py#L262-L271"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV2_4.model_path" title="Link to this definition">#</a></dt>
 <dd><p>Path of the model file or folder the model runs from.</p>
 <p>A file for the <code class="docutils literal notranslate"><span class="pre">tf</span></code>, <code class="docutils literal notranslate"><span class="pre">pt</span></code> and <code class="docutils literal notranslate"><span class="pre">onnx</span></code> backends, a SavedModel folder for
 <code class="docutils literal notranslate"><span class="pre">pb</span></code> and for Perch v2. An official model’s path lies in birdnet’s model
@@ -708,7 +951,7 @@ unchanged.</p>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.GeoModelV2_4.is_custom_model">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">is_custom_model</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/core/base.py#L298-L301"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV2_4.is_custom_model" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">is_custom_model</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/core/base.py#L299-L302"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV2_4.is_custom_model" title="Link to this definition">#</a></dt>
 <dd><p>Whether the model was loaded with <a class="reference internal" href="loading.html#birdnet.load_custom" title="birdnet.load_custom"><code class="xref py py-func docutils literal notranslate"><span class="pre">birdnet.load_custom()</span></code></a>.</p>
 </dd></dl>
 
@@ -726,15 +969,15 @@ raise <a class="reference external" href="https://docs.python.org/3/builtins/exc
 </div>
 <dl class="py class">
 <dt class="sig sig-object py" id="birdnet.GeoPredictionSession">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">GeoPredictionSession</span></span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/session.py#L148-L289"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionSession" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">GeoPredictionSession</span></span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/session.py#L161-L302"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionSession" title="Link to this definition">#</a></dt>
 <dd><p>A geo model kept loaded for any number of predictions.</p>
 <p>Obtain it from the <code class="docutils literal notranslate"><span class="pre">predict_session(..)</span></code> method of a geo model
-(<a class="reference internal" href="#birdnet.GeoModelV2_4" title="birdnet.GeoModelV2_4"><code class="xref py py-class docutils literal notranslate"><span class="pre">birdnet.GeoModelV2_4</span></code></a> or <a class="reference internal" href="#birdnet.GeoModelV3_0" title="birdnet.GeoModelV3_0"><code class="xref py py-class docutils literal notranslate"><span class="pre">birdnet.GeoModelV3_0</span></code></a>); its constructor is
-internal. Its settings, <code class="docutils literal notranslate"><span class="pre">min_confidence</span></code>, <code class="docutils literal notranslate"><span class="pre">half_precision</span></code> and <code class="docutils literal notranslate"><span class="pre">device</span></code>, are
-fixed when it is created, while the location, the week and
-<code class="docutils literal notranslate"><span class="pre">year_round_aggregation</span></code> change from run to run. Everything happens in the calling
-process: the session starts no process, and <a class="reference internal" href="#birdnet.GeoPredictionSession.run" title="birdnet.GeoPredictionSession.run"><code class="xref py py-meth docutils literal notranslate"><span class="pre">run()</span></code></a> blocks until its result is
-ready.</p>
+(<a class="reference internal" href="#birdnet.GeoModelV2_4" title="birdnet.GeoModelV2_4"><code class="xref py py-class docutils literal notranslate"><span class="pre">birdnet.GeoModelV2_4</span></code></a>, <a class="reference internal" href="#birdnet.GeoModelV3_0" title="birdnet.GeoModelV3_0"><code class="xref py py-class docutils literal notranslate"><span class="pre">birdnet.GeoModelV3_0</span></code></a> or
+<a class="reference internal" href="#birdnet.GeoModelV4_0" title="birdnet.GeoModelV4_0"><code class="xref py py-class docutils literal notranslate"><span class="pre">birdnet.GeoModelV4_0</span></code></a>); its constructor is internal. Its settings,
+<code class="docutils literal notranslate"><span class="pre">min_confidence</span></code>, <code class="docutils literal notranslate"><span class="pre">half_precision</span></code> and <code class="docutils literal notranslate"><span class="pre">device</span></code>, are fixed when it is created,
+while the location, the week and <code class="docutils literal notranslate"><span class="pre">year_round_aggregation</span></code> change from run to run.
+Everything happens in the calling process: the session starts no process, and
+<a class="reference internal" href="#birdnet.GeoPredictionSession.run" title="birdnet.GeoPredictionSession.run"><code class="xref py py-meth docutils literal notranslate"><span class="pre">run()</span></code></a> blocks until its result is ready.</p>
 <p>The life of a session:</p>
 <ul class="simple">
 <li><p>Creating it validates its settings and raises on an invalid one, such as a device
@@ -776,7 +1019,7 @@ inherit it.</p>
 <dd><em class="sig-param"><span class="n"><span class="pre">year_round_aggregation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'max'</span></span></em>,</dd>
 </dl>
 
-<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/session.py#L233-L289"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionSession.run" title="Link to this definition">#</a></dt>
+<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/session.py#L246-L302"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionSession.run" title="Link to this definition">#</a></dt>
 <dd><p>Predict the species to expect at a location in a week, or over the whole year.</p>
 <p>Runs one inference with the loaded model, in the calling process, and blocks until
 the result is ready. Call it inside the session’s <code class="docutils literal notranslate"><span class="pre">with</span></code> block.</p>
@@ -791,9 +1034,9 @@ weeks: the third week of May is week 19. <code class="docutils literal notransla
 year, and the result’s <code class="docutils literal notranslate"><span class="pre">week</span></code> is then <code class="docutils literal notranslate"><span class="pre">-1</span></code>.</span></p></li>
 <li><p><span class="bn-field-name"><strong>year_round_aggregation</strong></span> <span class="bn-field-type"><em>'max'</em><em> | </em><em>'average'</em></span> <span class="bn-field-desc">How a prediction for the whole year combines the
 weeks: <code class="docutils literal notranslate"><span class="pre">&quot;max&quot;</span></code> keeps the highest of a class’s 48 weekly scores,
-<code class="docutils literal notranslate"><span class="pre">&quot;average&quot;</span></code> their mean. Only the 3.0 model runs the 48 weeks; the 2.4 model
-has an input for the whole year, runs once and ignores this option. It is
-checked even when <code class="docutils literal notranslate"><span class="pre">week</span></code> is given, where it has no effect.</span></p></li>
+<code class="docutils literal notranslate"><span class="pre">&quot;average&quot;</span></code> their mean. The 3.0 and 4.0 models run the 48 weeks; the 2.4
+model has an input for the whole year, runs once and ignores this option. It
+is checked even when <code class="docutils literal notranslate"><span class="pre">week</span></code> is given, where it has no effect.</span></p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -859,19 +1102,20 @@ double quotes.</p>
 </div>
 <dl class="py class">
 <dt class="sig sig-object py" id="birdnet.GeoPredictionResult">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">GeoPredictionResult</span></span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L30-L432"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">GeoPredictionResult</span></span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L30-L433"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult" title="Link to this definition">#</a></dt>
 <dd><p>The scores of a geo model for one location, in one week or over the whole year.</p>
-<p>Returned by the <code class="docutils literal notranslate"><span class="pre">predict</span></code> method of <a class="reference internal" href="#birdnet.GeoModelV2_4" title="birdnet.GeoModelV2_4"><code class="xref py py-class docutils literal notranslate"><span class="pre">birdnet.GeoModelV2_4</span></code></a> and
-<a class="reference internal" href="#birdnet.GeoModelV3_0" title="birdnet.GeoModelV3_0"><code class="xref py py-class docutils literal notranslate"><span class="pre">birdnet.GeoModelV3_0</span></code></a> and by <a class="reference internal" href="#birdnet.GeoPredictionSession.run" title="birdnet.GeoPredictionSession.run"><code class="xref py py-meth docutils literal notranslate"><span class="bn-wrap"><span class="pre">birdnet.GeoPredictionSession.run()</span></span></code></a>; its
-constructor is internal. It holds one score for every class of the model, in the
-order of the model’s outputs, and a mask that marks the classes whose score is
+<p>Returned by the <code class="docutils literal notranslate"><span class="pre">predict</span></code> method of <a class="reference internal" href="#birdnet.GeoModelV2_4" title="birdnet.GeoModelV2_4"><code class="xref py py-class docutils literal notranslate"><span class="pre">birdnet.GeoModelV2_4</span></code></a>,
+<a class="reference internal" href="#birdnet.GeoModelV3_0" title="birdnet.GeoModelV3_0"><code class="xref py py-class docutils literal notranslate"><span class="pre">birdnet.GeoModelV3_0</span></code></a> and <a class="reference internal" href="#birdnet.GeoModelV4_0" title="birdnet.GeoModelV4_0"><code class="xref py py-class docutils literal notranslate"><span class="pre">birdnet.GeoModelV4_0</span></code></a> and by
+<a class="reference internal" href="#birdnet.GeoPredictionSession.run" title="birdnet.GeoPredictionSession.run"><code class="xref py py-meth docutils literal notranslate"><span class="bn-wrap"><span class="pre">birdnet.GeoPredictionSession.run()</span></span></code></a>; its constructor is internal. It holds
+one score for every class of the model, in the order of the model’s outputs,
+and a mask that marks the classes whose score is
 below the <code class="docutils literal notranslate"><span class="pre">min_confidence</span></code> of the prediction. The exports <a class="reference internal" href="#birdnet.GeoPredictionResult.to_csv" title="birdnet.GeoPredictionResult.to_csv"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_csv()</span></code></a>,
 <a class="reference internal" href="#birdnet.GeoPredictionResult.to_txt" title="birdnet.GeoPredictionResult.to_txt"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_txt()</span></code></a>, <a class="reference internal" href="#birdnet.GeoPredictionResult.to_set" title="birdnet.GeoPredictionResult.to_set"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_set()</span></code></a>, <a class="reference internal" href="#birdnet.GeoPredictionResult.to_dataframe" title="birdnet.GeoPredictionResult.to_dataframe"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_dataframe()</span></code></a>, <a class="reference internal" href="#birdnet.GeoPredictionResult.to_arrow_table" title="birdnet.GeoPredictionResult.to_arrow_table"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_arrow_table()</span></code></a> and
 <a class="reference internal" href="#birdnet.GeoPredictionResult.to_structured_array" title="birdnet.GeoPredictionResult.to_structured_array"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to_structured_array()</span></code></a> hold only the classes that are not masked;
 <a class="reference internal" href="#birdnet.GeoPredictionResult.save" title="birdnet.GeoPredictionResult.save"><code class="xref py py-meth docutils literal notranslate"><span class="pre">save()</span></code></a> writes the whole result to a <code class="docutils literal notranslate"><span class="pre">.npz</span></code> file, which <a class="reference internal" href="loading.html#birdnet.load" title="birdnet.load"><code class="xref py py-meth docutils literal notranslate"><span class="pre">load()</span></code></a> reads.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.GeoPredictionResult.memory_size_MiB">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">memory_size_MiB</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L89-L108"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.memory_size_MiB" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">memory_size_MiB</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L90-L109"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.memory_size_MiB" title="Link to this definition">#</a></dt>
 <dd><p>Size of the result’s NumPy arrays, in MiB (1,048,576 bytes).</p>
 <p>Counts the array data, not the Python objects around it. The <code class="docutils literal notranslate"><span class="pre">species_list</span></code> and
 <code class="docutils literal notranslate"><span class="pre">species_ids</span></code> arrays, which the results of one session share, count in full for
@@ -880,7 +1124,7 @@ each result.</p>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.GeoPredictionResult.latitude">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">latitude</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L110-L117"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.latitude" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">latitude</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L111-L118"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.latitude" title="Link to this definition">#</a></dt>
 <dd><p>Latitude of the prediction, in decimal degrees.</p>
 <p>The value the model received: the latitude given, rounded to a 32-bit float, so
 it can differ from it in the last digits.</p>
@@ -888,7 +1132,7 @@ it can differ from it in the last digits.</p>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.GeoPredictionResult.longitude">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">longitude</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L119-L126"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.longitude" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">longitude</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L120-L127"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.longitude" title="Link to this definition">#</a></dt>
 <dd><p>Longitude of the prediction, in decimal degrees.</p>
 <p>The value the model received: the longitude given, rounded to a 32-bit float, so
 it can differ from it in the last digits (<code class="docutils literal notranslate"><span class="pre">-76.45</span></code> reads <code class="docutils literal notranslate"><span class="pre">-76.44999694824219</span></code>).</p>
@@ -896,13 +1140,13 @@ it can differ from it in the last digits (<code class="docutils literal notransl
 
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.GeoPredictionResult.week">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">week</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L128-L131"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.week" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">week</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L129-L132"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.week" title="Link to this definition">#</a></dt>
 <dd><p>Week of the prediction, from 1 to 48, or <code class="docutils literal notranslate"><span class="pre">-1</span></code> when it covers the whole year.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.GeoPredictionResult.species_list">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">species_list</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L133-L143"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.species_list" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">species_list</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L134-L144"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.species_list" title="Link to this definition">#</a></dt>
 <dd><p>Labels of the model’s classes, in the order of its outputs.</p>
 <p>A 1-D NumPy array of strings (dtype <code class="docutils literal notranslate"><span class="pre">&lt;U</span></code>, as wide as the longest label) with
 <code class="docutils literal notranslate"><span class="pre">n_species</span></code> entries, one for every class, masked or not; <code class="docutils literal notranslate"><span class="pre">species_ids</span></code>,
@@ -913,7 +1157,7 @@ which is read-only.</p>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.GeoPredictionResult.species_ids">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">species_ids</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L145-L153"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.species_ids" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">species_ids</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L146-L154"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.species_ids" title="Link to this definition">#</a></dt>
 <dd><p>Position of each class in the model’s output, <code class="docutils literal notranslate"><span class="pre">0</span></code> to <code class="docutils literal notranslate"><span class="pre">n_species</span> <span class="pre">-</span> <span class="pre">1</span></code>.</p>
 <p>A 1-D NumPy array, aligned with <code class="docutils literal notranslate"><span class="pre">species_list</span></code>, of the smallest unsigned integer
 dtype that holds <code class="docutils literal notranslate"><span class="pre">n_species</span> <span class="pre">-</span> <span class="pre">1</span></code> (<code class="docutils literal notranslate"><span class="pre">uint16</span></code> for the official models). The
@@ -922,7 +1166,7 @@ results of one session share this array, which is read-only.</p>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.GeoPredictionResult.species_probs">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">species_probs</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L155-L165"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.species_probs" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">species_probs</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L156-L166"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.species_probs" title="Link to this definition">#</a></dt>
 <dd><p>Score of each class, aligned with <code class="docutils literal notranslate"><span class="pre">species_list</span></code>.</p>
 <p>A 1-D NumPy array with <code class="docutils literal notranslate"><span class="pre">n_species</span></code> entries, <code class="docutils literal notranslate"><span class="pre">float32</span></code>, or <code class="docutils literal notranslate"><span class="pre">float16</span></code> with
 <code class="docutils literal notranslate"><span class="pre">half_precision=True</span></code>. The official models’ scores lie between 0 and 1; they are
@@ -933,7 +1177,7 @@ a class is the highest or the mean of its 48 weekly scores, as
 
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.GeoPredictionResult.species_masked">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">species_masked</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L167-L175"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.species_masked" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">species_masked</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L168-L176"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.species_masked" title="Link to this definition">#</a></dt>
 <dd><p>Whether each class is masked, aligned with <code class="docutils literal notranslate"><span class="pre">species_list</span></code>.</p>
 <p>A 1-D boolean NumPy array with <code class="docutils literal notranslate"><span class="pre">n_species</span></code> entries: <code class="docutils literal notranslate"><span class="pre">True</span></code> where the score is
 below the <code class="docutils literal notranslate"><span class="pre">min_confidence</span></code> of the prediction, which leaves the class out of
@@ -942,7 +1186,7 @@ every export, and <code class="docutils literal notranslate"><span class="pre">F
 
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.GeoPredictionResult.n_species">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">n_species</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L177-L184"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.n_species" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">n_species</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L178-L185"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.n_species" title="Link to this definition">#</a></dt>
 <dd><p>Number of classes of the model, masked or not.</p>
 <p>The length of <code class="docutils literal notranslate"><span class="pre">species_list</span></code>. The number of classes kept is
 <code class="docutils literal notranslate"><span class="pre">len(result.to_set())</span></code>.</p>
@@ -950,7 +1194,7 @@ every export, and <code class="docutils literal notranslate"><span class="pre">F
 
 <dl class="py method">
 <dt class="sig sig-object py" id="birdnet.GeoPredictionResult.to_structured_array">
-<span class="sig-name descname"><span class="pre">to_structured_array</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sort_by</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'species'</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L206-L258"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.to_structured_array" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">to_structured_array</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sort_by</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'species'</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L207-L259"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.to_structured_array" title="Link to this definition">#</a></dt>
 <dd><p>Return the classes that are not masked as a NumPy structured array.</p>
 <p>One row per class whose score reached <code class="docutils literal notranslate"><span class="pre">min_confidence</span></code>, with the fields
 <code class="docutils literal notranslate"><span class="pre">species_name</span></code>, the label (dtype <code class="docutils literal notranslate"><span class="pre">&lt;U</span></code>, as wide as the longest label in the
@@ -973,7 +1217,7 @@ every class is masked.</span></p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="birdnet.GeoPredictionResult.to_arrow_table">
-<span class="sig-name descname"><span class="pre">to_arrow_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sort_by</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'species'</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L260-L305"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.to_arrow_table" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">to_arrow_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sort_by</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'species'</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L261-L306"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.to_arrow_table" title="Link to this definition">#</a></dt>
 <dd><p>Return the classes that are not masked as a <a class="reference external" href="https://arrow.apache.org/docs/python/generated/pyarrow.Table.html#pyarrow.Table" title="(in Apache Arrow v26.0.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">pyarrow.Table</span></code></a>.</p>
 <p>One row per class whose score reached <code class="docutils literal notranslate"><span class="pre">min_confidence</span></code>, in the columns
 <code class="docutils literal notranslate"><span class="pre">species_name</span></code> (<code class="docutils literal notranslate"><span class="pre">string</span></code>), the label, and <code class="docutils literal notranslate"><span class="pre">confidence</span></code> (<code class="docutils literal notranslate"><span class="pre">float</span></code>, or
@@ -998,7 +1242,7 @@ highest first; <code class="docutils literal notranslate"><span class="pre">None
 
 <dl class="py method">
 <dt class="sig sig-object py" id="birdnet.GeoPredictionResult.to_dataframe">
-<span class="sig-name descname"><span class="pre">to_dataframe</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sort_by</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'species'</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L307-L327"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.to_dataframe" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">to_dataframe</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sort_by</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'species'</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L308-L328"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.to_dataframe" title="Link to this definition">#</a></dt>
 <dd><p>Return the classes that are not masked as a <a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)"><code class="xref py py-class docutils literal notranslate"><span class="pre">pandas.DataFrame</span></code></a>.</p>
 <p>One row per class whose score reached <code class="docutils literal notranslate"><span class="pre">min_confidence</span></code>, with a default integer
 index, in the columns <code class="docutils literal notranslate"><span class="pre">species_name</span></code>, the label, and <code class="docutils literal notranslate"><span class="pre">confidence</span></code>, the score
@@ -1020,7 +1264,7 @@ highest first; <code class="docutils literal notranslate"><span class="pre">None
 
 <dl class="py method">
 <dt class="sig sig-object py" id="birdnet.GeoPredictionResult.to_set">
-<span class="sig-name descname"><span class="pre">to_set</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L329-L343"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.to_set" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">to_set</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L330-L344"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.to_set" title="Link to this definition">#</a></dt>
 <dd><p>Return the labels of the classes that are not masked.</p>
 <p>The form the <code class="docutils literal notranslate"><span class="pre">custom_species_list</span></code> of an acoustic model’s <code class="docutils literal notranslate"><span class="pre">predict</span></code> takes, to
 restrict its analysis to the species of the place and week. The set is empty when
@@ -1047,7 +1291,7 @@ name for the rest.</p>
 <dd><em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'utf8'</span></span></em>,</dd>
 </dl>
 
-<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L345-L385"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.to_txt" title="Link to this definition">#</a></dt>
+<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L346-L386"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.to_txt" title="Link to this definition">#</a></dt>
 <dd><p>Write the labels of the classes that are not masked to a text file.</p>
 <p>One label per line, without its score, and a line break after the last one; a
 single empty line when every class is masked. Lines end in the platform’s line
@@ -1090,7 +1334,7 @@ highest first; <code class="docutils literal notranslate"><span class="pre">None
 <dd><em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'utf8'</span></span></em>,</dd>
 </dl>
 
-<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L387-L432"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.to_csv" title="Link to this definition">#</a></dt>
+<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L388-L433"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.to_csv" title="Link to this definition">#</a></dt>
 <dd><p>Write the classes that are not masked to a CSV file.</p>
 <p>The header line <code class="docutils literal notranslate"><span class="pre">species_name,confidence</span></code> comes first, then one row per class
 whose score reached <code class="docutils literal notranslate"><span class="pre">min_confidence</span></code>: its label, and its score written as
@@ -1125,7 +1369,7 @@ highest first; <code class="docutils literal notranslate"><span class="pre">None
 
 <dl class="py method">
 <dt class="sig sig-object py" id="birdnet.GeoPredictionResult.save">
-<span class="sig-name descname"><span class="pre">save</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">npz_out_path</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">compress</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/core/base.py#L75-L109"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.save" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">save</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">npz_out_path</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">compress</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/core/base.py#L76-L110"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.save" title="Link to this definition">#</a></dt>
 <dd><p>Write the result to a NumPy <code class="docutils literal notranslate"><span class="pre">.npz</span></code> file.</p>
 <p>The file holds the result’s arrays and model metadata as plain NumPy arrays,
 without pickled objects, so <a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.load.html#numpy.load" title="(in NumPy v2.5)"><code class="xref py py-func docutils literal notranslate"><span class="pre">numpy.load()</span></code></a> reads it with its default
@@ -1150,7 +1394,7 @@ existing file is overwritten; a missing folder is not created.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="birdnet.GeoPredictionResult.load">
-<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">load</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/core/base.py#L111-L151"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.load" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">load</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/core/base.py#L112-L152"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.load" title="Link to this definition">#</a></dt>
 <dd><p>Read a result that <code class="docutils literal notranslate"><span class="pre">save()</span></code> wrote.</p>
 <p>Call it on the class of the saved result; the file does not record that
 class. A file of another kind of result raises <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#KeyError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">KeyError</span></code></a>, but
@@ -1184,9 +1428,10 @@ inspect a file first, open it with <a class="reference external" href="https://n
 
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.GeoPredictionResult.model_version">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">model_version</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/core/base.py#L61-L67"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.model_version" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">model_version</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/core/base.py#L61-L68"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.model_version" title="Link to this definition">#</a></dt>
 <dd><p>Version of the model that produced the result.</p>
-<p><code class="docutils literal notranslate"><span class="pre">&quot;2.4&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;3.0&quot;</span></code>, and <code class="docutils literal notranslate"><span class="pre">&quot;v2&quot;</span></code> for Perch v2.</p>
+<p><code class="docutils literal notranslate"><span class="pre">&quot;2.4&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;3.0&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;4.0&quot;</span></code> for the geo model 4.0, and <code class="docutils literal notranslate"><span class="pre">&quot;v2&quot;</span></code> for
+Perch v2.</p>
 </dd></dl>
 
 <dl class="py property">
@@ -1226,6 +1471,14 @@ analysis.</p>
 <li><a class="reference internal" href="#">Geo models and results</a><ul>
 <li><a class="reference internal" href="#loaders-and-backends">Loaders and backends</a></li>
 <li><a class="reference internal" href="#model-classes">Model classes</a><ul>
+<li><a class="reference internal" href="#birdnet.GeoModelV4_0"><code class="docutils literal notranslate"><span class="pre">GeoModelV4_0</span></code></a><ul>
+<li><a class="reference internal" href="#birdnet.GeoModelV4_0.get_version"><code class="docutils literal notranslate"><span class="pre">get_version()</span></code></a></li>
+<li><a class="reference internal" href="#birdnet.GeoModelV4_0.get_model_type"><code class="docutils literal notranslate"><span class="pre">get_model_type()</span></code></a></li>
+<li><a class="reference internal" href="#birdnet.GeoModelV4_0.get_n_classes"><code class="docutils literal notranslate"><span class="pre">get_n_classes()</span></code></a></li>
+<li><a class="reference internal" href="#birdnet.GeoModelV4_0.predict"><code class="docutils literal notranslate"><span class="pre">predict()</span></code></a></li>
+<li><a class="reference internal" href="#birdnet.GeoModelV4_0.predict_session"><code class="docutils literal notranslate"><span class="pre">predict_session()</span></code></a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#birdnet.GeoModelV3_0"><code class="docutils literal notranslate"><span class="pre">GeoModelV3_0</span></code></a><ul>
 <li><a class="reference internal" href="#birdnet.GeoModelV3_0.get_version"><code class="docutils literal notranslate"><span class="pre">get_version()</span></code></a></li>
 <li><a class="reference internal" href="#birdnet.GeoModelV3_0.get_model_type"><code class="docutils literal notranslate"><span class="pre">get_model_type()</span></code></a></li>

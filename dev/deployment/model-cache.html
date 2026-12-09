@@ -213,11 +213,12 @@ you use.</p>
 <section id="copy-a-cache-to-another-machine">
 <span id="model-cache-copy"></span><h2>Copy a cache to another machine<a class="headerlink" href="#copy-a-cache-to-another-machine" title="Link to this heading">#</a></h2>
 <p>Copy the app data folder with its modification times, such as with <code class="docutils literal notranslate"><span class="pre">cp</span> <span class="pre">-p</span></code>, and point
-<code class="docutils literal notranslate"><span class="pre">BIRDNET_APP_DATA</span></code> at the copy; without them, loads of 3.0 models hash their label
-files again. The same birdnet release uses a copy in any folder; another release
+<code class="docutils literal notranslate"><span class="pre">BIRDNET_APP_DATA</span></code> at the copy; without them, loads of 3.0 and geo 4.0 models hash
+their label files again. The same birdnet release uses a copy in any folder; another release
 downloads the files that fail its checks (<a class="reference internal" href="../reference/cache.html#cache-identity"><span class="std std-ref">Identity of cached files</span></a>). To copy only some
-models, take each model’s folder, the 3.0 label file in <code class="docutils literal notranslate"><span class="pre">acoustic-models/v3.0/</span></code> or
-<code class="docutils literal notranslate"><span class="pre">geo-models/v3.0/</span></code> and, for the geo model, <code class="docutils literal notranslate"><span class="pre">taxonomy-v3</span></code> (<a class="reference internal" href="../reference/cache.html#cache-layout"><span class="std std-ref">Layout</span></a>).</p>
+models, take each model’s folder, the label file in <code class="docutils literal notranslate"><span class="pre">acoustic-models/v3.0/</span></code>,
+<code class="docutils literal notranslate"><span class="pre">geo-models/v3.0/</span></code> or <code class="docutils literal notranslate"><span class="pre">geo-models/v4.0/</span></code> and, for a geo model, <code class="docutils literal notranslate"><span class="pre">taxonomy-v3</span></code> or
+<code class="docutils literal notranslate"><span class="pre">taxonomy-v4</span></code> (<a class="reference internal" href="../reference/cache.html#cache-layout"><span class="std std-ref">Layout</span></a>).</p>
 </section>
 <section id="share-a-cache-between-machines-and-accounts">
 <span id="model-cache-share"></span><h2>Share a cache between machines and accounts<a class="headerlink" href="#share-a-cache-between-machines-and-accounts" title="Link to this heading">#</a></h2>

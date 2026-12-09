@@ -171,6 +171,34 @@
 <p>To keep only the species expected at the place and week of a recording, ask the geo
 model, which predicts the species expected at a location and week, and pass the labels
 it keeps as the acoustic model’s <code class="docutils literal notranslate"><span class="pre">custom_species_list</span></code>.</p>
+<section id="filter-a-birdnet-3-0-analysis-with-the-geo-4-0-model">
+<span id="location-filter-4-0"></span><h2>Filter a BirdNET 3.0 analysis with the geo 4.0 model<a class="headerlink" href="#filter-a-birdnet-3-0-analysis-with-the-geo-4-0-model" title="Link to this heading">#</a></h2>
+<p>The geo 4.0 model has a class for 11,655 of the 11,709 species of BirdNET 3.0, under the
+same label in every language, and no two of its classes share a name. Its labels
+restrict a BirdNET 3.0 analysis once those of species that BirdNET 3.0 lacks are
+dropped:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">birdnet</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+  <span class="n">geo</span> <span class="o">=</span> <span class="n">birdnet</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"geo"</span><span class="p">,</span> <span class="s2">"4.0"</span><span class="p">,</span> <span class="s2">"onnx"</span><span class="p">)</span>
+  <span class="n">acoustic</span> <span class="o">=</span> <span class="n">birdnet</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"acoustic"</span><span class="p">,</span> <span class="s2">"3.0"</span><span class="p">,</span> <span class="s2">"onnx"</span><span class="p">)</span>
+  <span class="n">expected</span> <span class="o">=</span> <span class="n">geo</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="mf">42.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">76.45</span><span class="p">,</span> <span class="n">week</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">min_confidence</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span><span class="o">.</span><span class="n">to_set</span><span class="p">()</span>
+  <span class="n">species</span> <span class="o">=</span> <span class="n">expected</span> <span class="o">&amp;</span> <span class="nb">set</span><span class="p">(</span><span class="n">acoustic</span><span class="o">.</span><span class="n">species_list</span><span class="p">)</span>
+  <span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">expected</span><span class="p">),</span> <span class="s2">"expected,"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">species</span><span class="p">),</span> <span class="s2">"in BirdNET 3.0"</span><span class="p">)</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="n">species</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">"No species to keep: an empty list would keep every class."</span><span class="p">)</span>
+  <span class="n">result</span> <span class="o">=</span> <span class="n">acoustic</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="s2">"soundscape.wav"</span><span class="p">,</span> <span class="n">custom_species_list</span><span class="o">=</span><span class="n">species</span><span class="p">)</span>
+  <span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">to_dataframe</span><span class="p">()),</span> <span class="s2">"detections"</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>280 expected, 223 in BirdNET 3.0
+84 detections
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">min_confidence=0.1</span></code> is the threshold that the model’s authors recommend for a
+species list (<a class="reference internal" href="geo.html#geo-threshold"><span class="std std-ref">Set the threshold</span></a>). In another language, load both models with the
+same <code class="docutils literal notranslate"><span class="pre">lang</span></code> (<a class="reference internal" href="#use-another-language">Use another language</a>).</p>
+</section>
 <section id="filter-a-birdnet-3-0-analysis">
 <span id="location-filter-3-0"></span><h2>Filter a BirdNET 3.0 analysis<a class="headerlink" href="#filter-a-birdnet-3-0-analysis" title="Link to this heading">#</a></h2>
 <p>The two 3.0 models name some species differently, and the geo model has species that
@@ -257,7 +285,7 @@ geo model keeps no class, the empty set lifts the filter, while the empty file m
 <section id="keep-the-sound-classes">
 <span id="location-filter-sound-classes"></span><h2>Keep the sound classes<a class="headerlink" href="#keep-the-sound-classes" title="Link to this heading">#</a></h2>
 <p>A location filter also removes the classes that are not species, such as engines and
-sirens, although they can be heard anywhere. The geo 3.0 model has species
+sirens, although they can be heard anywhere. The geo 3.0 and 4.0 models have species
 only, and the geo 2.4 model scores its sound classes below the default threshold
 (<a class="reference internal" href="geo.html#geo-threshold"><span class="std std-ref">Set the threshold</span></a>). Add the classes your analysis must keep from the acoustic
 model’s own labels (<a class="reference internal" href="../reference/models.html#models-classes"><span class="std std-ref">Classes</span></a>), where they carry their English name before
@@ -289,7 +317,9 @@ the <code class="docutils literal notranslate"><span class="pre">_</span></code>
 <span id="location-filter-languages"></span><h2>Use another language<a class="headerlink" href="#use-another-language" title="Link to this heading">#</a></h2>
 <p>For BirdNET 2.4, load both models with the same <code class="docutils literal notranslate"><span class="pre">lang</span></code>. For BirdNET 3.0, match in
 <code class="docutils literal notranslate"><span class="pre">en_us</span></code>, since <code class="docutils literal notranslate"><span class="pre">match_labels</span></code> needs English names, and take the label at the same
-position from a model loaded in your language (<a class="reference internal" href="species-lists.html#species-lists-languages"><span class="std std-ref">Choose a language</span></a>).</p>
+position from a model loaded in your language (<a class="reference internal" href="species-lists.html#species-lists-languages"><span class="std std-ref">Choose a language</span></a>). With the
+geo 4.0 model, load both models with the same <code class="docutils literal notranslate"><span class="pre">lang</span></code>: the script above keeps the same
+223 species in every language.</p>
 </section>
 <section id="analyze-recordings-from-many-weeks">
 <span id="location-filter-weeks"></span><h2>Analyze recordings from many weeks<a class="headerlink" href="#analyze-recordings-from-many-weeks" title="Link to this heading">#</a></h2>
@@ -318,6 +348,7 @@ than a run with the list (<a class="reference internal" href="scores.html#scores
     <p class="bn-toc-title">On this page</p>
     <ul>
 <li><a class="reference internal" href="#">Limit an analysis to a location</a><ul>
+<li><a class="reference internal" href="#filter-a-birdnet-3-0-analysis-with-the-geo-4-0-model">Filter a BirdNET 3.0 analysis with the geo 4.0 model</a></li>
 <li><a class="reference internal" href="#filter-a-birdnet-3-0-analysis">Filter a BirdNET 3.0 analysis</a></li>
 <li><a class="reference internal" href="#filter-a-birdnet-2-4-analysis">Filter a BirdNET 2.4 analysis</a></li>
 <li><a class="reference internal" href="#keep-the-sound-classes">Keep the sound classes</a></li>

@@ -162,7 +162,7 @@
       
   <section id="models">
 <h1>Models<a class="headerlink" href="#models" title="Link to this heading">#</a></h1>
-<p>The facts of the acoustic models BirdNET 3.0, BirdNET 2.4 and Perch v2, and of the two
+<p>The facts of the acoustic models BirdNET 3.0, BirdNET 2.4 and Perch v2, and of the three
 versions of the geo model, which predicts the species expected at a location and week.
 A model version such as BirdNET 3.0 and a birdnet release such as birdnet 1.6.0 are two
 different numbers. <a class="reference internal" href="../get-started/choose-a-model.html"><span class="doc">Choose a model and backend</span></a> helps you choose.</p>
@@ -222,16 +222,19 @@ different numbers. <a class="reference internal" href="../get-started/choose-a-m
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head stub"></th>
+<th class="head"><p><a class="reference internal" href="api/geo.html#birdnet.GeoModelV4_0" title="birdnet.GeoModelV4_0"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoModelV4_0</span></code></a></p></th>
 <th class="head"><p><a class="reference internal" href="api/geo.html#birdnet.GeoModelV3_0" title="birdnet.GeoModelV3_0"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoModelV3_0</span></code></a></p></th>
 <th class="head"><p><a class="reference internal" href="api/geo.html#birdnet.GeoModelV2_4" title="birdnet.GeoModelV2_4"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoModelV2_4</span></code></a></p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><th class="stub"><p>Version</p></th>
+<td><p>4.0</p></td>
 <td><p>3.0</p></td>
 <td><p>2.4</p></td>
 </tr>
 <tr class="row-odd"><th class="stub"><p>Classes</p></th>
+<td><p>17,612</p></td>
 <td><p>14,082</p></td>
 <td><p>6,522</p></td>
 </tr>
@@ -253,6 +256,9 @@ Noise, Power tools and Siren.</p>
 </dd>
 <dt>Perch v2</dt><dd><p>14,597 species from iNaturalist 2024 and 198 sound-event classes from FSD50K, such as
 Accordion, Aircraft and Dog.</p>
+</dd>
+<dt>Geo 4.0</dt><dd><p>17,612 species of birds, mammals, amphibians, insects, reptiles and fish, and no
+other classes. 11,655 of them are species of BirdNET 3.0, under the same labels.</p>
 </dd>
 <dt>Geo 3.0</dt><dd><p>14,082 species of birds, insects, amphibians and mammals, and no other classes.</p>
 </dd>
@@ -278,6 +284,13 @@ computes from each segment
 The model is on
 <a class="reference external" href="https://www.kaggle.com/models/google/bird-vocalization-classifier">Kaggle</a> and
 its code in <a class="reference external" href="https://github.com/google-research/perch-hoplite">perch-hoplite</a>.</p>
+</dd>
+<dt>Geo 4.0</dt><dd><p>Published by the BirdNET team as <em>BirdNET+ Geomodel V4.0 Global 17K</em>. Its scores
+follow how often a species is reported, learned from the share of eBird checklists
+for birds and of observer-days on naturalist platforms for the other groups
+(<a class="reference external" href="https://github.com/birdnet-team/geomodel/releases/tag/v4.0">release notes</a>).
+Its species and English names are those of the BirdNET+ taxonomy v0.5; birdnet takes
+the names in the other languages from the taxonomy release v0.6-Dec2026.</p>
 </dd>
 <dt>Geo 3.0</dt><dd><p>The BirdNET+ geomodel. 124 of the 10,874 species that it shares with BirdNET 3.0 by
 scientific name differ in their English name (<a class="reference internal" href="changelog.html#v1-5-0"><span class="std std-ref">birdnet 1.5.0</span></a>), and about 40 more birds in their scientific name, such as the
@@ -347,16 +360,24 @@ with an
 <a class="reference external" href="https://github.com/birdnet-team/model-converter/blob/main/ACCEPTABLE_USE.md">acceptable use policy</a></p></td>
 <td><p><a class="reference external" href="https://doi.org/10.5281/zenodo.24362980">Zenodo, DOI 10.5281/zenodo.24362980</a></p></td>
 </tr>
-<tr class="row-odd"><td><p>Geo 3.0</p></td>
+<tr class="row-odd"><td><p>Geo 4.0</p></td>
+<td><p>Apache License 2.0, with an acceptable use policy, both in its release; its
+names in languages other than English come from taxonomy data under
+<a class="reference external" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p></td>
+<td><p><a class="reference external" href="https://github.com/birdnet-team/geomodel/releases/tag/v4.0">geomodel release v4.0</a>
+on GitHub; the names from
+<a class="reference external" href="https://github.com/birdnet-team/birdnet-taxonomy/releases/tag/v0.6-Dec2026">birdnet-taxonomy release v0.6-Dec2026</a></p></td>
+</tr>
+<tr class="row-even"><td><p>Geo 3.0</p></td>
 <td><p>Apache License 2.0, with the same acceptable use policy</p></td>
 <td><p><a class="reference external" href="https://github.com/birdnet-team/geomodel/releases/tag/v3.0.4">geomodel release v3.0.4</a>
 on GitHub</p></td>
 </tr>
-<tr class="row-even"><td><p>BirdNET 2.4 and geo 2.4</p></td>
+<tr class="row-odd"><td><p>BirdNET 2.4 and geo 2.4</p></td>
 <td><p><a class="reference external" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></p></td>
 <td><p><a class="reference external" href="https://doi.org/10.5281/zenodo.15050749">Zenodo, DOI 10.5281/zenodo.15050749</a></p></td>
 </tr>
-<tr class="row-odd"><td><p>Perch v2</p></td>
+<tr class="row-even"><td><p>Perch v2</p></td>
 <td><p>Its own license, which its
 <a class="reference external" href="https://www.kaggle.com/models/google/bird-vocalization-classifier">model page</a>
 states</p></td>
@@ -364,6 +385,10 @@ states</p></td>
 </tr>
 </tbody>
 </table>
+<p>The label files that birdnet generates for the geo 4.0 model in languages other than
+<code class="docutils literal notranslate"><span class="pre">en_us</span></code> are adapted from that taxonomy data. If you share them, its license applies,
+which asks for the credit <em>BirdNET+ Taxonomy v0.6-Dec2026,
+https://birdnet.cornell.edu/taxonomy, CC BY-SA 4.0</em>.</p>
 <p>The BirdNET team considers educational and research purposes non-commercial use. The
 source code of birdnet is licensed under the MIT License (<a class="extlink-repo reference external" href="https://github.com/birdnet-team/birdnet/blob/main/LICENSE.md">LICENSE.md</a>).</p>
 </section>

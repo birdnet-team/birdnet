@@ -259,6 +259,12 @@ interpreter: <code class="docutils literal notranslate"><span class="pre">&quot;
 <td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">tflite</span></code></span></p></td>
 <td><p>TensorFlow 2.18 or 2.19 (up to Python 3.12)</p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">geo</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code>, <code class="docutils literal notranslate"><span class="pre">fp16</span></code></span></p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">tflite</span></code>, <code class="docutils literal notranslate"><span class="pre">litert</span></code></span></p></td>
+<td><p>TensorFlow or LiteRT</p></td>
+</tr>
 </tbody>
 </table>
 <p>Both interpreters run on the CPU only, with one thread. The XNNPACK delegate runs the
@@ -297,6 +303,10 @@ of custom classifiers run here too.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">3.0</span></code></p></td>
 <td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code></span></p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">geo</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code></span></p></td>
+</tr>
 </tbody>
 </table>
 <p>birdnet sets <code class="docutils literal notranslate"><span class="pre">CUDA_VISIBLE_DEVICES</span></code> in the process that opens the model (empty on
@@ -328,6 +338,10 @@ it in inference mode.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">3.0</span></code></p></td>
 <td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code></span></p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">geo</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code></span></p></td>
+</tr>
 </tbody>
 </table>
 <p>A GPU device raises <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a> when PyTorch reports no CUDA. birdnet never uses
@@ -351,6 +365,10 @@ Apple’s MPS, so on a Mac every GPU device raises.</p>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">geo</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">3.0</span></code></p></td>
 <td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code>, <code class="docutils literal notranslate"><span class="pre">fp16</span></code></span></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">geo</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code>, <code class="docutils literal notranslate"><span class="pre">fp16</span></code>, <code class="docutils literal notranslate"><span class="pre">int8</span></code></span></p></td>
 </tr>
 </tbody>
 </table>

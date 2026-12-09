@@ -199,19 +199,21 @@ the classes that reached the threshold (<a class="reference internal" href="#set
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head stub"></th>
+<th class="head"><p><a class="reference internal" href="../reference/api/geo.html#birdnet.GeoModelV4_0" title="birdnet.GeoModelV4_0"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoModelV4_0</span></code></a></p></th>
 <th class="head"><p><a class="reference internal" href="../reference/api/geo.html#birdnet.GeoModelV3_0" title="birdnet.GeoModelV3_0"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoModelV3_0</span></code></a></p></th>
 <th class="head"><p><a class="reference internal" href="../reference/api/geo.html#birdnet.GeoModelV2_4" title="birdnet.GeoModelV2_4"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoModelV2_4</span></code></a></p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><th class="stub"><p>Classes</p></th>
+<td><p>17,612</p></td>
 <td><p>14,082</p></td>
 <td><p>6,522</p></td>
 </tr>
 </tbody>
 </table>
-<p>Both versions take the same keyword arguments, with the same defaults. The language of
-the labels is the <code class="docutils literal notranslate"><span class="pre">lang</span></code> argument of <a class="reference internal" href="../reference/api/loading.html#birdnet.load" title="birdnet.load"><code class="xref py py-func docutils literal notranslate"><span class="pre">load()</span></code></a>
+<p>All three versions take the same keyword arguments, with the same defaults. The language
+of the labels is the <code class="docutils literal notranslate"><span class="pre">lang</span></code> argument of <a class="reference internal" href="../reference/api/loading.html#birdnet.load" title="birdnet.load"><code class="xref py py-func docutils literal notranslate"><span class="pre">load()</span></code></a>
 (<a class="reference internal" href="species-lists.html#species-lists-languages"><span class="std std-ref">Choose a language</span></a>).</p>
 <table class="bn-fit docutils align-default">
 <thead>
@@ -257,10 +259,10 @@ week of a month and day 22 to its end as the fourth:</p>
 <p>Without <code class="docutils literal notranslate"><span class="pre">week</span></code>, or with <code class="docutils literal notranslate"><span class="pre">week=None</span></code>, the model predicts for the whole year, and the
 result’s <a class="reference internal" href="../reference/api/geo.html#birdnet.GeoPredictionResult.week" title="birdnet.GeoPredictionResult.week"><code class="xref py py-attr docutils literal notranslate"><span class="pre">week</span></code></a> is <code class="docutils literal notranslate"><span class="pre">-1</span></code>:</p>
 <ul class="simple">
-<li><p><strong>3.0</strong> scores each of the 48 weeks. With <code class="docutils literal notranslate"><span class="pre">year_round_aggregation=&quot;max&quot;</span></code>, the
-default, a class is kept when it reaches the threshold in at least one week; with
-<code class="docutils literal notranslate"><span class="pre">&quot;average&quot;</span></code> its mean must reach it, so a class of only part of the year can drop
-out.</p></li>
+<li><p><strong>4.0</strong> and <strong>3.0</strong> score each of the 48 weeks. With
+<code class="docutils literal notranslate"><span class="pre">year_round_aggregation=&quot;max&quot;</span></code>, the default, a class is kept when it reaches the
+threshold in at least one week; with <code class="docutils literal notranslate"><span class="pre">&quot;average&quot;</span></code> its mean must reach it, so a class
+of only part of the year can drop out.</p></li>
 <li><p><strong>2.4</strong> runs once, on the model’s own input for the whole year, and ignores
 <code class="docutils literal notranslate"><span class="pre">year_round_aggregation</span></code>.</p></li>
 </ul>
@@ -271,10 +273,15 @@ out.</p></li>
 and takes a value from 0.0, which keeps every class, up to but not including 1.0.
 <a class="reference internal" href="../reference/api/geo.html#birdnet.GeoPredictionResult.species_probs" title="birdnet.GeoPredictionResult.species_probs"><code class="xref py py-attr docutils literal notranslate"><span class="pre">species_probs</span></code></a> keeps the score of every class,
 masked or not, so one prediction with <code class="docutils literal notranslate"><span class="pre">min_confidence=0.0</span></code> lets you compare
-thresholds. A threshold chosen for one version does not carry over to the other
+thresholds. A threshold chosen for one version does not carry over to another
 (<a class="reference internal" href="scores.html#scores-transfer"><span class="std std-ref">Choose thresholds per model</span></a>). The 2.4 model scores its 11 classes that are not species, such
 as <code class="docutils literal notranslate"><span class="pre">Engine_Engine</span></code>, far below 0.03, so the default threshold leaves them out
 (<a class="reference internal" href="location-filter.html#location-filter-sound-classes"><span class="std std-ref">Keep the sound classes</span></a>).</p>
+<p>The scores of the 4.0 model follow how often a species is reported at a place, where
+the 3.0 model scores a species near 1 wherever it was recorded: a common species scores
+near 1, a rare visitor near 0. Its authors recommend 0.1 for a species list, the score
+of a species reported on about 0.3 % of eBird checklists. At the location of the
+example above, in week 20, 0.03 keeps 367 of its 17,612 classes and 0.1 keeps 280.</p>
 </section>
 <section id="predict-for-many-locations">
 <span id="geo-sessions"></span><h2>Predict for many locations<a class="headerlink" href="#predict-for-many-locations" title="Link to this heading">#</a></h2>
@@ -370,11 +377,38 @@ included, and <a class="reference internal" href="../reference/api/geo.html#bird
 <td><p>ONNX Runtime</p></td>
 <td><p><span class="bn-list">CPU, GPU</span></p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tf</span></code></p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code>, <code class="docutils literal notranslate"><span class="pre">fp16</span></code></span></p></td>
+<td><p>TensorFlow or LiteRT</p></td>
+<td><p><span class="bn-list">CPU</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pb</span></code></p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code></span></p></td>
+<td><p>TensorFlow</p></td>
+<td><p><span class="bn-list">CPU, GPU</span></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pt</span></code></p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code></span></p></td>
+<td><p>PyTorch</p></td>
+<td><p><span class="bn-list">CPU, GPU</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">onnx</span></code></p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code>, <code class="docutils literal notranslate"><span class="pre">fp16</span></code>, <code class="docutils literal notranslate"><span class="pre">int8</span></code></span></p></td>
+<td><p>ONNX Runtime</p></td>
+<td><p><span class="bn-list">CPU, GPU</span></p></td>
+</tr>
 </tbody>
 </table>
 <ul class="simple">
 <li><p>The 3.0 model on <code class="docutils literal notranslate"><span class="pre">tf</span></code> needs TensorFlow 2.18 or 2.19
 (<a class="reference internal" href="../reference/support-matrix.html#support-matrix-geo-3-0-tf"><span class="std std-ref">Geo 3.0 on the <code class="docutils literal notranslate"><span class="pre">tf</span></code> backend</span></a>).</p></li>
+<li><p>The 4.0 files for <code class="docutils literal notranslate"><span class="pre">tf</span></code> and <code class="docutils literal notranslate"><span class="pre">pb</span></code> take one row a call, so a prediction for the
+whole year calls them once for each week, where <code class="docutils literal notranslate"><span class="pre">onnx</span></code> and <code class="docutils literal notranslate"><span class="pre">pt</span></code> take the 48 weeks
+in one call.</p></li>
 <li><p>A device the backend cannot use raises <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a> when a session is created
 (<a class="reference internal" href="../reference/backends.html#backends-device-geo-perch"><span class="std std-ref">Geo models and Perch v2</span></a>). The GPU guide shows
 <a class="reference internal" href="../deployment/gpus.html#gpus-geo-perch"><span class="std std-ref">a geo model on a GPU</span></a>.</p></li>

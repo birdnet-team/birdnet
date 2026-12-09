@@ -227,15 +227,19 @@ no longer creates the folder.</p>
 │       └── .download.lock/
 ├── geo-models/
 │   ├── v2.4/                             tf/ and pb/ as for acoustic 2.4
-│   └── v3.0/
-│       ├── labels_raw-&lt;tag&gt;.txt          the model's label file
-│       ├── tf/                           model-&lt;precision&gt;-&lt;tag&gt;.tflite, labels/
-│       ├── onnx/                         model-&lt;precision&gt;-&lt;tag&gt;.onnx, labels/
-│       ├── pt/                           model-fp32-&lt;tag&gt;.pt, labels/
-│       └── pb/                           model-fp32/, labels/, .download.lock/
+│   ├── v3.0/
+│   │   ├── labels_raw-&lt;tag&gt;.txt          the model's label file
+│   │   ├── tf/                           model-&lt;precision&gt;-&lt;tag&gt;.tflite, labels/
+│   │   ├── onnx/                         model-&lt;precision&gt;-&lt;tag&gt;.onnx, labels/
+│   │   ├── pt/                           model-fp32-&lt;tag&gt;.pt, labels/
+│   │   └── pb/                           model-fp32/, labels/, .download.lock/
+│   └── v4.0/                             as v3.0/, with pb/model-fp32-&lt;tag&gt;/
 ├── taxonomy-v3/&lt;tag&gt;/                    the taxonomy of the geo 3.0 labels
+├── taxonomy-v4/&lt;tag&gt;/                    the taxonomy of the geo 4.0 labels
 ├── .geo_model_v3_0_setup.lock/
+├── .geo_model_v4_0_setup.lock/
 ├── .taxonomy_v3_0.lock/
+├── .taxonomy_v4_0.lock/
 ├── coreml-v1/                            models prepared for a Mac's GPU
 └── acoustic-benchmarks/                  files of benchmark runs
 </pre></div>
@@ -243,8 +247,8 @@ no longer creates the folder.</p>
 <p>A lock folder exists while it is held, or after its holder was killed. A folder not in
 this tree, such as <code class="docutils literal notranslate"><span class="pre">models/</span></code> from a release before 1.0, is neither read nor removed.
 <code class="docutils literal notranslate"><span class="pre">&lt;tag&gt;</span></code> is the first 12 hexadecimal digits of the SHA-256 digest of the downloaded
-file (of the zip for acoustic 3.0 <code class="docutils literal notranslate"><span class="pre">pb</span></code>), so the files of two releases lie side by
-side. See <a class="reference internal" href="../deployment/mac-gpu.html#mac-gpu-disk"><span class="std std-ref">Plan the disk space</span></a> for <code class="docutils literal notranslate"><span class="pre">coreml-v1</span></code> and <a class="reference internal" href="cli.html#cli-files"><span class="std std-ref">Files</span></a> for
+file (of the zip for acoustic 3.0 and geo 4.0 <code class="docutils literal notranslate"><span class="pre">pb</span></code>, of the CSV taken from the zip for
+<code class="docutils literal notranslate"><span class="pre">taxonomy-v4</span></code>), so the files of two releases lie side by side. See <a class="reference internal" href="../deployment/mac-gpu.html#mac-gpu-disk"><span class="std std-ref">Plan the disk space</span></a> for <code class="docutils literal notranslate"><span class="pre">coreml-v1</span></code> and <a class="reference internal" href="cli.html#cli-files"><span class="std std-ref">Files</span></a> for
 <code class="docutils literal notranslate"><span class="pre">acoustic-benchmarks</span></code>, which holds a folder <code class="docutils literal notranslate"><span class="pre">lib-v&lt;version&gt;</span></code> per birdnet release.</p>
 <section id="cache-identity">
 <span id="identity-of-cached-files"></span><h3>Identity of cached files<a class="headerlink" href="#cache-identity" title="Link to this heading">#</a></h3>
@@ -270,10 +274,11 @@ language.</p></td>
 <code class="docutils literal notranslate"><span class="pre">.birdnet_source</span></code> holds this release’s URL; for 2.4 <code class="docutils literal notranslate"><span class="pre">pb</span></code> also every language
 in <code class="docutils literal notranslate"><span class="pre">labels/</span></code>, for Perch v2 <code class="docutils literal notranslate"><span class="pre">assets/labels.csv</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p>3.0 <code class="docutils literal notranslate"><span class="pre">tf</span></code>, <code class="docutils literal notranslate"><span class="pre">onnx</span></code> and <code class="docutils literal notranslate"><span class="pre">pt</span></code> model files</p></td>
+<tr class="row-even"><td><p>3.0 and geo 4.0 <code class="docutils literal notranslate"><span class="pre">tf</span></code>, <code class="docutils literal notranslate"><span class="pre">onnx</span></code> and <code class="docutils literal notranslate"><span class="pre">pt</span></code> model files</p></td>
 <td><p>The file with this release’s tag has the declared byte size.</p></td>
 </tr>
-<tr class="row-odd"><td><p>3.0 <code class="docutils literal notranslate"><span class="pre">labels_raw-&lt;tag&gt;</span></code> files and the taxonomy, 3.0 <code class="docutils literal notranslate"><span class="pre">labels</span></code> folders</p></td>
+<tr class="row-odd"><td><p>3.0 and geo 4.0 <code class="docutils literal notranslate"><span class="pre">labels_raw-&lt;tag&gt;</span></code> files and taxonomies, their <code class="docutils literal notranslate"><span class="pre">labels</span></code>
+folders</p></td>
 <td><p>The label manifest matches (<a class="reference internal" href="#the-label-manifest">The label manifest</a>).</p></td>
 </tr>
 </tbody>
@@ -281,7 +286,8 @@ in <code class="docutils literal notranslate"><span class="pre">labels/</span></
 <ul class="simple">
 <li><p>A load that finds every file current uses no network and takes no lock, so a
 read-only cache works if every file can be read (<a class="reference internal" href="#file-modes">File modes</a>).</p></li>
-<li><p>A 3.0 model file is hashed once, after the download; later loads compare its size.</p></li>
+<li><p>A 3.0 or geo 4.0 model file is hashed once, after the download; later loads compare
+its size.</p></li>
 <li><p>Where a name carries no tag (2.4, geo 3.0 <code class="docutils literal notranslate"><span class="pre">pb</span></code>, Perch v2), two birdnet releases that
 download different files replace each other’s copy at every load.</p></li>
 <li><p>A 3.0 file that an earlier release cached under an untagged name is renamed to the
@@ -298,9 +304,9 @@ and cached under names that carry it.</p>
 <section id="file-modes">
 <span id="cache-file-modes"></span><h3>File modes<a class="headerlink" href="#file-modes" title="Link to this heading">#</a></h3>
 <p>On Linux and macOS, files that birdnet writes through a temporary file get mode
-<code class="docutils literal notranslate"><span class="pre">0600</span></code>: the 3.0 <code class="docutils literal notranslate"><span class="pre">tf</span></code>, <code class="docutils literal notranslate"><span class="pre">onnx</span></code> and <code class="docutils literal notranslate"><span class="pre">pt</span></code> model files, the <code class="docutils literal notranslate"><span class="pre">labels_raw-&lt;tag&gt;</span></code>
-files, the taxonomy and the generated labels. Unpacked zips and all folders follow the
-umask. A 3.0 model in a cache that one user filled therefore fails for another user with
+<code class="docutils literal notranslate"><span class="pre">0600</span></code>: the 3.0 and geo 4.0 <code class="docutils literal notranslate"><span class="pre">tf</span></code>, <code class="docutils literal notranslate"><span class="pre">onnx</span></code> and <code class="docutils literal notranslate"><span class="pre">pt</span></code> model files, the
+<code class="docutils literal notranslate"><span class="pre">labels_raw-&lt;tag&gt;</span></code> files, the geo 3.0 taxonomy and the generated labels. Unpacked
+zips, the geo 4.0 taxonomy, which is taken from a zip, and all folders follow the umask. A 3.0 model in a cache that one user filled therefore fails for another user with
 <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#PermissionError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">PermissionError</span></code></a> until the files are made readable (<a class="reference internal" href="../deployment/model-cache.html#model-cache-share"><span class="std std-ref">Share a cache between machines and accounts</span></a>).</p>
 </section>
 </section>
@@ -380,6 +386,52 @@ checked against its digest.</p>
 </tbody>
 </table>
 </section>
+<section id="geo-4-0">
+<span id="cache-inventory-geo-4-0"></span><h3>Geo 4.0<a class="headerlink" href="#geo-4-0" title="Link to this heading">#</a></h3>
+<p>The model comes from the geomodel repository on <code class="docutils literal notranslate"><span class="pre">github.com</span></code> into
+<code class="docutils literal notranslate"><span class="pre">geo-models/v4.0/</span></code>, every file checked against its digest. The taxonomy comes from the
+birdnet-taxonomy repository as a zip, of which birdnet keeps the CSV, checked against
+its digest; the zip is not kept, so its size is not pinned.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>File</p></th>
+<th class="head"><p>Bytes</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">labels_raw-&lt;tag&gt;.txt</span></code></p></td>
+<td><p>851,671</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">taxonomy-v4/&lt;tag&gt;/</span></code> in the app data folder, the CSV</p></td>
+<td><p>16,287,326</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tf/model-fp32-&lt;tag&gt;.tflite</span></code></p></td>
+<td><p>37,586,128</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tf/model-fp16-&lt;tag&gt;.tflite</span></code></p></td>
+<td><p>18,885,188</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">onnx/model-fp32-&lt;tag&gt;.onnx</span></code></p></td>
+<td><p>37,515,540</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">onnx/model-fp16-&lt;tag&gt;.onnx</span></code></p></td>
+<td><p>18,997,413</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">onnx/model-int8-&lt;tag&gt;.onnx</span></code></p></td>
+<td><p>9,891,358</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pt/model-fp32-&lt;tag&gt;.pt</span></code></p></td>
+<td><p>37,470,453</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pb/model-fp32-&lt;tag&gt;/</span></code>, a zip</p></td>
+<td><p>35,628,452</p></td>
+</tr>
+</tbody>
+</table>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in the development version</span> The geo 4.0 model.</p>
+</div>
+</section>
 <section id="birdnet-2-4">
 <span id="cache-inventory-2-4"></span><h3>BirdNET 2.4<a class="headerlink" href="#birdnet-2-4" title="Link to this heading">#</a></h3>
 <p>Zips from <code class="docutils literal notranslate"><span class="pre">zenodo.org</span></code> with the model and its labels, into <code class="docutils literal notranslate"><span class="pre">acoustic-models/v2.4/</span></code>
@@ -438,10 +490,10 @@ and <code class="docutils literal notranslate"><span class="pre">geo-models/v2.4
 <ul class="simple">
 <li><p>acoustic 3.0 <code class="docutils literal notranslate"><span class="pre">tf</span></code>, <code class="docutils literal notranslate"><span class="pre">onnx</span></code> and <code class="docutils literal notranslate"><span class="pre">pt</span></code>: the label file, then the model file;</p></li>
 <li><p>acoustic 3.0 <code class="docutils literal notranslate"><span class="pre">pb</span></code>: the zip, then the label file;</p></li>
-<li><p>geo 3.0: the label file, the taxonomy, then the model file or zip;</p></li>
+<li><p>geo 3.0 and 4.0: the label file, the taxonomy, then the model file or zip;</p></li>
 <li><p>2.4 and Perch v2: one zip.</p></li>
 </ul>
-<p>Another backend of a 3.0 model reuses the label file and the taxonomy. The hosts,
+<p>Another backend of a 3.0 or geo 4.0 model reuses the label file and the taxonomy. The hosts,
 from which redirects can lead to others:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">github.com</span></code></p></li>
@@ -548,10 +600,12 @@ process ID to the file <code class="docutils literal notranslate"><span class="p
 <td><p>a zip is downloaded; one lock covers the three acoustic 2.4 <code class="docutils literal notranslate"><span class="pre">tf</span></code> precisions,
 one both Perch v2 zips</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">.labels_setup.lock</span></code>, <code class="docutils literal notranslate"><span class="pre">.geo_model_v3_0_setup.lock</span></code></p></td>
-<td><p>the 3.0 label file is downloaded and labels are generated</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">.labels_setup.lock</span></code>, <code class="docutils literal notranslate"><span class="pre">.geo_model_v3_0_setup.lock</span></code>,
+<code class="docutils literal notranslate"><span class="pre">.geo_model_v4_0_setup.lock</span></code></p></td>
+<td><p>the label file and, for a geo model, the taxonomy are downloaded and labels are
+generated</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">.taxonomy_v3_0.lock</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">.taxonomy_v3_0.lock</span></code>, <code class="docutils literal notranslate"><span class="pre">.taxonomy_v4_0.lock</span></code></p></td>
 <td><p>the taxonomy is downloaded</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">coreml-v1/.prepare.lock</span></code></p></td>
@@ -559,11 +613,12 @@ one both Perch v2 zips</p></td>
 </tr>
 </tbody>
 </table>
-<p>The 3.0 <code class="docutils literal notranslate"><span class="pre">tf</span></code>, <code class="docutils literal notranslate"><span class="pre">onnx</span></code> and <code class="docutils literal notranslate"><span class="pre">pt</span></code> model files take no lock: processes that start
-together on an empty cache download a copy each.</p>
+<p>The 3.0 and geo 4.0 <code class="docutils literal notranslate"><span class="pre">tf</span></code>, <code class="docutils literal notranslate"><span class="pre">onnx</span></code> and <code class="docutils literal notranslate"><span class="pre">pt</span></code> model files take no lock: processes that
+start together on an empty cache download a copy each.</p>
 <p>A waiter gives up with <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TimeoutError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">TimeoutError</span></code></a> when the <code class="docutils literal notranslate"><span class="pre">heartbeat</span></code> file that the holder
-of a zip lock touches every 30 s has not changed for 300 s, and 300 s after it began to
-wait on a label or taxonomy lock, which has no heartbeat. It takes a lock over at once
+of a zip, label setup or <code class="docutils literal notranslate"><span class="pre">.taxonomy_v4_0.lock</span></code> lock touches every 30 s has not
+changed for 300 s, and 300 s after it began to wait on <code class="docutils literal notranslate"><span class="pre">.taxonomy_v3_0.lock</span></code>, which
+has no heartbeat. It takes a lock over at once
 when no process with the ID in <code class="docutils literal notranslate"><span class="pre">owner</span></code> runs on its machine, once the folder is
 30 s old when <code class="docutils literal notranslate"><span class="pre">owner</span></code>
 holds no readable ID, and the CoreML lock once its heartbeat, touched every
@@ -575,9 +630,10 @@ share, two machines can download the same zip at once (<a class="reference inter
 <section id="label-files">
 <span id="cache-labels"></span><h2>Label files<a class="headerlink" href="#label-files" title="Link to this heading">#</a></h2>
 <p>The 2.4 models and Perch v2 bring their labels in their zip. For each backend of a 3.0
-model, birdnet generates one <code class="docutils literal notranslate"><span class="pre">&lt;lang&gt;.txt</span></code> per language in
+model and of the geo 4.0 model, birdnet generates one <code class="docutils literal notranslate"><span class="pre">&lt;lang&gt;.txt</span></code> per language in
 <a class="reference internal" href="api/constants.html#birdnet.VALID_MODEL_LANGUAGES_V3_0" title="birdnet.VALID_MODEL_LANGUAGES_V3_0"><code class="xref py py-data docutils literal notranslate"><span class="pre">VALID_MODEL_LANGUAGES_V3_0</span></code></a>: the acoustic model’s from its label file,
-the geo model’s by joining its label file with the taxonomy on the species code. A file
+the geo 3.0 model’s by joining its label file with its taxonomy on the species code, the
+geo 4.0 model’s by joining it with its taxonomy on the BirdNET id. A file
 has one line per class in output order, UTF-8, with a line feed after every line but the
 last. <a class="reference internal" href="../guides/species-lists.html#species-lists-fallbacks"><span class="std std-ref">Check how complete a language is</span></a> says which name a language falls back to.</p>
 <section id="the-label-manifest">
@@ -595,7 +651,8 @@ loaded last.</p>
 </section>
 <section id="label-check-at-every-load">
 <span id="cache-label-check"></span><h3>Label check at every load<a class="headerlink" href="#label-check-at-every-load" title="Link to this heading">#</a></h3>
-<p>Every load of an official model checks its label file (of <code class="docutils literal notranslate"><span class="pre">lang</span></code> for 2.4 and 3.0)
+<p>Every load of an official model checks its label file (of <code class="docutils literal notranslate"><span class="pre">lang</span></code> for 2.4, 3.0 and
+4.0)
 and raises <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">RuntimeError</span></code></a> when it has not one line per class, or when the Perch v2
 file, <code class="docutils literal notranslate"><span class="pre">assets/labels.csv</span></code>, does not start with the header <code class="docutils literal notranslate"><span class="pre">inat2024_fsd50k</span></code>. A
 repeated line is replaced from <code class="docutils literal notranslate"><span class="pre">en_us.txt</span></code> where the English file names another
@@ -628,10 +685,10 @@ a loaded model opens its files only when an analysis starts.</p>
 <td><p>Nothing for this release. An installed release that still uses them downloads
 them again.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">labels/</span></code> of a 3.0 model</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">labels/</span></code> of a 3.0 or geo 4.0 model</p></td>
 <td><p>Generated again, without a download while its inputs are cached.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">labels_raw-&lt;tag&gt;.*</span></code> or <code class="docutils literal notranslate"><span class="pre">taxonomy-v3/</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">labels_raw-&lt;tag&gt;.*</span></code>, <code class="docutils literal notranslate"><span class="pre">taxonomy-v3/</span></code> or <code class="docutils literal notranslate"><span class="pre">taxonomy-v4/</span></code></p></td>
 <td><p>Downloaded again, and the labels generated again.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">labels/</span></code> of a 2.4 model</p></td>
@@ -668,6 +725,7 @@ them again.</p></td>
 </li>
 <li><a class="reference internal" href="#download-inventory">Download inventory</a><ul>
 <li><a class="reference internal" href="#birdnet-3-0">BirdNET 3.0</a></li>
+<li><a class="reference internal" href="#geo-4-0">Geo 4.0</a></li>
 <li><a class="reference internal" href="#birdnet-2-4">BirdNET 2.4</a></li>
 <li><a class="reference internal" href="#perch-v2">Perch v2</a></li>
 <li><a class="reference internal" href="#order-and-hosts">Order and hosts</a></li>

@@ -285,6 +285,30 @@ never <code class="docutils literal notranslate"><span class="pre">3.0</span></c
 <td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code>, <code class="docutils literal notranslate"><span class="pre">fp16</span></code></span></p></td>
 <td><p><a class="reference internal" href="geo.html#birdnet.GeoModelV3_0" title="birdnet.GeoModelV3_0"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoModelV3_0</span></code></a></p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">geo</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tf</span></code></p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code>, <code class="docutils literal notranslate"><span class="pre">fp16</span></code></span></p></td>
+<td><p><a class="reference internal" href="geo.html#birdnet.GeoModelV4_0" title="birdnet.GeoModelV4_0"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoModelV4_0</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">geo</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pb</span></code></p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code></span></p></td>
+<td><p><a class="reference internal" href="geo.html#birdnet.GeoModelV4_0" title="birdnet.GeoModelV4_0"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoModelV4_0</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">geo</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pt</span></code></p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code></span></p></td>
+<td><p><a class="reference internal" href="geo.html#birdnet.GeoModelV4_0" title="birdnet.GeoModelV4_0"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoModelV4_0</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">geo</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">onnx</span></code></p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code>, <code class="docutils literal notranslate"><span class="pre">fp16</span></code>, <code class="docutils literal notranslate"><span class="pre">int8</span></code></span></p></td>
+<td><p><a class="reference internal" href="geo.html#birdnet.GeoModelV4_0" title="birdnet.GeoModelV4_0"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoModelV4_0</span></code></a></p></td>
+</tr>
 </tbody>
 </table>
 <p>The source annotates <code class="docutils literal notranslate"><span class="pre">load</span></code> with a broader return type; a type checker reads the stub
@@ -305,7 +329,7 @@ arguments (<a class="reference internal" href="../../apps/typing.html#typing-loa
 <dd><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">model_kwargs</span></span></em>,</dd>
 </dl>
 
-<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/model_loader.py#L733-L821"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.load" title="Link to this definition">#</a></dt>
+<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/model_loader.py#L760-L850"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.load" title="Link to this definition">#</a></dt>
 <dd><p>Load an official BirdNET model, downloading it on first use.</p>
 <p>Checks the arguments and that the runtime the backend needs is installed,
 downloads the files that are missing from the model cache, reads the species
@@ -325,7 +349,8 @@ the support matrix in the documentation. Perch v2 is loaded with
 <li><p><span class="bn-field-name"><strong>model_type</strong></span> <span class="bn-field-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a></span> <span class="bn-field-desc"><code class="docutils literal notranslate"><span class="pre">&quot;acoustic&quot;</span></code> for a model that identifies species in audio,
 <code class="docutils literal notranslate"><span class="pre">&quot;geo&quot;</span></code> for a model that predicts the species expected at a location and
 week.</span></p></li>
-<li><p><span class="bn-field-name"><strong>version</strong></span> <span class="bn-field-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a></span> <span class="bn-field-desc">The model release, <code class="docutils literal notranslate"><span class="pre">&quot;2.4&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;3.0&quot;</span></code>, as a string.</span></p></li>
+<li><p><span class="bn-field-name"><strong>version</strong></span> <span class="bn-field-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a></span> <span class="bn-field-desc">The model release as a string: <code class="docutils literal notranslate"><span class="pre">&quot;2.4&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;3.0&quot;</span></code>, and for a
+geo model also <code class="docutils literal notranslate"><span class="pre">&quot;4.0&quot;</span></code>.</span></p></li>
 <li><p><span class="bn-field-name"><strong>backend</strong></span> <span class="bn-field-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a></span> <span class="bn-field-desc">The format of the model file and the runtime that runs it:
 <code class="docutils literal notranslate"><span class="pre">&quot;tf&quot;</span></code> (TFLite, see <code class="docutils literal notranslate"><span class="pre">library</span></code>), <code class="docutils literal notranslate"><span class="pre">&quot;pb&quot;</span></code> (TensorFlow SavedModel),
 <code class="docutils literal notranslate"><span class="pre">&quot;pt&quot;</span></code> (PyTorch) or <code class="docutils literal notranslate"><span class="pre">&quot;onnx&quot;</span></code> (ONNX Runtime). The 2.4 models come as
@@ -336,7 +361,8 @@ file and a download of its own.</span></p></li>
 <li><p><span class="bn-field-name"><strong>lang</strong></span> <span class="bn-field-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a></span> <span class="bn-field-desc">The language of the species names in the model’s <code class="docutils literal notranslate"><span class="pre">species_list</span></code>, as
 a code such as <code class="docutils literal notranslate"><span class="pre">&quot;en_us&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;de&quot;</span></code>. The codes differ between the
 versions: <a class="reference internal" href="constants.html#birdnet.VALID_MODEL_LANGUAGES_V2_4" title="birdnet.VALID_MODEL_LANGUAGES_V2_4"><code class="xref py py-data docutils literal notranslate"><span class="bn-wrap"><span class="pre">birdnet.VALID_MODEL_LANGUAGES_V2_4</span></span></code></a> and
-<a class="reference internal" href="constants.html#birdnet.VALID_MODEL_LANGUAGES_V3_0" title="birdnet.VALID_MODEL_LANGUAGES_V3_0"><code class="xref py py-data docutils literal notranslate"><span class="bn-wrap"><span class="pre">birdnet.VALID_MODEL_LANGUAGES_V3_0</span></span></code></a> list them.</span></p></li>
+<a class="reference internal" href="constants.html#birdnet.VALID_MODEL_LANGUAGES_V3_0" title="birdnet.VALID_MODEL_LANGUAGES_V3_0"><code class="xref py py-data docutils literal notranslate"><span class="bn-wrap"><span class="pre">birdnet.VALID_MODEL_LANGUAGES_V3_0</span></span></code></a> list them, and the geo 4.0
+model takes those of 3.0.</span></p></li>
 <li><p><span class="bn-field-name"><strong>**model_kwargs</strong></span> <span class="bn-field-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><em>object</em></a></span> <span class="bn-field-desc">Only <code class="docutils literal notranslate"><span class="pre">library</span></code>, and only with <code class="docutils literal notranslate"><span class="pre">backend=&quot;tf&quot;</span></code>: the
 interpreter that runs the TFLite file, <code class="docutils literal notranslate"><span class="pre">&quot;tflite&quot;</span></code> (the default, part of
 TensorFlow) or <code class="docutils literal notranslate"><span class="pre">&quot;litert&quot;</span></code> (the <code class="docutils literal notranslate"><span class="pre">ai-edge-litert</span></code> package, which needs no
@@ -345,8 +371,7 @@ TensorFlow). The geo 3.0 model runs on <code class="docutils literal notranslate
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><span class="bn-field-type"><a class="reference internal" href="acoustic-model-v2-4.html#birdnet.AcousticModelV2_4" title="birdnet.AcousticModelV2_4"><em>AcousticModelV2_4</em></a> | <a class="reference internal" href="acoustic-model-v3-0.html#birdnet.AcousticModelV3_0" title="birdnet.AcousticModelV3_0"><em>AcousticModelV3_0</em></a> | <a class="reference internal" href="geo.html#birdnet.GeoModelV2_4" title="birdnet.GeoModelV2_4"><em>GeoModelV2_4</em></a> | <a class="reference internal" href="geo.html#birdnet.GeoModelV3_0" title="birdnet.GeoModelV3_0"><em>GeoModelV3_0</em></a></span> <span class="bn-field-desc">The
-model of <code class="docutils literal notranslate"><span class="pre">model_type</span></code> and <code class="docutils literal notranslate"><span class="pre">version</span></code>.</span></p>
+<dd class="field-even"><p><span class="bn-field-type"><a class="reference internal" href="acoustic-model-v2-4.html#birdnet.AcousticModelV2_4" title="birdnet.AcousticModelV2_4"><em>AcousticModelV2_4</em></a> | <a class="reference internal" href="acoustic-model-v3-0.html#birdnet.AcousticModelV3_0" title="birdnet.AcousticModelV3_0"><em>AcousticModelV3_0</em></a> | <a class="reference internal" href="geo.html#birdnet.GeoModelV2_4" title="birdnet.GeoModelV2_4"><em>GeoModelV2_4</em></a> | <a class="reference internal" href="geo.html#birdnet.GeoModelV3_0" title="birdnet.GeoModelV3_0"><em>GeoModelV3_0</em></a> | <a class="reference internal" href="geo.html#birdnet.GeoModelV4_0" title="birdnet.GeoModelV4_0"><em>GeoModelV4_0</em></a></span> <span class="bn-field-desc">The model of <code class="docutils literal notranslate"><span class="pre">model_type</span></code> and <code class="docutils literal notranslate"><span class="pre">version</span></code>.</span></p>
 </dd>
 <dt class="field-odd">Raises<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -477,6 +502,30 @@ keyword arguments differ between these combinations
 <td><p>–</p></td>
 <td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code>, <code class="docutils literal notranslate"><span class="pre">fp16</span></code></span></p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">geo</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tf</span></code></p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">library</span></code></span></p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code>, <code class="docutils literal notranslate"><span class="pre">fp16</span></code></span></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">geo</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pb</span></code></p></td>
+<td><p>–</p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code></span></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">geo</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pt</span></code></p></td>
+<td><p>–</p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code></span></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">geo</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">onnx</span></code></p></td>
+<td><p>–</p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code>, <code class="docutils literal notranslate"><span class="pre">fp16</span></code>, <code class="docutils literal notranslate"><span class="pre">int8</span></code></span></p></td>
+</tr>
 </tbody>
 </table>
 <dl class="py function">
@@ -496,7 +545,7 @@ keyword arguments differ between these combinations
 <dd><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">model_kwargs</span></span></em>,</dd>
 </dl>
 
-<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/model_loader.py#L1141-L1292"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.load_custom" title="Link to this definition">#</a></dt>
+<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/model_loader.py#L1203-L1355"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.load_custom" title="Link to this definition">#</a></dt>
 <dd><p>Load a model from your own files, such as a custom classifier.</p>
 <p>The model and its labels come from <code class="docutils literal notranslate"><span class="pre">model</span></code> and <code class="docutils literal notranslate"><span class="pre">species_list</span></code>, for example
 a classifier trained with BirdNET-Analyzer; nothing is downloaded.</p>
@@ -520,7 +569,8 @@ started the way birdnet starts its worker processes.</p>
 <li><p><span class="bn-field-name"><strong>model_type</strong></span> <span class="bn-field-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a></span> <span class="bn-field-desc"><code class="docutils literal notranslate"><span class="pre">&quot;acoustic&quot;</span></code> for a model that identifies species in audio,
 <code class="docutils literal notranslate"><span class="pre">&quot;geo&quot;</span></code> for a model that predicts the species expected at a location and
 week.</span></p></li>
-<li><p><span class="bn-field-name"><strong>version</strong></span> <span class="bn-field-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a></span> <span class="bn-field-desc">The official release the model is built on, <code class="docutils literal notranslate"><span class="pre">&quot;2.4&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;3.0&quot;</span></code>.
+<li><p><span class="bn-field-name"><strong>version</strong></span> <span class="bn-field-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a></span> <span class="bn-field-desc">The official release the model is built on, <code class="docutils literal notranslate"><span class="pre">&quot;2.4&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;3.0&quot;</span></code>,
+and for a geo model also <code class="docutils literal notranslate"><span class="pre">&quot;4.0&quot;</span></code>.
 For an acoustic model with <code class="docutils literal notranslate"><span class="pre">backend=&quot;tf&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> reads it from the
 file, which is then inspected as by <a class="reference internal" href="#birdnet.inspect_custom_tflite" title="birdnet.inspect_custom_tflite"><code class="xref py py-func docutils literal notranslate"><span class="bn-wrap"><span class="pre">birdnet.inspect_custom_tflite()</span></span></code></a>
 even with <code class="docutils literal notranslate"><span class="pre">check_validity=False</span></code>.</span></p></li>
@@ -574,9 +624,8 @@ without effect: the layout of the classifier is read from the file.</span></p></
 </ul>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="bn-field-type"><a class="reference internal" href="acoustic-model-v2-4.html#birdnet.AcousticModelV2_4" title="birdnet.AcousticModelV2_4"><em>AcousticModelV2_4</em></a> | <a class="reference internal" href="acoustic-model-v3-0.html#birdnet.AcousticModelV3_0" title="birdnet.AcousticModelV3_0"><em>AcousticModelV3_0</em></a> | <a class="reference internal" href="geo.html#birdnet.GeoModelV2_4" title="birdnet.GeoModelV2_4"><em>GeoModelV2_4</em></a> | <a class="reference internal" href="geo.html#birdnet.GeoModelV3_0" title="birdnet.GeoModelV3_0"><em>GeoModelV3_0</em></a></span> <span class="bn-field-desc">The
-model of <code class="docutils literal notranslate"><span class="pre">model_type</span></code> and of the version given or read from the file, with
-<code class="docutils literal notranslate"><span class="pre">is_custom_model</span></code> set to <code class="docutils literal notranslate"><span class="pre">True</span></code>.</span></p>
+<dd class="field-odd"><p><span class="bn-field-type"><a class="reference internal" href="acoustic-model-v2-4.html#birdnet.AcousticModelV2_4" title="birdnet.AcousticModelV2_4"><em>AcousticModelV2_4</em></a> | <a class="reference internal" href="acoustic-model-v3-0.html#birdnet.AcousticModelV3_0" title="birdnet.AcousticModelV3_0"><em>AcousticModelV3_0</em></a> | <a class="reference internal" href="geo.html#birdnet.GeoModelV2_4" title="birdnet.GeoModelV2_4"><em>GeoModelV2_4</em></a> | <a class="reference internal" href="geo.html#birdnet.GeoModelV3_0" title="birdnet.GeoModelV3_0"><em>GeoModelV3_0</em></a> | <a class="reference internal" href="geo.html#birdnet.GeoModelV4_0" title="birdnet.GeoModelV4_0"><em>GeoModelV4_0</em></a></span> <span class="bn-field-desc">The model of <code class="docutils literal notranslate"><span class="pre">model_type</span></code> and of the version given or read from the file,
+with <code class="docutils literal notranslate"><span class="pre">is_custom_model</span></code> set to <code class="docutils literal notranslate"><span class="pre">True</span></code>.</span></p>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
@@ -620,7 +669,7 @@ model of <code class="docutils literal notranslate"><span class="pre">model_type
 <p>Perch v2 has a loader of its own, without <code class="docutils literal notranslate"><span class="pre">lang</span></code> (<a class="reference internal" href="../../guides/perch.html"><span class="doc">Perch v2</span></a>).</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="birdnet.load_perch_v2">
-<span class="sig-name descname"><span class="pre">load_perch_v2</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'CPU'</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/model_loader.py#L654-L730"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.load_perch_v2" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">load_perch_v2</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'CPU'</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/model_loader.py#L681-L757"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.load_perch_v2" title="Link to this definition">#</a></dt>
 <dd><p>Load Google’s Perch v2 model, downloading it on first use.</p>
 <p>Perch v2 is a TensorFlow SavedModel: it needs TensorFlow 2.20 or newer, which
 this function imports into the calling process to read its version, and it
@@ -680,7 +729,7 @@ many lines its labels file must have. <code class="docutils literal notranslate"
 <code class="docutils literal notranslate"><span class="pre">version=&quot;auto&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">check_validity</span></code>.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="birdnet.inspect_custom_tflite">
-<span class="sig-name descname"><span class="pre">inspect_custom_tflite</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">library</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'tflite'</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/model_loader.py#L1030-L1081"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.inspect_custom_tflite" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">inspect_custom_tflite</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">library</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'tflite'</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/model_loader.py#L1092-L1143"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.inspect_custom_tflite" title="Link to this definition">#</a></dt>
 <dd><p>Describe a custom TFLite classifier exported by BirdNET-Analyzer.</p>
 <p>Reports the BirdNET version the classifier was trained on, whether it replaces
 the official classes or appends to them, its number of output classes, whether

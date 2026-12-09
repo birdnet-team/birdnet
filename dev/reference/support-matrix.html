@@ -276,6 +276,38 @@ call outside them raises before anything is downloaded (<a class="reference inte
 <td><p>ONNX Runtime</p></td>
 <td><p><a class="reference internal" href="api/geo.html#birdnet.GeoModelV3_0" title="birdnet.GeoModelV3_0"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoModelV3_0</span></code></a></p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">geo</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tf</span></code></p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code>, <code class="docutils literal notranslate"><span class="pre">fp16</span></code></span></p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">tflite</span></code>, <code class="docutils literal notranslate"><span class="pre">litert</span></code></span></p></td>
+<td><p>TensorFlow or LiteRT</p></td>
+<td><p><a class="reference internal" href="api/geo.html#birdnet.GeoModelV4_0" title="birdnet.GeoModelV4_0"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoModelV4_0</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">geo</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pb</span></code></p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code></span></p></td>
+<td><p>–</p></td>
+<td><p>TensorFlow</p></td>
+<td><p><a class="reference internal" href="api/geo.html#birdnet.GeoModelV4_0" title="birdnet.GeoModelV4_0"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoModelV4_0</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">geo</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pt</span></code></p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code></span></p></td>
+<td><p>–</p></td>
+<td><p>PyTorch</p></td>
+<td><p><a class="reference internal" href="api/geo.html#birdnet.GeoModelV4_0" title="birdnet.GeoModelV4_0"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoModelV4_0</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">geo</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">onnx</span></code></p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code>, <code class="docutils literal notranslate"><span class="pre">fp16</span></code>, <code class="docutils literal notranslate"><span class="pre">int8</span></code></span></p></td>
+<td><p>–</p></td>
+<td><p>ONNX Runtime</p></td>
+<td><p><a class="reference internal" href="api/geo.html#birdnet.GeoModelV4_0" title="birdnet.GeoModelV4_0"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoModelV4_0</span></code></a></p></td>
+</tr>
 </tbody>
 </table>
 <p>Any other combination raises <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a>, and so does a runtime that is not
@@ -284,11 +316,12 @@ installed (<a class="reference internal" href="../get-started/installation.html#
 <span id="support-matrix-platforms"></span><h3>Platforms and versions<a class="headerlink" href="#platforms-and-versions" title="Link to this heading">#</a></h3>
 <p>A runtime runs only where it has wheels (<a class="reference internal" href="../get-started/installation.html#installation-runtimes"><span class="std std-ref">Runtimes per platform and Python version</span></a>):</p>
 <ul class="simple">
-<li><p><strong>Python 3.15</strong>: only the <code class="docutils literal notranslate"><span class="pre">pt</span></code> backend runs (<code class="docutils literal notranslate"><span class="pre">birdnet[pt]</span></code>), with the 3.0 models
-and custom <code class="docutils literal notranslate"><span class="pre">pt</span></code> models; not on an Intel Mac.</p></li>
+<li><p><strong>Python 3.15</strong>: only the <code class="docutils literal notranslate"><span class="pre">pt</span></code> backend runs (<code class="docutils literal notranslate"><span class="pre">birdnet[pt]</span></code>), with the 3.0 models,
+the geo 4.0 model and custom <code class="docutils literal notranslate"><span class="pre">pt</span></code> models; not on an Intel Mac.</p></li>
 <li><p><strong>Intel Mac</strong>: no LiteRT. ONNX Runtime runs on Python 3.11 to 3.13, TensorFlow 2.16
-and PyTorch on 3.11 and 3.12 only, so from Python 3.14 on nothing runs. Perch v2 does
-not run at all (<a class="reference internal" href="#perch-v2">Perch v2</a>).</p></li>
+and PyTorch on 3.11 and 3.12 only, so from Python 3.14 on nothing runs. TensorFlow
+2.16 cannot run the <code class="docutils literal notranslate"><span class="pre">pb</span></code> files of the acoustic 3.0 and geo 4.0 models. Perch v2
+does not run at all (<a class="reference internal" href="#perch-v2">Perch v2</a>).</p></li>
 <li><p><strong>TensorFlow</strong>: the geo 3.0 model on <code class="docutils literal notranslate"><span class="pre">tf</span></code> needs 2.18 or 2.19
 (<a class="reference internal" href="#support-matrix-geo-3-0-tf"><span class="std std-ref">Geo 3.0 on the <code class="docutils literal notranslate"><span class="pre">tf</span></code> backend</span></a>) and Perch v2 2.20 or newer, so one environment
 cannot run both.</p></li>
@@ -408,6 +441,22 @@ created (<a class="reference internal" href="../help/troubleshooting.html#troubl
 <td><p><span class="bn-list">CPU, GPU</span></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">3.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">onnx</span></code></p></td>
+<td><p><span class="bn-list">CPU, GPU</span></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tf</span></code></p></td>
+<td><p><span class="bn-list">CPU</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pb</span></code></p></td>
+<td><p><span class="bn-list">CPU, GPU</span></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pt</span></code></p></td>
+<td><p><span class="bn-list">CPU, GPU</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">onnx</span></code></p></td>
 <td><p><span class="bn-list">CPU, GPU</span></p></td>
 </tr>
@@ -561,6 +610,34 @@ class that <a class="reference internal" href="api/loading.html#birdnet.load" ti
 <td><p>–</p></td>
 <td><p>ONNX Runtime</p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">geo</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tf</span></code></p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code>, <code class="docutils literal notranslate"><span class="pre">fp16</span></code></span></p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">library</span></code></span></p></td>
+<td><p>TensorFlow or LiteRT</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">geo</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pb</span></code></p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code></span></p></td>
+<td><p>–</p></td>
+<td><p>TensorFlow</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">geo</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pt</span></code></p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code></span></p></td>
+<td><p>–</p></td>
+<td><p>PyTorch</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">geo</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">onnx</span></code></p></td>
+<td><p><span class="bn-list"><code class="docutils literal notranslate"><span class="pre">fp32</span></code>, <code class="docutils literal notranslate"><span class="pre">fp16</span></code>, <code class="docutils literal notranslate"><span class="pre">int8</span></code></span></p></td>
+<td><p>–</p></td>
+<td><p>ONNX Runtime</p></td>
+</tr>
 </tbody>
 </table>
 <p>A keyword argument outside the Extra arguments column raises <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a>.</p>
@@ -679,9 +756,29 @@ embeddings and fixes its input to 3 s.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">onnx</span></code></p></td>
 <td><p><span class="bn-list">CPU, GPU</span></p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tf</span></code></p></td>
+<td><p><span class="bn-list">CPU</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pb</span></code></p></td>
+<td><p><span class="bn-list">CPU, GPU</span></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pt</span></code></p></td>
+<td><p><span class="bn-list">CPU, GPU</span></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">4.0</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">onnx</span></code></p></td>
+<td><p><span class="bn-list">CPU, GPU</span></p></td>
+</tr>
 </tbody>
 </table>
-<p>A custom geo 3.0 <code class="docutils literal notranslate"><span class="pre">pt</span></code> model must return logits: the backend applies the sigmoid.</p>
+<p>A custom geo 3.0 <code class="docutils literal notranslate"><span class="pre">pt</span></code> model must return logits: the backend applies the sigmoid. A
+custom geo 4.0 <code class="docutils literal notranslate"><span class="pre">pt</span></code> model returns scores, as its official file does. For a whole year,
+a custom geo 4.0 model gets one row a call on <code class="docutils literal notranslate"><span class="pre">tf</span></code> and <code class="docutils literal notranslate"><span class="pre">pb</span></code>, as the official files
+need, and all 48 rows at once on <code class="docutils literal notranslate"><span class="pre">onnx</span></code> and <code class="docutils literal notranslate"><span class="pre">pt</span></code>, so a file for those two needs a
+batch dimension that is not fixed.</p>
 </section>
 </section>
 </section>

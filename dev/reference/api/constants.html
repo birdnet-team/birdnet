@@ -291,7 +291,8 @@ check against, so change a copy, not the list: after
 <dt class="sig sig-object py" id="birdnet.MODEL_TYPES">
 <span class="sig-name descname"><span class="pre">MODEL_TYPES</span></span><a class="headerlink" href="#birdnet.MODEL_TYPES" title="Link to this definition">#</a></dt>
 <dd><p>The type of <code class="docutils literal notranslate"><span class="pre">model_type</span></code>, and the return type of <code class="docutils literal notranslate"><span class="pre">get_model_type()</span></code> of
-<a class="reference internal" href="geo.html#birdnet.GeoModelV2_4" title="birdnet.GeoModelV2_4"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoModelV2_4</span></code></a> and <a class="reference internal" href="geo.html#birdnet.GeoModelV3_0" title="birdnet.GeoModelV3_0"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoModelV3_0</span></code></a>.</p>
+<a class="reference internal" href="geo.html#birdnet.GeoModelV2_4" title="birdnet.GeoModelV2_4"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoModelV2_4</span></code></a>, <a class="reference internal" href="geo.html#birdnet.GeoModelV3_0" title="birdnet.GeoModelV3_0"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoModelV3_0</span></code></a> and
+<a class="reference internal" href="geo.html#birdnet.GeoModelV4_0" title="birdnet.GeoModelV4_0"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoModelV4_0</span></code></a>.</p>
 <p>alias of <code class="docutils literal notranslate"><span class="pre">Literal['acoustic',</span> <span class="pre">'geo']</span></code></p>
 </dd></dl>
 
@@ -323,17 +324,21 @@ the type of <a class="reference internal" href="loading.html#birdnet.CustomTFLit
 <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> (<a class="reference internal" href="#values-without-an-exported-type">Values without an exported type</a>).</p>
 </dd></dl>
 
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in the development version</span> <code class="docutils literal notranslate"><span class="pre">&quot;4.0&quot;</span></code> is a geo model version.</p>
+</div>
 <dl class="py data">
 <dt class="sig sig-object py" id="birdnet.GEO_MODEL_VERSIONS">
 <span class="sig-name descname"><span class="pre">GEO_MODEL_VERSIONS</span></span><a class="headerlink" href="#birdnet.GEO_MODEL_VERSIONS" title="Link to this definition">#</a></dt>
 <dd><p>The type of <code class="docutils literal notranslate"><span class="pre">version</span></code> for a geo model, and the return type of <code class="docutils literal notranslate"><span class="pre">get_version()</span></code> of
-<a class="reference internal" href="geo.html#birdnet.GeoModelV2_4" title="birdnet.GeoModelV2_4"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoModelV2_4</span></code></a> and <a class="reference internal" href="geo.html#birdnet.GeoModelV3_0" title="birdnet.GeoModelV3_0"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoModelV3_0</span></code></a>.</p>
-<p>alias of <code class="docutils literal notranslate"><span class="pre">Literal['2.4',</span> <span class="pre">'3.0']</span></code></p>
+<a class="reference internal" href="geo.html#birdnet.GeoModelV2_4" title="birdnet.GeoModelV2_4"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoModelV2_4</span></code></a>, <a class="reference internal" href="geo.html#birdnet.GeoModelV3_0" title="birdnet.GeoModelV3_0"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoModelV3_0</span></code></a> and
+<a class="reference internal" href="geo.html#birdnet.GeoModelV4_0" title="birdnet.GeoModelV4_0"><code class="xref py py-class docutils literal notranslate"><span class="pre">GeoModelV4_0</span></code></a>.</p>
+<p>alias of <code class="docutils literal notranslate"><span class="pre">Literal['2.4',</span> <span class="pre">'3.0',</span> <span class="pre">'4.0']</span></code></p>
 </dd></dl>
 
 <dl class="py data">
 <dt class="sig sig-object py" id="birdnet.VALID_GEO_MODEL_VERSIONS">
-<span class="sig-name descname"><span class="pre">VALID_GEO_MODEL_VERSIONS</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['2.4',</span> <span class="pre">'3.0']</span></em><a class="headerlink" href="#birdnet.VALID_GEO_MODEL_VERSIONS" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">VALID_GEO_MODEL_VERSIONS</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['2.4',</span> <span class="pre">'3.0',</span> <span class="pre">'4.0']</span></em><a class="headerlink" href="#birdnet.VALID_GEO_MODEL_VERSIONS" title="Link to this definition">#</a></dt>
 <dd><p>The values of <a class="reference internal" href="#birdnet.GEO_MODEL_VERSIONS" title="birdnet.GEO_MODEL_VERSIONS"><code class="xref py py-data docutils literal notranslate"><span class="pre">GEO_MODEL_VERSIONS</span></code></a>.</p>
 </dd></dl>
 
@@ -381,7 +386,8 @@ that also offer <code class="docutils literal notranslate"><span class="pre">&qu
 </section>
 <section id="languages">
 <span id="constants-languages"></span><h2>Languages<a class="headerlink" href="#languages" title="Link to this heading">#</a></h2>
-<p>Each version has its own codes, which its acoustic and its geo model share.
+<p>Each version has its own codes, which its acoustic and its geo model share; the geo 4.0
+model takes those of 3.0.
 <a class="reference internal" href="../../guides/species-lists.html"><span class="doc">Species lists and languages</span></a> lists the languages and the rules for their labels.</p>
 <dl class="py data">
 <dt class="sig sig-object py" id="birdnet.MODEL_LANGUAGES_V2_4">

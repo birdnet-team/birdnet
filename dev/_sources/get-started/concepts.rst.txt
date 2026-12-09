@@ -25,6 +25,9 @@ Models and versions
    * - Perch v2
      - ``load_perch_v2()``
      - :class:`~birdnet.AcousticModelPerchV2`
+   * - Geo model 4.0
+     - ``load("geo", "4.0", backend)``
+     - :class:`~birdnet.GeoModelV4_0`
    * - Geo model 3.0
      - ``load("geo", "3.0", backend)``
      - :class:`~birdnet.GeoModelV3_0`
