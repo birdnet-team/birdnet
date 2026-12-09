@@ -1,0 +1,103 @@
+/* Figures of the documentation pages; colors come from the theme's variables. */
+
+/* basic.css pads every figure; on a phone that costs the drawing 16px of width. */
+.bn-fig {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.bn-fig svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+  font-family: var(--bn-font);
+}
+
+/* Drawn 632 units wide (340 narrow) so that 12px text stays 12px or more in the
+   narrowest columns: 650px at a 1280px screen, 343px on a 375px phone. */
+.bn-fig .bn-fig-wide {
+  max-width: 700px;
+}
+
+.bn-fig .bn-fig-narrow {
+  display: none;
+  max-width: 400px;
+}
+
+@media (max-width: 759.98px) {
+  .bn-fig .bn-fig-wide {
+    display: none;
+  }
+
+  .bn-fig .bn-fig-narrow {
+    display: block;
+  }
+}
+
+.bn-fig .bn-fig-you {
+  fill: var(--bn-blue-tint);
+}
+
+.bn-fig .bn-fig-proc {
+  fill: var(--bn-slate-100);
+}
+
+.bn-fig .bn-fig-box {
+  fill: var(--bn-slate-50);
+  stroke: var(--bn-slate-400);
+}
+
+.bn-fig .bn-fig-opt {
+  stroke-dasharray: 5 4;
+}
+
+.bn-fig .bn-fig-band {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--bn-blue);
+}
+
+.bn-fig .bn-fig-title {
+  font-size: 15px;
+  font-weight: 600;
+  fill: var(--bn-strong);
+}
+
+.bn-fig .bn-fig-name {
+  font-family: var(--bn-mono);
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--bn-strong);
+}
+
+.bn-fig .bn-fig-text {
+  font-size: 13px;
+  fill: var(--bn-text);
+}
+
+.bn-fig .bn-fig-code {
+  font-family: var(--bn-mono);
+  font-size: 12px;
+}
+
+.bn-fig .bn-fig-tag {
+  font-family: var(--bn-mono);
+  font-size: 12px;
+  fill: var(--bn-muted);
+}
+
+.bn-fig .bn-fig-label {
+  font-size: 12px;
+  fill: var(--bn-muted);
+}
+
+.bn-fig .bn-fig-line {
+  fill: none;
+  stroke: var(--bn-muted);
+  stroke-width: 1.5;
+}
+
+.bn-fig .bn-fig-head {
+  fill: var(--bn-muted);
+}
