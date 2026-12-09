@@ -64,7 +64,7 @@ Entering a session imports the model's runtime into your process, where it stays
 the block (:ref:`processes-your-process`, :ref:`environment-set`).
 :ref:`Species by location <geo-sessions>` shows sessions at work.
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    ``run`` outside the ``with`` block, and entering a session that is already open,
    raise :exc:`RuntimeError`.
 
@@ -89,7 +89,7 @@ A geo prediction checks in three steps, which a session reaches in
 Mac, ``model.predict(91, 0, device="GPU")`` with the ``onnx`` backend raises the error
 of the GPU, not the one of the latitude.
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    The ``tf`` backend refuses a device other than ``"CPU"`` in step 1, with a
    :exc:`ValueError`.
 
@@ -112,7 +112,7 @@ restrict an acoustic analysis.
    The results of one session share their read-only ``species_list`` and
    ``species_ids`` arrays.
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    ``to_csv`` encloses a label that holds a comma, a double quote or a line feed in
    double quotes.
 

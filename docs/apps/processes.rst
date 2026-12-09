@@ -32,7 +32,7 @@ results start no process.
    The checks of ``load_custom`` and ``inspect_custom_tflite`` run in a process of their
    own.
 
-.. versionadded:: next
+.. versionadded:: 1.7.0
    The CoreML start of a session on a Mac's GPU.
 
 .. _processes-main-guard:

@@ -70,7 +70,7 @@ loaded.
       From 0.01 to 100 (:ref:`segments-speed`).
 
    --show-stats : @after
-      .. versionchanged:: next
+      .. versionchanged:: 1.7.0
          The choices ``no`` and ``minimal`` are removed: with either, the run failed
          once the model had loaded.
 
@@ -201,7 +201,7 @@ without a traceback, after birdnet's summary, with :errmsg:`birdnet-benchmark: n
 segment was analyzed, most likely because no input could be read as audio, so no
 benchmark statistics were written.` The files of the run before stay in place.
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    Such a run ended with an :exc:`AssertionError` without a message.
 
 .. _cli-status-line:
@@ -262,7 +262,7 @@ sample; ``nan`` without a sample. The values come from
 When no worker finished a batch, the last line holds :errmsg:`W: no batch analyzed` in
 place of the fields from ``W-SPEED`` to ``BUSY``, and the command ends with exit code 1.
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    The text in place of the eight fields read ``W: loading model...``, although no model
    is loading then.
 
@@ -409,7 +409,7 @@ One object with eight sections; ``processing`` holds the values of the last stat
    * - ``output``
      - ``memory_size_MiB`` of the result, and ``n_unprocessable_inputs``
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    ``processing.memory_usage_max_MiB`` holds the highest sample, not the median of the
    last line, and ``software.start_method`` the method of the session, not the global
    method of the command's process. The ``output`` section is new.
@@ -424,7 +424,7 @@ like birdnet's block, but ``Wall time`` and ``Performance`` are on the tracker c
 ``Buffer``, ``Busy workers`` and the wait time are medians of the last line, and it has
 no start and end time, no size of the shared memory and no audio per second.
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    ``Program`` holds the highest sample; it held the median of the last line, although
    the line says ``(total max)``. ``Worker performance:`` starts a line of its own, and
    the file ends with a line break.

@@ -42,7 +42,7 @@ WSL2 (:ref:`gpus-install`). :bdg-warning:`experimental` On a Mac with Apple sili
 ``device="GPU"`` runs the official acoustic 3.0 model on ``onnx`` in ``fp32`` through
 CoreML (:doc:`/deployment/mac-gpu`). The ``tf`` backend runs on the CPU only.
 
-.. versionadded:: next
+.. versionadded:: 1.7.0
    ``device="GPU"`` on a Mac with Apple silicon.
 
 Running an analysis

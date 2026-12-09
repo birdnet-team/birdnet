@@ -142,7 +142,7 @@ narrow with :func:`isinstance` before you call a member of one variant. Test for
 v2 with :func:`isinstance` too: its version, ``"v2"``, is not in
 :data:`~birdnet.ACOUSTIC_MODEL_VERSIONS`.
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    ``predict``, ``predict_arrays``, ``encode`` and ``encode_arrays`` are annotated with
    the result class they return, in place of its base class.
 

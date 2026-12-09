@@ -6,15 +6,11 @@ Upgrading
 The changes that can break code written for an earlier release, or change its results,
 newest first. Every other change is in the :doc:`changelog </reference/changelog>`.
 
-.. the heading is renamed at a release
+.. _upgrading-1-7-0:
+.. _upgrading-1-7-0-speed:
 
-.. _upgrading-next:
-.. _upgrading-next-speed:
-
-Development version
--------------------
-
-On the main branch and in no release yet (:ref:`changelog-unreleased`).
+birdnet 1.7.0
+-------------
 
 * **The 3.0 methods default to** ``batch_size=None``, which means 1, or 8 on a Mac's
   GPU. Code that reads the default from the signature gets ``None``.
@@ -47,6 +43,8 @@ On the main branch and in no release yet (:ref:`changelog-unreleased`).
   11,025 Hz, cuts each segment at its time in the result. Late segments of a long file
   hold other audio than in 1.6.0, and the file can have a segment more or fewer
   (:ref:`segments-overlap`).
+* **The** ``pt`` **backend freezes acoustic 3.0 models on the CPU**, custom ones too.
+  Scores and embeddings move by float noise (:ref:`backends-pt`).
 
 .. _upgrading-1-6-0:
 

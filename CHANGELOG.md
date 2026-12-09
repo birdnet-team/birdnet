@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-09
+
 ### Added
 
 - TensorFlow on Python 3.14: `birdnet[tf]` and `birdnet[and-cuda]` install it there, since TensorFlow publishes Python 3.14 wheels from 2.22.0 on (Linux, macOS ARM64, Windows x86_64), so the `pb` backends, the default TFLite interpreter, custom classifiers and Perch V2 run on 3.14 too. The geo 3.0 `tf` backend does not: it needs TensorFlow 2.18 or 2.19, which have wheels for Python 3.12 and older only ([#191](https://github.com/birdnet-team/birdnet/pull/191)).
@@ -532,7 +534,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial release
 
-[Unreleased]: https://github.com/birdnet-team/birdnet/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/birdnet-team/birdnet/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/birdnet-team/birdnet/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/birdnet-team/birdnet/compare/v1.5.1...v1.6.0
 [1.5.1]: https://github.com/birdnet-team/birdnet/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/birdnet-team/birdnet/compare/v1.4.0...v1.5.0

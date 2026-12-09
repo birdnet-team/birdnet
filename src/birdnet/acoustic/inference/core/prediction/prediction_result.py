@@ -217,7 +217,7 @@ class AcousticPredictionResultBase(AcousticResultBase):
     the segment with the most of them, and 1 when no segment has one; a result
     passed to ``on_file_complete`` counts the segments of its file only.
 
-    .. versionchanged:: next
+    .. versionchanged:: 1.7.0
        It was ``n_species`` when the ``top_k`` of the run was ``None``.
     """
     return int(self._species_ids.shape[2])

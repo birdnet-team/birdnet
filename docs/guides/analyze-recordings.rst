@@ -40,7 +40,7 @@ with these suffixes, in any case:
 
 .. bn-audio-formats::
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    ``.aif`` is read, like ``.aiff``.
 
 * Files with another suffix in a folder are skipped. A file you name with another

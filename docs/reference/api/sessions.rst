@@ -59,7 +59,7 @@ Entering an open session, and ``run``, ``run_arrays``, ``cancel`` or ``end`` out
 block, raise :exc:`RuntimeError`. :ref:`sessions-states` gives the rules for every
 state, and :ref:`sessions-recover` what to do after a cancelled or failed run.
 
-.. versionchanged:: next
+.. versionchanged:: 1.7.0
    ``run`` and ``run_arrays`` outside the ``with`` block, and entering a session that is
    already open, raise :exc:`RuntimeError`.
 
