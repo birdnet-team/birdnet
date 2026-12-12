@@ -68,8 +68,8 @@ process of their own:
 pytest -m "not load_model and not litert and not gpu and not fork" -n auto
 ```
 
-`tox` runs the lanes of the CI matrix, `py311` to `py315`, `py312-repro`, `py313-notf`
-and `py314-notf`, for the interpreters it finds. `AGENTS.md` documents the test markers
+`tox` runs the lanes of the CI matrix, `py311` to `py315`, `py313-notf` and
+`py314-notf`, for the interpreters it finds. `AGENTS.md` documents the test markers
 (`load_model`, `litert`, `gpu`, `fork`, `no_tf`, `tf`) and why their order matters.
 
 ```bash

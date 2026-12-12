@@ -26,7 +26,7 @@ _COMBINATIONS = [
   for size in range(len(_MARKERS) + 1)
   for combination in itertools.combinations(_MARKERS, size)
 ]
-_TF_ENVS = {"testenv", "testenv:py312-repro", "testenv:py312-coverage"}
+_TF_ENVS = {"testenv", "testenv:py312-coverage"}
 _TF_FREE_ENVS = {"testenv:py315", "testenv:py313-notf", "testenv:py314-notf"}
 
 
@@ -77,8 +77,6 @@ def _in_domain(section: str, combination: frozenset[str]) -> bool:
     return bool(combination & {"no_tf", "litert"}) and not (
       combination & {"fork", "gpu"}
     )
-  if section == "testenv:py312-repro" and "gpu" in combination:
-    return False
   # Policy: no lane serves a litert test that also needs a GPU.
   return not {"litert", "gpu"} <= combination
 
