@@ -149,6 +149,16 @@
 <span id="upgrading-find"></span><h1>Upgrading<a class="headerlink" href="#upgrading" title="Link to this heading">#</a></h1>
 <p>The changes that can break code written for an earlier release, or change its results,
 newest first. Every other change is in the <a class="reference internal" href="../reference/changelog.html"><span class="doc">changelog</span></a>.</p>
+<section id="development-version">
+<span id="upgrading-next"></span><h2>Development version<a class="headerlink" href="#development-version" title="Link to this heading">#</a></h2>
+<p>On the main branch and in no release yet (<a class="reference internal" href="../reference/changelog.html#unreleased"><span class="std std-ref">Unreleased</span></a>).</p>
+<ul class="simple">
+<li><p><strong>The</strong> <code class="docutils literal notranslate"><span class="pre">repro</span></code> <strong>extra is removed.</strong> <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;birdnet[repro]&quot;</span></code> prints a
+warning and installs birdnet without pinned dependencies. To install the same
+versions again later, record them yourself, for example with <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">freeze</span></code>;
+birdnet 1.7.0 and older keep the extra (<a class="reference internal" href="installation.html#installation-extras"><span class="std std-ref">Extras</span></a>).</p></li>
+</ul>
+</section>
 <section id="birdnet-1-7-0">
 <span id="upgrading-1-7-0-speed"></span><span id="upgrading-1-7-0"></span><h2>birdnet 1.7.0<a class="headerlink" href="#birdnet-1-7-0" title="Link to this heading">#</a></h2>
 <ul class="simple">
@@ -326,6 +336,7 @@ so thresholds and species lists chosen for them carry over.</p></li>
     <p class="bn-toc-title">On this page</p>
     <ul>
 <li><a class="reference internal" href="#">Upgrading</a><ul>
+<li><a class="reference internal" href="#development-version">Development version</a></li>
 <li><a class="reference internal" href="#birdnet-1-7-0">birdnet 1.7.0</a></li>
 <li><a class="reference internal" href="#birdnet-1-6-0">birdnet 1.6.0</a></li>
 <li><a class="reference internal" href="#birdnet-1-5-1">birdnet 1.5.1</a></li>

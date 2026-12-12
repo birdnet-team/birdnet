@@ -184,15 +184,14 @@ the <code class="docutils literal notranslate"><span class="pre">onnx</span></co
 <td><p>PyTorch</p></td>
 <td><p>The <code class="docutils literal notranslate"><span class="pre">pt</span></code> backend</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">birdnet[repro]</span></code></p></td>
-<td><p>Pinned versions of most dependencies</p></td>
-<td><p>Reproducible results with Python 3.12 on the CPU. Out of date
-(<a class="extlink-issue reference external" href="https://github.com/birdnet-team/birdnet/issues/88">#88</a>).</p></td>
-</tr>
 </tbody>
 </table>
 <p><code class="docutils literal notranslate"><span class="pre">birdnet[onnx]</span></code> adds nothing: ONNX Runtime is part of the base install.
 <a class="reference internal" href="../deployment/gpus.html"><span class="doc">GPUs</span></a> has the install commands for the GPU builds of the runtimes.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in the development version</span> <code class="docutils literal notranslate"><span class="pre">birdnet[repro]</span></code>, which pinned the versions of most dependencies, is removed.
+pip and uv warn about the unknown extra and install birdnet without the pins.</p>
+</div>
 </section>
 <section id="runtimes-per-platform-and-python-version">
 <span id="installation-platforms"></span><span id="installation-runtimes"></span><h2>Runtimes per platform and Python version<a class="headerlink" href="#runtimes-per-platform-and-python-version" title="Link to this heading">#</a></h2>

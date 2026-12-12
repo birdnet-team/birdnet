@@ -167,6 +167,12 @@
 and this project adheres to <a class="reference external" href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
 <section id="unreleased">
 <h2><a class="reference external" href="https://github.com/birdnet-team/birdnet/compare/v1.7.0...HEAD">Unreleased</a><a class="headerlink" href="#unreleased" title="Link to this heading">#</a></h2>
+<section id="unreleased-removed">
+<h3>Removed<a class="headerlink" href="#unreleased-removed" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>The <code class="docutils literal notranslate"><span class="pre">repro</span></code> extra, which pinned the versions of the dependencies: the pins covered every package on Linux with Python 3.11 and 3.12 only, most dated from November 2025, and no test compared results under them. <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;birdnet[repro]&quot;</span></code> now prints a warning and installs birdnet without pins; birdnet 1.7.0 and older keep the extra (<a class="reference external" href="https://github.com/birdnet-team/birdnet/issues/88">#88</a>, <a class="reference external" href="https://github.com/birdnet-team/birdnet/pull/216">#216</a>).</p></li>
+</ul>
+</section>
 </section>
 <section id="v1-7-0">
 <h2><a class="reference external" href="https://github.com/birdnet-team/birdnet/compare/v1.6.0...v1.7.0">1.7.0</a> - 2026-12-09<a class="headerlink" href="#v1-7-0" title="Link to this heading">#</a></h2>
@@ -889,7 +895,10 @@ and this project adheres to <a class="reference external" href="https://semver.o
     <p class="bn-toc-title">On this page</p>
     <ul>
 <li><a class="reference internal" href="#">Changelog</a><ul>
-<li><a class="reference internal" href="#unreleased">Unreleased</a></li>
+<li><a class="reference internal" href="#unreleased">Unreleased</a><ul>
+<li><a class="reference internal" href="#unreleased-removed">Removed</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#v1-7-0">1.7.0 - 2026-12-09</a><ul>
 <li><a class="reference internal" href="#v1-7-0-added">Added</a></li>
 <li><a class="reference internal" href="#v1-7-0-changed">Changed</a></li>

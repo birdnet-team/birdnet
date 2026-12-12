@@ -6,6 +6,20 @@ Upgrading
 The changes that can break code written for an earlier release, or change its results,
 newest first. Every other change is in the :doc:`changelog </reference/changelog>`.
 
+.. the heading is renamed at a release
+
+.. _upgrading-next:
+
+Development version
+-------------------
+
+On the main branch and in no release yet (:ref:`changelog-unreleased`).
+
+* **The** ``repro`` **extra is removed.** ``pip install "birdnet[repro]"`` prints a
+  warning and installs birdnet without pinned dependencies. To install the same
+  versions again later, record them yourself, for example with ``pip freeze``;
+  birdnet 1.7.0 and older keep the extra (:ref:`installation-extras`).
+
 .. _upgrading-1-7-0:
 .. _upgrading-1-7-0-speed:
 

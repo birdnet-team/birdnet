@@ -39,13 +39,13 @@ Extras
    * - ``birdnet[pt]``
      - PyTorch
      - The ``pt`` backend
-   * - ``birdnet[repro]``
-     - Pinned versions of most dependencies
-     - Reproducible results with Python 3.12 on the CPU. Out of date
-       (:issue:`88`).
 
 ``birdnet[onnx]`` adds nothing: ONNX Runtime is part of the base install.
 :doc:`/deployment/gpus` has the install commands for the GPU builds of the runtimes.
+
+.. versionchanged:: next
+   ``birdnet[repro]``, which pinned the versions of most dependencies, is removed.
+   pip and uv warn about the unknown extra and install birdnet without the pins.
 
 .. _installation-runtimes:
 .. _installation-platforms:
