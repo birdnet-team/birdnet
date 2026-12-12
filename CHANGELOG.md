@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- The `repro` extra, which pinned the versions of the dependencies: the pins covered every package on Linux with Python 3.11 and 3.12 only, most dated from November 2025, and no test compared results under them. `pip install "birdnet[repro]"` now prints a warning and installs birdnet without pins; birdnet 1.7.0 and older keep the extra ([#88](https://github.com/birdnet-team/birdnet/issues/88), [#216](https://github.com/birdnet-team/birdnet/pull/216)).
+
 ## [1.7.0] - 2026-12-09
 
 ### Added

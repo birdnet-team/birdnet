@@ -29,8 +29,8 @@ jobs:
   run-tests:
     runs-on: ${{ matrix.os }}
     continue-on-error: false
-    # Backstop for a wedged job, sized for the fattest cell (windows 3.12: py312 +
-    # py312-repro, 40-60 min with the model cache warm, up to 40 min more for a
+    # Backstop for a wedged job, sized for the fattest cell (windows 3.14: py314 +
+    # py314-notf, 30-34 min with the model cache warm, up to 40 min more for a
     # cold download) plus one 600 s fork-lane deadlock.
     timeout-minutes: 100
 
@@ -211,11 +211,6 @@ jobs:
         if: matrix.python-version == '3.15'
         run: |
           python -m tox -e py315
-
-      - name: Run repro tests
-        if: matrix.python-version == '3.12' && matrix.os != 'macos-15-intel'
-        run: |
-          python -m tox -e py312-repro
 
       - name: Run coverage tests
         if: matrix.os == 'ubuntu-24.04' && matrix.python-version == '3.12'
