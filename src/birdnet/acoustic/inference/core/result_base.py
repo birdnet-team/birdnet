@@ -170,8 +170,9 @@ class AcousticResultBase(ResultBase):
   def input_durations(self) -> np.ndarray:
     """Duration of each input in seconds, aligned with ``inputs``.
 
-    ``0.0`` for a file that could not be opened as audio. float32, or float64 when
-    an input of the run is longer than 2**24 s; the results passed to
+    ``0.0`` for a file that could not be opened as audio, and the length that was
+    decoded for a file that holds less audio than its length says. float32, or
+    float64 when an input of the run is longer than 2**24 s; the results passed to
     ``on_file_complete`` store float32. A result that birdnet 1.6.0 or older saved
     can hold float16, which rounds a duration between 1024 and 2048 s to a whole
     second (shorter ones more finely), and an ``end_time`` clipped to the duration
@@ -180,6 +181,10 @@ class AcousticResultBase(ResultBase):
     .. versionchanged:: 1.7.0
        A run stores float32 at least; it stored float16 when no input was longer
        than 2048 s.
+
+    .. versionchanged:: next
+       A file that holds less audio than its length says has the length that was
+       decoded, where it had the length the file gave.
     """
     return self._input_durations
 

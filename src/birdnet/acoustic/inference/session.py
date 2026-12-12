@@ -452,6 +452,9 @@ class AcousticSessionBase(
         "unprocessed-input reports",
       )
     )
+    self._resources.analyzer_resources.shorten_input_durations(
+      producer_res.decoded_durations
+    )
     self._process_manager.check_all_rows_arrived(rows_received)
     self._raise_if_cancelled()
     stats_res = self._resources.stats_resources

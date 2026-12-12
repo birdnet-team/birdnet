@@ -257,14 +257,22 @@ class ProducerResources:
   rows_written: list[ctypes.c_uint64]
 
   _unprocessed_inputs: set[int] | None = None
+  _decoded_durations: dict[int, float] | None = None
 
   @property
   def unprocessed_inputs(self) -> set[int]:
     assert self._unprocessed_inputs is not None
     return self._unprocessed_inputs
 
+  @property
+  def decoded_durations(self) -> dict[int, float]:
+    """Duration (s) of each input that ended before its announced length."""
+    assert self._decoded_durations is not None
+    return self._decoded_durations
+
   def reset(self) -> None:
     object.__setattr__(self, "_unprocessed_inputs", None)
+    object.__setattr__(self, "_decoded_durations", None)
     self.n_finished_pointer.value = 0
     self.all_finished.clear()
     for start_signal in self.start_signals:
@@ -300,7 +308,10 @@ class ProducerResources:
     )
 
   def store_unprocessed_inputs(self, reports: list[object]) -> None:
-    """Keep the producers' unprocessable-input reports, one set per producer.
+    """Keep the producers' reports, one per producer.
+
+    A report is the set of inputs the producer could not process and the
+    duration of each input that ended before its announced length.
 
     The reading happens in ``ProcessManager.read_promised``, not here: a plain
     blocking ``get`` would wait forever on a producer that was killed after
@@ -310,14 +321,23 @@ class ProducerResources:
     # a malformed report would then silently corrupt the unprocessable-input
     # set.
     unprocessed_inputs: set[int] = set()
+    decoded_durations: dict[int, float] = {}
     for report in reports:
-      if not isinstance(report, set):
+      if not (
+        isinstance(report, tuple)
+        and len(report) == 2
+        and isinstance(report[0], set)
+        and isinstance(report[1], dict)
+      ):
         raise RuntimeError(
           f"Unprocessed-input report has type {type(report).__name__}, "
-          f"expected a set. The queue delivered something else's message."
+          f"expected a tuple of a set and a dict. The queue delivered something "
+          f"else's message."
         )
-      unprocessed_inputs.update(report)
+      unprocessed_inputs.update(report[0])
+      decoded_durations.update(report[1])
     object.__setattr__(self, "_unprocessed_inputs", unprocessed_inputs)
+    object.__setattr__(self, "_decoded_durations", decoded_durations)
 
 
 @dataclass(frozen=True)
@@ -401,6 +421,12 @@ class InputAnalyzerResources:
     dtype = np.result_type(get_float_dtype(max(durations)), np.float32)
     file_durations = np.array(durations, dtype=dtype)
     object.__setattr__(self, "_input_durations", file_durations)
+
+  def shorten_input_durations(self, decoded_durations: dict[int, float]) -> None:
+    """Give each of these inputs the duration it decoded to, below its announced one."""
+    durations = self.input_durations
+    for input_idx, duration_s in decoded_durations.items():
+      durations[input_idx] = duration_s
 
   def reset(self) -> None:
     object.__setattr__(self, "_input_durations", None)

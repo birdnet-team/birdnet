@@ -1,4 +1,5 @@
 import io
+import logging
 import multiprocessing as mp
 import os
 import sys
@@ -21,6 +22,7 @@ from birdnet.acoustic.inference.core.prediction.prediction_result import (
   AcousticFilePredictionResult,
   AcousticPredictionResultBase,
 )
+from birdnet.acoustic.inference.core.producer import Producer
 from birdnet.acoustic.inference.session import AcousticSessionBase
 from birdnet.core.backends import (
   _get_major_minor_version,
@@ -39,6 +41,7 @@ from birdnet.core.base import (
   ResultBase,
 )
 from birdnet.utils import downloads
+from birdnet_tests.test_files import AUDIO_FORMATS_DIR
 
 
 def check_is_python_312() -> bool:
@@ -627,3 +630,71 @@ def run_session_in_thread(
   threading.Thread(target=run, name="session-run", daemon=True).start()
   outcome["finished"] = finished.wait(timeout=deadline_s)
   return outcome
+
+
+class _SharedValue:
+  value = 0
+
+
+def bare_producer(
+  monkeypatch: pytest.MonkeyPatch,
+  *,
+  max_supported_segment_index: int,
+  sample_rate: int = 48_000,
+  segment_s: float = 3.0,
+) -> Producer:
+  """A producer with only the state ``get_segments_from_input`` reads.
+
+  The real constructor wants a session's worth of queues, events and ring
+  fields; none of them is touched on this path. It logs to this module's
+  logger, which ``caplog`` sees.
+  """
+  producer = Producer.__new__(Producer)
+  producer._segment_duration_s = segment_s
+  producer._overlap_duration_s = 0.0
+  producer._speed = 1.0
+  producer._target_sample_rate = sample_rate
+  producer.segment_duration_samples = int(segment_s * sample_rate)
+  producer._use_bandpass = False
+  producer._max_segment_idx_ptr = _SharedValue()
+  producer._max_supported_segment_index = max_supported_segment_index
+  producer._cancel_event = threading.Event()  # type: ignore[assignment]
+  producer._unprocessable_inputs = set()
+  producer._decoded_durations = {}
+  monkeypatch.setattr(Producer, "_logger", logging.getLogger(__name__))
+  return producer
+
+
+# soundscape.mp3: 192 kbit/s at 48 kHz, so every frame has 576 bytes and
+# 1152 samples.
+_MP3_FRAME_BYTES = 576
+MP3_FRAME_SAMPLES = 1152
+
+
+def write_mp3(path: Path, n_frames: int, *, tag_bytes: int = 0) -> Path:
+  """An MP3 of ``n_frames`` audio frames of the suite's MP3, without its Info frame.
+
+  libsndfile takes the length of an MP3 without that frame from the file size,
+  so an ID3v2 tag of ``tag_bytes`` bytes makes the file announce more audio
+  than it holds; without a tag it announces its real length.
+  """
+  data = (AUDIO_FORMATS_DIR / "soundscape.mp3").read_bytes()
+  assert data[:3] == b"ID3"
+  first = 10 + (data[6] << 21 | data[7] << 14 | data[8] << 7 | data[9])
+  start = first + _MP3_FRAME_BYTES
+  frames = data[start : start + n_frames * _MP3_FRAME_BYTES]
+  assert len(frames) == n_frames * _MP3_FRAME_BYTES
+  assert all(
+    frames[i : i + 2] == b"\xff\xfb" for i in range(0, len(frames), _MP3_FRAME_BYTES)
+  )
+
+  tag = b""
+  if tag_bytes > 0:
+    size = tag_bytes - 10
+    tag = (
+      b"ID3\x04\x00\x00"
+      + bytes((size >> shift) & 0x7F for shift in (21, 14, 7, 0))
+      + bytes(size)
+    )
+  path.write_bytes(tag + frames)
+  return path

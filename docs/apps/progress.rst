@@ -63,8 +63,9 @@ every input and a worker has finished a batch, ``total_segments`` and the estima
 ``None`` and ``progress_pct`` is 0.0.
 
 Close the display on ``finished``, not on ``progress_pct``: a run without segments sends
-a single update with ``progress_pct`` at 0.0. A cancelled or failed run raises without
-that update: close the display then too.
+a single update with ``progress_pct`` at 0.0, and a run closes below 100 when a file
+has fewer segments than its length gives (:ref:`analyze-recordings-unreadable`). A
+cancelled or failed run raises without that update: close the display then too.
 
 .. _progress-threads:
 

@@ -119,6 +119,8 @@ class Producer(bn_logging.LogableProcessBase):
     self._start_signal = start_signal
     self._finish_signal = finish_signal
     self._unprocessable_inputs: set[int] = set()
+    # Duration (s) each input decoded to that ended before its announced length.
+    self._decoded_durations: dict[int, float] = {}
     self._unprocessed_inputs_queue = unprocessed_inputs_queue
 
     if use_bandpass:
@@ -282,6 +284,7 @@ class Producer(bn_logging.LogableProcessBase):
           overlap_duration_s=self._overlap_duration_s,
           speed=self._speed,
           target_sample_rate=self._target_sample_rate,
+          on_early_end=partial(self._note_early_end, input_idx, audio_sample_rate),
         )
       except (
         soundfile.LibsndfileError,
@@ -361,7 +364,22 @@ class Producer(bn_logging.LogableProcessBase):
         for segment in segments
       )
 
-    yield from enumerate(segments)
+    n_segments = 0
+    for segment in segments:
+      yield n_segments, segment
+      n_segments += 1
+
+    if n_segments < file_n_segments and isinstance(inp_data, Path):
+      self._logger.warning(
+        f"FA_{os.getpid()}: "
+        f"File #{input_idx} '{inp_data.absolute()}' holds less audio than its "
+        f"length of {audio_duration_s:.2f} s says: it ended after {n_segments} of "
+        f"{file_n_segments} segments.",
+      )
+
+  def _note_early_end(self, input_idx: int, sample_rate: int, n_decoded: int) -> None:
+    self._current_input_duration_s = n_decoded / sample_rate
+    self._decoded_durations[input_idx] = self._current_input_duration_s
 
   def get_segments_from_files(
     self,
@@ -522,8 +540,11 @@ class Producer(bn_logging.LogableProcessBase):
           )
         )
 
-    self._unprocessed_inputs_queue.put(self._unprocessable_inputs, block=True)
+    self._unprocessed_inputs_queue.put(
+      (self._unprocessable_inputs, self._decoded_durations), block=True
+    )
     self._unprocessable_inputs = set()
+    self._decoded_durations = {}
 
     self._log(
       "Finished processing files. Total time: %.2f seconds.",
@@ -706,6 +727,7 @@ def get_file_segments_with_overlap(
   overlap_duration_s: float,
   speed: float,
   target_sample_rate: int,
+  on_early_end: Callable[[int], None] | None = None,
 ) -> Generator[Float32Array, None, None]:
   """Load audio in overlapping segments with optional speed change.
 
@@ -718,6 +740,10 @@ def get_file_segments_with_overlap(
     segment_duration_s=3 and target_sample_rate=48000, each yielded
     segment will have 3 * 48000 samples, independent of the speed
     setting. Changing speed only changes how many segments are produced.
+
+  on_early_end:
+    Called with the number of samples the file holds when that is below
+    audio_n_samples.
   """
   assert audio_path.is_file()
   assert audio_path.suffix.upper() in SF_FORMATS
@@ -731,6 +757,7 @@ def get_file_segments_with_overlap(
       overlap_duration_s=overlap_duration_s,
       speed=speed,
       target_sample_rate=target_sample_rate,
+      on_early_end=on_early_end,
     )
 
     yield from segments
@@ -807,6 +834,7 @@ def get_segments_with_overlap(
   overlap_duration_s: float,
   speed: float,
   target_sample_rate: int,
+  on_early_end: Callable[[int], None] | None = None,
 ) -> Generator[Float32Array, None, None]:
   assert audio_sr > 0
   assert audio_n_samples >= 0
@@ -831,18 +859,38 @@ def get_segments_with_overlap(
       f"{audio_n_samples}"
     )
 
-  for (
+  # Known once a read returned fewer samples than its window.
+  n_decoded: int | None = None
+  for segment_index, (
     start_samples_scaled,
     end_samples_scaled,
     target_n_samples,
-  ) in get_segments_with_overlap_samples(
-    audio_n_samples,
-    segment_samples=n_samples_orig_seg,
-    hop_samples=hop_samples,
-    speed=speed,
+  ) in enumerate(
+    get_segments_with_overlap_samples(
+      audio_n_samples,
+      segment_samples=n_samples_orig_seg,
+      hop_samples=hop_samples,
+      speed=speed,
+    )
   ):
+    if n_decoded is not None and start_samples_scaled >= n_decoded:
+      # Not read: the reader would seek past the end of the file.
+      return
     audio = audio_read_fn(start_samples_scaled, end_samples_scaled)
     assert audio.dtype == np.float32
+
+    if len(audio) < end_samples_scaled - start_samples_scaled:
+      # The input holds fewer samples than announced (libsndfile estimates the
+      # length of an MP3 without a Xing header from the file size, tags
+      # included). From here on it is cut as an input of the length it has.
+      n_decoded = start_samples_scaled + len(audio)
+      if on_early_end is not None:
+        on_early_end(n_decoded)
+      target_n_samples = apply_speed_to_samples(
+        n_decoded, 1 / speed
+      ) - get_segment_start_samples(segment_index, hop_samples)
+      if len(audio) == 0 or target_n_samples <= 0:
+        return
 
     audio = resample_array_by_stretching(audio, target_n_samples)
     if target_n_samples == n_samples_orig_seg:
