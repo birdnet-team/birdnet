@@ -3,7 +3,7 @@
 ## Supported versions
 
 `birdnet` is under active development and ships a single line of releases. Security fixes are
-made against the **latest release on [PyPI](https://pypi.python.org/pypi/birdnet)**. Please
+made against the **latest release on [PyPI](https://pypi.org/project/birdnet/)**. Please
 upgrade to the latest version before reporting a problem. We do not backport fixes to older releases.
 
 ## Reporting a vulnerability
