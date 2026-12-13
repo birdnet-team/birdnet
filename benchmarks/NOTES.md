@@ -430,6 +430,87 @@ main, branch, branch, main; seg/s of both passes, MiB of the largest worker):
 Scores against main: up to 5.2e-6 on Windows and 7.3e-6 on the Mac, the top
 class the same in every segment.
 
+### `onnx` on a CPU, worker counts that leave cores idle
+
+Measured 2026-12-13 on 42a090b (the library code of 1.7.0), Python 3.13.13,
+onnxruntime 1.32.0, numpy 2.5.5. 3.0 `fp32`, batch size 1, the fastest of three
+passes of about 12 s; a second and third figure are repeats in alternating
+order. A worker gets `cores // workers` threads, so 7 to 11 workers have one
+thread each here and leave cores idle.
+
+| workers x threads | seg/s | memory GiB |
+|---|---|---|
+| 4 x 3 | 69.7 | 2.1 |
+| 5 x 2 | 71.5 | 2.6 |
+| 6 x 2 | 74.4, 74.8, 74.6 | 3.1 |
+| 7 x 1 | 67.4, 68.2, 68.8 | 3.5 |
+| 8 x 1 | 71.9, 74.3, 72.8 | 4.0 |
+| 9 x 1 | 72.6 | 4.5 |
+| 10 x 1 | 72.7 | 5.0 |
+| 11 x 1 | 73.2 | 5.5 |
+| 12 x 1 | 73.8, 74.2, 73.6 | 6.0 |
+
+The memory bandwidth caps every layout at about 75 seg/s on this machine, which
+hides most of what idle cores cost: it reads 30 GB/s from one core and 42 to
+45 GB/s from four cores on, and a segment moves about 0.6 GB. One-thread ONNX
+Runtime processes run 12.4 seg/s alone, 74.8 together on the eight performance
+cores and 74.5 with the four efficiency cores added; one of them beside 7
+processes that only read memory runs 6.9, beside 11 that only compute 11.4.
+With the pipeline pinned to fewer cores (`taskset`, and the library told that
+count), the cap is not reached:
+
+| cores | workers x threads | seg/s |
+|---|---|---|
+| 4 P | 4 x 1 | 44.8, 45.1 |
+| 4 P | 3 x 1 | 34.5 |
+| 4 P | 2 x 2 | 40.1 |
+| 6 P | 6 x 1 | 60.4, 60.5 |
+| 6 P | 5 x 1 | 55.3 |
+| 6 P | 4 x 1 | 44.6 |
+| 6 P | 3 x 2 | 55.5, 55.0 |
+| 6 P | 2 x 3 | 50.2 |
+| 4 P + 4 E | 8 x 1 | 54.2, 56.4 |
+| 4 P + 4 E | 6 x 1 | 52.6 |
+| 4 P + 4 E | 5 x 1 | 48.9 |
+| 4 P + 4 E | 4 x 2 | 50.9, 52.1 |
+| 4 P + 4 E | 2 x 4 | 41.3 |
+
+- **Half the cores' count with two threads each** against a one-thread count
+  above it: +24 % on 6 cores against 4 workers and level against 5, +16 % on 4
+  against 3, +4 to +7 % on 4 P + 4 E against 5 and -1 to -3 % against 6.
+  `n_workers=None` starts it for `onnx` on a CPU where the count that fits is
+  under four fifths of the cores (`_ONE_THREAD_SHARE` in `memory.py`). That
+  takes in the one loss measured, 6 of 8 on mixed cores, and leaves out 5 of 6.
+- **Two threads on a fast and a slow core** are why mixed cores lose: raw ONNX
+  Runtime runs 22.4 seg/s in one process with two threads on two P cores and
+  24.3 in two one-thread processes, but 15.3 against 17.4 on a P and an E core,
+  where every operator waits for the slower thread. The library cannot tell
+  the cores apart, and no share of the cores separates that loss (6 of 8) from
+  the gain on equal cores (3 of 4).
+- **Under a cgroup memory limit** the default started 8 x 1 at 5G and 9 x 1 at
+  6G with batch size 1, and 7 x 1 at 5G with batch size 16 or 64. It starts
+  6 x 2 in all four now, whose workers hold 3.0 to 3.1 GiB together where those held
+  3.7 to 4.5. At 5G and batch size 16, in alternating order with another job on
+  the machine: 7 x 1 ran 66.3 and 67.6 seg/s, the new default 69.6 and 69.4. On
+  the idle machine 7 x 1 ran 67.7 there, 6 x 2 without a limit 73.0; at batch
+  size 1, 8 x 1 and 9 x 1 ran 72.8 and 73.4 against 73.2 and 73.1 for 6 x 2
+  under the same limits.
+- **Counts of half the cores or fewer are left alone**: their workers have two
+  threads or more already, and 4 x 3 is slower than 5 x 2 here.
+- **More threads for the same count do not help**: with two threads each, 5
+  workers on 6 cores ran 42.4 seg/s against 55.3 with one, and 6 workers on
+  4 P + 4 E cores 42.0 against 52.6.
+- **Half the count when a worker per core fits is free only at the cap**: 7 to
+  11 % slower on the pinned machines (4 x 2, 3 x 2 and 2 x 2 against a worker per
+  core).
+- The other backends, single legs: `pt` does not lose at these counts (7 x 1
+  43.6, 8 x 1 45.0, 12 x 1 43.2, 6 x 2 40.8). 2.4 `pb` loses as `onnx` does
+  (7 x 1 22.1, 6 x 2 25.5, 12 x 1 29.8). A `tf` worker has one thread whatever
+  the count (3.0: 6 workers 51.7, 8 workers 56.9, 12 workers 54.9).
+- Every run on all cores sat at 100 °C with throttling, and so did the runs it
+  is compared with. The pinned machines are parts of one CPU with its memory,
+  not other machines.
+
 ### Not done, with the numbers that argue for it
 
 - **One process, many inference threads, for `onnx` on a CPU by default.** One
@@ -453,8 +534,11 @@ class the same in every segment.
 - **XNNPACK for the 3.0 `fp16` TFLite files.** Excluded until someone measures
   on a CPU with half-precision arithmetic (Apple silicon): run
   `3.0-tf-fp16-*` legs with and without it and compare the digests.
-- **A smaller default worker count where memory bandwidth limits.** See the
-  worker table: 6 workers with 2 threads equal 12 with one for 3.0 ONNX here.
+- **Half the default worker count where a worker per core fits.** 6 workers
+  with 2 threads equal 12 with one for 3.0 ONNX here, in half the memory, because
+  the memory bandwidth limits both. Pinned to 4, 6 or 4 + 4 cores the same CPU
+  loses 7 to 11 % (section above), and the library cannot tell which machine it
+  is on without measuring.
 - **LiteRT as the default interpreter of the `tf` backend.** Faster with
   XNNPACK, less memory, no TensorFlow import. An application can already pass
   `library="litert"`.

@@ -19,13 +19,16 @@ threads a worker gets and so on the worker count itself.
 ``n_workers=None`` becomes the largest count whose peak fits
 90 % of the memory available to this process after the reserve for the parent
 and the producers, capped at the physical core count and never below one; an
-explicit ``n_workers`` is taken as given. A Mac's GPU gets one worker.
+explicit ``n_workers`` is taken as given. A Mac's GPU gets one worker. The onnx
+backend on a CPU starts half the cores' count where the fitting count has one
+thread per worker and uses less than ``_ONE_THREAD_SHARE`` of the cores.
 """
 
 from __future__ import annotations
 
 import sys
 from dataclasses import dataclass
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
@@ -145,6 +148,12 @@ _MAC_GPU_WORKER_COSTS: dict[str, WorkerCost] = {
 # 3.0 fp32 onnx on CoreML on an M1 ran 96, 138 and 129 times real time at batch
 # size 1, 8 and 16.
 _MAC_GPU_BATCH_SIZE = 8
+
+# An onnx worker count above half the cores has one thread per worker and
+# leaves the other cores idle. Half the cores' count with two threads each ran
+# 24 % faster than 4 workers on 6 equal cores and level with 5, 4 to 7 % faster
+# than 5 workers on 4 P + 4 E cores and 1 to 3 % slower than 6 (acoustic 3.0).
+_ONE_THREAD_SHARE = Fraction(4, 5)
 
 
 def _read_int(path: Path) -> int | None:
@@ -403,24 +412,40 @@ def default_n_workers(
       slot_bytes=slot,
     )
 
+  def fits(n_workers: int) -> bool:
+    return n_workers <= fit_n_workers(
+      n_cores=n_workers,
+      available_bytes=available,
+      n_producers=n_producers,
+      worker_bytes=worker_of(n_workers),
+      slot_bytes=slot,
+      prefetch_ratio=prefetch_ratio,
+    )
+
   # Fewer workers get more threads each, which can make each of them larger.
   n_workers = n_cores
-  while n_workers > 1 and n_workers > fit_n_workers(
-    n_cores=n_workers,
-    available_bytes=available,
-    n_producers=n_producers,
-    worker_bytes=worker_of(n_workers),
-    slot_bytes=slot,
-    prefetch_ratio=prefetch_ratio,
-  ):
+  while n_workers > 1 and not fits(n_workers):
     n_workers -= 1
-  per_worker = per_worker_bytes(worker_of(n_workers), slot, prefetch_ratio)
   at_cores = n_cores * per_worker_bytes(worker_of(n_cores), slot, prefetch_ratio)
   decision = (
     "one per physical core"
     if n_workers == n_cores
     else f"{n_cores} would need ~{at_cores // _MIB} MiB"
   )
+  half = n_cores // 2
+  if (
+    issubclass(backend_type, OnnxBackend)
+    and "GPU" not in device
+    and half < n_workers < _ONE_THREAD_SHARE * n_cores
+    and fits(half)
+  ):
+    decision += (
+      f"; {n_workers} fit but leave {n_cores - n_workers} of {n_cores} cores "
+      f"idle, hence {half} with {cpu_threads_per_worker(half, n_cores)} threads "
+      f"per worker"
+    )
+    n_workers = half
+  per_worker = per_worker_bytes(worker_of(n_workers), slot, prefetch_ratio)
   producers = "1 producer" if n_producers == 1 else f"{n_producers} producers"
   _LOGGER.info(
     f"n_workers defaulted to {n_workers} ({decision}): {available // _MIB} MiB "

@@ -15,6 +15,11 @@ Development version
 
 On the main branch and in no release yet (:ref:`changelog-unreleased`).
 
+* **The default worker count of** ``onnx`` **on a CPU can be lower.** Where the memory
+  holds more workers than half the number of cores but fewer than four fifths of it,
+  a session with ``n_workers=None`` starts half the number of cores, with two threads
+  per worker: on 12 cores 6 workers where 7, 8 or 9 fit. Pass ``n_workers`` to choose
+  the count yourself (:ref:`performance-default-workers`).
 * **The** ``repro`` **extra is removed.** ``pip install "birdnet[repro]"`` prints a
   warning and installs birdnet without pinned dependencies. To install the same
   versions again later, record them yourself, for example with ``pip freeze``;

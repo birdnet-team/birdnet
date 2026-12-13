@@ -36,6 +36,14 @@ With ``n_workers=None``, the session picks the count when it is created:
    (:doc:`/deployment/mac-gpu`).
 3. Otherwise the largest count whose estimated peak memory fits, at most the number of
    physical CPU cores and at least one, even when one does not fit.
+4. For ``onnx`` on a CPU, half the number of cores in place of a count from step 3
+   that is larger than that but smaller than
+   :bn-const:`birdnet.acoustic.inference.memory._ONE_THREAD_SHARE` of the cores, if
+   half fits too. Such a count gives every worker one thread and leaves the other
+   cores idle (:ref:`backends-threads`): on 12 cores, 6 workers with 2 threads each
+   start where 7, 8 or 9 fit. On a CPU with fast and slow cores, half the cores ran
+   1 to 3 % slower than three quarters of them with one thread each; pass
+   ``n_workers`` to choose that count yourself.
 
 .. versionchanged:: 1.4.0
    The count fits the available memory; it was one worker per physical core.
@@ -45,6 +53,10 @@ With ``n_workers=None``, the session picks the count when it is created:
 
 .. versionchanged:: 1.7.0
    On a Mac, ``device="GPU"`` starts one worker.
+
+.. versionchanged:: next
+   ``onnx`` on a CPU starts half the number of cores in place of a count that leaves
+   more than a fifth of the cores idle.
 
 The estimate takes the available memory, less
 :bn-const:`birdnet.acoustic.inference.memory._PARENT_RESERVE_BYTES | MiB` for your
