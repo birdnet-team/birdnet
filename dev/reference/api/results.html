@@ -568,10 +568,11 @@ them. The <code class="docutils literal notranslate"><span class="pre">input</sp
 
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.AcousticPredictionResultBase.input_durations">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">input_durations</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L169-L184"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticPredictionResultBase.input_durations" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">input_durations</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L169-L189"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticPredictionResultBase.input_durations" title="Link to this definition">#</a></dt>
 <dd><p>Duration of each input in seconds, aligned with <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p>
-<p><code class="docutils literal notranslate"><span class="pre">0.0</span></code> for a file that could not be opened as audio. float32, or float64 when
-an input of the run is longer than 2**24 s; the results passed to
+<p><code class="docutils literal notranslate"><span class="pre">0.0</span></code> for a file that could not be opened as audio, and the length that was
+decoded for a file that holds less audio than its length says. float32, or
+float64 when an input of the run is longer than 2**24 s; the results passed to
 <code class="docutils literal notranslate"><span class="pre">on_file_complete</span></code> store float32. A result that birdnet 1.6.0 or older saved
 can hold float16, which rounds a duration between 1024 and 2048 s to a whole
 second (shorter ones more finely), and an <code class="docutils literal notranslate"><span class="pre">end_time</span></code> clipped to the duration
@@ -579,6 +580,10 @@ carries that rounding.</p>
 <div class="versionchanged">
 <p><span class="versionmodified changed">Changed in version 1.7.0</span> A run stores float32 at least; it stored float16 when no input was longer
 than 2048 s.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in the development version</span> A file that holds less audio than its length says has the length that was
+decoded, where it had the length the file gave.</p>
 </div>
 </dd></dl>
 
@@ -607,7 +612,7 @@ segments share <code class="docutils literal notranslate"><span class="pre">over
 
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.AcousticPredictionResultBase.hop_duration_s">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">hop_duration_s</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L209-L221"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticPredictionResultBase.hop_duration_s" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">hop_duration_s</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L214-L226"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticPredictionResultBase.hop_duration_s" title="Link to this definition">#</a></dt>
 <dd><p>Distance in seconds of the recording between consecutive segment starts.</p>
 <p><code class="docutils literal notranslate"><span class="pre">(segment_duration_s</span> <span class="pre">-</span> <span class="pre">overlap_duration_s)</span> <span class="pre">*</span> <span class="pre">speed</span></code>: segment <code class="docutils literal notranslate"><span class="pre">j</span></code> of an
 input starts at <code class="docutils literal notranslate"><span class="pre">j</span> <span class="pre">*</span> <span class="pre">float(hop_duration_s)</span></code>. A NumPy floating-point scalar
@@ -645,7 +650,7 @@ stored scores or embeddings.</p>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.AcousticPredictionResultBase.model_fmin">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">model_fmin</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L186-L193"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticPredictionResultBase.model_fmin" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">model_fmin</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L191-L198"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticPredictionResultBase.model_fmin" title="Link to this definition">#</a></dt>
 <dd><p>Lowest <code class="docutils literal notranslate"><span class="pre">bandpass_fmin</span></code> in Hz that the model accepts.</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">get_sig_fmin()</span></code> of the model, not the <code class="docutils literal notranslate"><span class="pre">bandpass_fmin</span></code> of the run,
 which the result does not record.</p>
@@ -653,7 +658,7 @@ which the result does not record.</p>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.AcousticPredictionResultBase.model_fmax">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">model_fmax</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L195-L202"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticPredictionResultBase.model_fmax" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">model_fmax</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L200-L207"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticPredictionResultBase.model_fmax" title="Link to this definition">#</a></dt>
 <dd><p>Highest <code class="docutils literal notranslate"><span class="pre">bandpass_fmax</span></code> in Hz that the model accepts.</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">get_sig_fmax()</span></code> of the model, not the <code class="docutils literal notranslate"><span class="pre">bandpass_fmax</span></code> of the run,
 which the result does not record.</p>
@@ -661,13 +666,13 @@ which the result does not record.</p>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.AcousticPredictionResultBase.model_sr">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">model_sr</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L204-L207"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticPredictionResultBase.model_sr" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">model_sr</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L209-L212"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticPredictionResultBase.model_sr" title="Link to this definition">#</a></dt>
 <dd><p>Sample rate in Hz that the inputs were resampled to, <code class="docutils literal notranslate"><span class="pre">get_sample_rate()</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="birdnet.AcousticPredictionResultBase.to_dataframe">
-<span class="sig-name descname"><span class="pre">to_dataframe</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L405-L431"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticPredictionResultBase.to_dataframe" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">to_dataframe</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L410-L436"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticPredictionResultBase.to_dataframe" title="Link to this definition">#</a></dt>
 <dd><p>Return the rows of <code class="docutils literal notranslate"><span class="pre">to_structured_array()</span></code> as a pandas DataFrame.</p>
 <p>Same columns and row order; the numeric columns keep their dtypes, and the
 <code class="docutils literal notranslate"><span class="pre">input</span></code> column of a file result and the <code class="docutils literal notranslate"><span class="pre">species_name</span></code> column hold
@@ -694,7 +699,7 @@ arrays.</p>
 <dd><em class="sig-param"><span class="n"><span class="pre">silent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>,</dd>
 </dl>
 
-<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L433-L493"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticPredictionResultBase.to_parquet" title="Link to this definition">#</a></dt>
+<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L438-L498"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticPredictionResultBase.to_parquet" title="Link to this definition">#</a></dt>
 <dd><p>Write the table of <code class="docutils literal notranslate"><span class="pre">to_arrow_table()</span></code> to an Apache Parquet file.</p>
 <p>The file keeps the columns, their types and the schema metadata of
 <code class="docutils literal notranslate"><span class="pre">to_arrow_table()</span></code>, so its values keep their full precision. An existing
@@ -728,7 +733,7 @@ take no level.</span></p></li>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="birdnet.AcousticPredictionResultBase.__iter__">
-<span class="sig-name descname"><span class="pre">__iter__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L495-L500"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticPredictionResultBase.__iter__" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">__iter__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L500-L505"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticPredictionResultBase.__iter__" title="Link to this definition">#</a></dt>
 <dd><p>Iterate over the rows of <code class="docutils literal notranslate"><span class="pre">to_structured_array()</span></code>, each a <code class="docutils literal notranslate"><span class="pre">numpy.void</span></code>.</p>
 <p>The whole array is built when the iteration starts.</p>
 <dl class="field-list simple">
@@ -1065,10 +1070,11 @@ them. The <code class="docutils literal notranslate"><span class="pre">input</sp
 
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.AcousticEncodingResultBase.input_durations">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">input_durations</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L169-L184"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticEncodingResultBase.input_durations" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">input_durations</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><span class="pre">ndarray</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L169-L189"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticEncodingResultBase.input_durations" title="Link to this definition">#</a></dt>
 <dd><p>Duration of each input in seconds, aligned with <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p>
-<p><code class="docutils literal notranslate"><span class="pre">0.0</span></code> for a file that could not be opened as audio. float32, or float64 when
-an input of the run is longer than 2**24 s; the results passed to
+<p><code class="docutils literal notranslate"><span class="pre">0.0</span></code> for a file that could not be opened as audio, and the length that was
+decoded for a file that holds less audio than its length says. float32, or
+float64 when an input of the run is longer than 2**24 s; the results passed to
 <code class="docutils literal notranslate"><span class="pre">on_file_complete</span></code> store float32. A result that birdnet 1.6.0 or older saved
 can hold float16, which rounds a duration between 1024 and 2048 s to a whole
 second (shorter ones more finely), and an <code class="docutils literal notranslate"><span class="pre">end_time</span></code> clipped to the duration
@@ -1076,6 +1082,10 @@ carries that rounding.</p>
 <div class="versionchanged">
 <p><span class="versionmodified changed">Changed in version 1.7.0</span> A run stores float32 at least; it stored float16 when no input was longer
 than 2048 s.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in the development version</span> A file that holds less audio than its length says has the length that was
+decoded, where it had the length the file gave.</p>
 </div>
 </dd></dl>
 
@@ -1104,7 +1114,7 @@ segments share <code class="docutils literal notranslate"><span class="pre">over
 
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.AcousticEncodingResultBase.hop_duration_s">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">hop_duration_s</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L209-L221"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticEncodingResultBase.hop_duration_s" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">hop_duration_s</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L214-L226"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticEncodingResultBase.hop_duration_s" title="Link to this definition">#</a></dt>
 <dd><p>Distance in seconds of the recording between consecutive segment starts.</p>
 <p><code class="docutils literal notranslate"><span class="pre">(segment_duration_s</span> <span class="pre">-</span> <span class="pre">overlap_duration_s)</span> <span class="pre">*</span> <span class="pre">speed</span></code>: segment <code class="docutils literal notranslate"><span class="pre">j</span></code> of an
 input starts at <code class="docutils literal notranslate"><span class="pre">j</span> <span class="pre">*</span> <span class="pre">float(hop_duration_s)</span></code>. A NumPy floating-point scalar
@@ -1142,7 +1152,7 @@ stored scores or embeddings.</p>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.AcousticEncodingResultBase.model_fmin">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">model_fmin</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L186-L193"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticEncodingResultBase.model_fmin" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">model_fmin</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L191-L198"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticEncodingResultBase.model_fmin" title="Link to this definition">#</a></dt>
 <dd><p>Lowest <code class="docutils literal notranslate"><span class="pre">bandpass_fmin</span></code> in Hz that the model accepts.</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">get_sig_fmin()</span></code> of the model, not the <code class="docutils literal notranslate"><span class="pre">bandpass_fmin</span></code> of the run,
 which the result does not record.</p>
@@ -1150,7 +1160,7 @@ which the result does not record.</p>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.AcousticEncodingResultBase.model_fmax">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">model_fmax</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L195-L202"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticEncodingResultBase.model_fmax" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">model_fmax</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L200-L207"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticEncodingResultBase.model_fmax" title="Link to this definition">#</a></dt>
 <dd><p>Highest <code class="docutils literal notranslate"><span class="pre">bandpass_fmax</span></code> in Hz that the model accepts.</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">get_sig_fmax()</span></code> of the model, not the <code class="docutils literal notranslate"><span class="pre">bandpass_fmax</span></code> of the run,
 which the result does not record.</p>
@@ -1158,13 +1168,13 @@ which the result does not record.</p>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.AcousticEncodingResultBase.model_sr">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">model_sr</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L204-L207"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticEncodingResultBase.model_sr" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">model_sr</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L209-L212"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticEncodingResultBase.model_sr" title="Link to this definition">#</a></dt>
 <dd><p>Sample rate in Hz that the inputs were resampled to, <code class="docutils literal notranslate"><span class="pre">get_sample_rate()</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="birdnet.AcousticEncodingResultBase.to_dataframe">
-<span class="sig-name descname"><span class="pre">to_dataframe</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L405-L431"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticEncodingResultBase.to_dataframe" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">to_dataframe</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L410-L436"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticEncodingResultBase.to_dataframe" title="Link to this definition">#</a></dt>
 <dd><p>Return the rows of <code class="docutils literal notranslate"><span class="pre">to_structured_array()</span></code> as a pandas DataFrame.</p>
 <p>Same columns and row order; the numeric columns keep their dtypes, and the
 <code class="docutils literal notranslate"><span class="pre">input</span></code> column of a file result and the <code class="docutils literal notranslate"><span class="pre">species_name</span></code> column hold
@@ -1191,7 +1201,7 @@ arrays.</p>
 <dd><em class="sig-param"><span class="n"><span class="pre">silent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>,</dd>
 </dl>
 
-<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L433-L493"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticEncodingResultBase.to_parquet" title="Link to this definition">#</a></dt>
+<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L438-L498"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticEncodingResultBase.to_parquet" title="Link to this definition">#</a></dt>
 <dd><p>Write the table of <code class="docutils literal notranslate"><span class="pre">to_arrow_table()</span></code> to an Apache Parquet file.</p>
 <p>The file keeps the columns, their types and the schema metadata of
 <code class="docutils literal notranslate"><span class="pre">to_arrow_table()</span></code>, so its values keep their full precision. An existing
@@ -1225,7 +1235,7 @@ take no level.</span></p></li>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="birdnet.AcousticEncodingResultBase.__iter__">
-<span class="sig-name descname"><span class="pre">__iter__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L495-L500"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticEncodingResultBase.__iter__" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">__iter__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/acoustic/inference/core/result_base.py#L500-L505"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticEncodingResultBase.__iter__" title="Link to this definition">#</a></dt>
 <dd><p>Iterate over the rows of <code class="docutils literal notranslate"><span class="pre">to_structured_array()</span></code>, each a <code class="docutils literal notranslate"><span class="pre">numpy.void</span></code>.</p>
 <p>The whole array is built when the iteration starts.</p>
 <dl class="field-list simple">

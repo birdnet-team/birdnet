@@ -207,8 +207,9 @@ closes a completed run (<a class="reference internal" href="../reference/api/pro
 every input and a worker has finished a batch, <code class="docutils literal notranslate"><span class="pre">total_segments</span></code> and the estimates are
 <code class="docutils literal notranslate"><span class="pre">None</span></code> and <code class="docutils literal notranslate"><span class="pre">progress_pct</span></code> is 0.0.</p>
 <p>Close the display on <code class="docutils literal notranslate"><span class="pre">finished</span></code>, not on <code class="docutils literal notranslate"><span class="pre">progress_pct</span></code>: a run without segments sends
-a single update with <code class="docutils literal notranslate"><span class="pre">progress_pct</span></code> at 0.0. A cancelled or failed run raises without
-that update: close the display then too.</p>
+a single update with <code class="docutils literal notranslate"><span class="pre">progress_pct</span></code> at 0.0, and a run closes below 100 when a file
+has fewer segments than its length gives (<a class="reference internal" href="../guides/analyze-recordings.html#analyze-recordings-unreadable"><span class="std std-ref">Handle short, empty and unreadable files</span></a>). A
+cancelled or failed run raises without that update: close the display then too.</p>
 </section>
 <section id="pass-updates-to-an-interface">
 <span id="progress-threads"></span><h2>Pass updates to an interface<a class="headerlink" href="#pass-updates-to-an-interface" title="Link to this heading">#</a></h2>

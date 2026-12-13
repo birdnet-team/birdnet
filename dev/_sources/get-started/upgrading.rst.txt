@@ -19,6 +19,11 @@ On the main branch and in no release yet (:ref:`changelog-unreleased`).
   warning and installs birdnet without pinned dependencies. To install the same
   versions again later, record them yourself, for example with ``pip freeze``;
   birdnet 1.7.0 and older keep the extra (:ref:`installation-extras`).
+* **An MP3 with less audio than its length says** is analyzed up to where its audio
+  ends. Runs that stopped with an error finish; the segments across the end of such
+  a file get other scores than in 1.7.0, and their end time and
+  ``input_durations`` give the length that was decoded
+  (:ref:`analyze-recordings-unreadable`).
 
 .. _upgrading-1-7-0:
 .. _upgrading-1-7-0-speed:

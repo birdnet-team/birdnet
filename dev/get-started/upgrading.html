@@ -157,6 +157,11 @@ newest first. Every other change is in the <a class="reference internal" href=".
 warning and installs birdnet without pinned dependencies. To install the same
 versions again later, record them yourself, for example with <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">freeze</span></code>;
 birdnet 1.7.0 and older keep the extra (<a class="reference internal" href="installation.html#installation-extras"><span class="std std-ref">Extras</span></a>).</p></li>
+<li><p><strong>An MP3 with less audio than its length says</strong> is analyzed up to where its audio
+ends. Runs that stopped with an error finish; the segments across the end of such
+a file get other scores than in 1.7.0, and their end time and
+<code class="docutils literal notranslate"><span class="pre">input_durations</span></code> give the length that was decoded
+(<a class="reference internal" href="../guides/analyze-recordings.html#analyze-recordings-unreadable"><span class="std std-ref">Handle short, empty and unreadable files</span></a>).</p></li>
 </ul>
 </section>
 <section id="birdnet-1-7-0">

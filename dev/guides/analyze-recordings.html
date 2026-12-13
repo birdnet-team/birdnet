@@ -265,13 +265,26 @@ recordings/site-a.wav is row 0 with 86 detections
 <tr class="row-odd"><td><p>A WAV file that ends before its header says</p></td>
 <td><p>Analyzed up to where it ends.</p></td>
 </tr>
-<tr class="row-even"><td><p>A readable header, but audio that cannot be decoded</p></td>
+<tr class="row-even"><td><p>An MP3 with less audio than its length says: one without a Xing header, whose
+tags count as audio, or a copy that was cut short</p></td>
+<td><p>Analyzed up to where its audio ends, and <code class="docutils literal notranslate"><span class="pre">input_durations</span></code> holds the length
+that was decoded. The session log names the file when it has fewer segments
+than its length gives.</p></td>
+</tr>
+<tr class="row-odd"><td><p>A readable header, but audio that cannot be decoded</p></td>
 <td><p>The whole run fails with a <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">RuntimeError</span></code></a> that does not name the file
 (<a class="reference internal" href="../apps/errors.html#errors-unreadable-files"><span class="std std-ref">Find files that could not be read</span></a>). <a class="reference internal" href="large-datasets.html#large-datasets-unreadable"><span class="std std-ref">Set aside files that cannot be read</span></a> shows how to
 find it.</p></td>
 </tr>
 </tbody>
 </table>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in the development version</span> An MP3 with less audio than its length says is analyzed up to where its audio
+ends. Before, a segment past that end failed the whole run with
+<code class="bn-extmsg docutils literal notranslate"><span class="pre">ValueError:</span> <span class="pre">invalid</span> <span class="pre">number</span> <span class="pre">of</span> <span class="pre">data</span> <span class="pre">points</span> <span class="pre">(0)</span> <span class="pre">specified</span></code>, the segment
+across the end was stretched to the length the file gave, and
+<code class="docutils literal notranslate"><span class="pre">input_durations</span></code> held that length.</p>
+</div>
 </section>
 <section id="analyze-long-recordings">
 <span id="analyze-recordings-long"></span><h2>Analyze long recordings<a class="headerlink" href="#analyze-long-recordings" title="Link to this heading">#</a></h2>

@@ -173,6 +173,12 @@ and this project adheres to <a class="reference external" href="https://semver.o
 <li><p>The <code class="docutils literal notranslate"><span class="pre">repro</span></code> extra, which pinned the versions of the dependencies: the pins covered every package on Linux with Python 3.11 and 3.12 only, most dated from November 2025, and no test compared results under them. <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;birdnet[repro]&quot;</span></code> now prints a warning and installs birdnet without pins; birdnet 1.7.0 and older keep the extra (<a class="reference external" href="https://github.com/birdnet-team/birdnet/issues/88">#88</a>, <a class="reference external" href="https://github.com/birdnet-team/birdnet/pull/216">#216</a>).</p></li>
 </ul>
 </section>
+<section id="unreleased-bugfixes">
+<h3>Bugfixes<a class="headerlink" href="#unreleased-bugfixes" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>An MP3 with less audio than its length says no longer fails the run: libsndfile takes the length of an MP3 without a Xing header from the file size, tags included, so a segment could start past the end of the audio, read no samples and stop the analysis of every file with <code class="docutils literal notranslate"><span class="pre">ValueError:</span> <span class="pre">invalid</span> <span class="pre">number</span> <span class="pre">of</span> <span class="pre">data</span> <span class="pre">points</span> <span class="pre">(0)</span> <span class="pre">specified</span></code>, and the segment across the end was stretched to the announced length. Such a file, or a copy that was cut short, is now analyzed up to where its audio ends, and <code class="docutils literal notranslate"><span class="pre">input_durations</span></code> and the end times of its segments give the length that was decoded (<a class="reference external" href="https://github.com/birdnet-team/birdnet/issues/215">#215</a>, <a class="reference external" href="https://github.com/birdnet-team/birdnet/pull/217">#217</a>).</p></li>
+</ul>
+</section>
 </section>
 <section id="v1-7-0">
 <h2><a class="reference external" href="https://github.com/birdnet-team/birdnet/compare/v1.6.0...v1.7.0">1.7.0</a> - 2026-12-09<a class="headerlink" href="#v1-7-0" title="Link to this heading">#</a></h2>
@@ -897,6 +903,7 @@ and this project adheres to <a class="reference external" href="https://semver.o
 <li><a class="reference internal" href="#">Changelog</a><ul>
 <li><a class="reference internal" href="#unreleased">Unreleased</a><ul>
 <li><a class="reference internal" href="#unreleased-removed">Removed</a></li>
+<li><a class="reference internal" href="#unreleased-bugfixes">Bugfixes</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#v1-7-0">1.7.0 - 2026-12-09</a><ul>
