@@ -15,6 +15,13 @@ Development version
 
 On the main branch and in no release yet (:ref:`changelog-unreleased`).
 
+* **A large batch starts one** ``onnx`` **worker on a CPU.** With ``n_workers=None``
+  and a ``batch_size`` of eight segments per physical core or more, a session on up to
+  12 cores starts one worker that runs a segment on each core, where it started the
+  count that the memory held, up to one per core. It holds one copy of the model and
+  ran from 3 % slower (4 cores) to 6 % faster (12 cores) than a worker per core.
+  Pass ``n_workers`` to choose the count yourself
+  (:ref:`performance-default-workers`).
 * **The default worker count of** ``onnx`` **on a CPU can be lower.** Where the memory
   holds more workers than half the number of cores but fewer than four fifths of it,
   a session with ``n_workers=None`` starts half the number of cores, with two threads

@@ -86,10 +86,10 @@ def test_the_default_is_the_core_count_when_memory_is_plentiful(
   assert session._conf.processing_conf.workers == 32
 
 
-def test_an_onnx_batch_however_large_keeps_a_worker_per_core(
+def test_beyond_12_cores_an_onnx_batch_however_large_keeps_a_worker_per_core(
   tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-  """One worker with a large batch saves memory, and was 4 % slower on a laptop."""
+  """One worker's threads are measured on up to 12 cores."""
   from birdnet.acoustic.models.v3_0.onnx import AcousticOnnxBackendFP32V3_0
 
   _simulate(monkeypatch, 10**6)
@@ -99,7 +99,7 @@ def test_an_onnx_batch_however_large_keeps_a_worker_per_core(
     backend_kwargs={},
     model_path=tmp_path / "model.onnx",
     n_producers=1,
-    batch_size=4 * 32,
+    batch_size=8 * 32,
     prefetch_ratio=1,
     segment_samples=96_000,
   )
@@ -126,6 +126,7 @@ def _default(
   segment_samples: int,
   device: str,
   batch_size: int = 64,
+  prefetch_ratio: int = 1,
 ) -> int:
   return memory.default_n_workers(
     backend_type=backend,  # type: ignore[arg-type]
@@ -133,7 +134,7 @@ def _default(
     model_path=Path("model"),
     n_producers=1,
     batch_size=batch_size,
-    prefetch_ratio=1,
+    prefetch_ratio=prefetch_ratio,
     segment_samples=segment_samples,
     device=device,
   )
@@ -447,3 +448,163 @@ def test_the_record_of_a_kept_count_names_no_idle_cores(
 
   [decision] = [r.getMessage() for r in caplog.records if "n_workers" in r.getMessage()]
   assert decision.startswith("n_workers defaulted to 6 (12 would need ~6336 MiB): ")
+
+
+def _with_and_without_one_worker(
+  monkeypatch: pytest.MonkeyPatch, backend: type, batch_size: int, device: str = "CPU"
+) -> tuple[int, int]:
+  """What the default starts, and what it starts from the memory alone."""
+  started = _default(backend, {}, 96_000, device, batch_size)
+  monkeypatch.setattr(memory, "_ONE_WORKER_MAX_CORES", 0)
+  return started, _default(backend, {}, 96_000, device, batch_size)
+
+
+@pytest.mark.parametrize("cores", [2, 4, 8, 12])
+def test_onnx_with_eight_rows_per_core_starts_one_worker_where_more_would_fit(
+  monkeypatch: pytest.MonkeyPatch, cores: int
+) -> None:
+  _machine(monkeypatch, available_mib=32_768, model_mib=329.4, cores=cores)
+
+  assert _with_and_without_one_worker(
+    monkeypatch, AcousticOnnxBackendFP32V3_0, 8 * cores
+  ) == (1, cores)
+
+
+def test_the_fp16_onnx_model_starts_one_worker_too(
+  monkeypatch: pytest.MonkeyPatch,
+) -> None:
+  _machine(monkeypatch, available_mib=32_768, model_mib=165.0)
+
+  assert _with_and_without_one_worker(monkeypatch, AcousticOnnxBackendFP16V3_0, 96) == (
+    1,
+    12,
+  )
+
+
+@pytest.mark.parametrize("cores", [2, 4, 12])
+def test_onnx_with_one_row_fewer_keeps_the_count_that_fits(
+  monkeypatch: pytest.MonkeyPatch, cores: int
+) -> None:
+  _machine(monkeypatch, available_mib=32_768, model_mib=329.4, cores=cores)
+
+  assert (
+    _default(AcousticOnnxBackendFP32V3_0, {}, 96_000, "CPU", 8 * cores - 1) == cores
+  )
+
+
+def test_onnx_with_one_ring_slot_keeps_the_count_that_fits(
+  monkeypatch: pytest.MonkeyPatch,
+) -> None:
+  """With ``prefetch_ratio=0`` one worker and the producer would take turns."""
+  _machine(monkeypatch, available_mib=32_768, model_mib=329.4)
+
+  workers = [
+    _default(AcousticOnnxBackendFP32V3_0, {}, 96_000, "CPU", 96, prefetch_ratio=ratio)
+    for ratio in (0, 1, 2)
+  ]
+
+  assert workers == [12, 1, 1]
+
+
+@pytest.mark.parametrize("cores", [2, 12])
+def test_onnx_with_no_batch_size_keeps_the_count_that_fits(
+  monkeypatch: pytest.MonkeyPatch, cores: int
+) -> None:
+  _machine(monkeypatch, available_mib=32_768, model_mib=329.4, cores=cores)
+  batch_size = memory.default_batch_size(AcousticOnnxBackendFP32V3_0, "CPU")
+
+  assert _default(AcousticOnnxBackendFP32V3_0, {}, 96_000, "CPU", batch_size) == cores
+
+
+def test_onnx_on_13_cores_keeps_the_count_that_fits(
+  monkeypatch: pytest.MonkeyPatch,
+) -> None:
+  _machine(monkeypatch, available_mib=32_768, model_mib=329.4, cores=13)
+
+  assert _default(AcousticOnnxBackendFP32V3_0, {}, 96_000, "CPU", 8 * 13) == 13
+
+
+def test_one_onnx_worker_starts_even_when_it_does_not_fit(
+  monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+  _machine(monkeypatch, available_mib=300, model_mib=329.4)
+
+  with caplog.at_level(logging.INFO, logger="birdnet"):
+    assert _default(AcousticOnnxBackendFP32V3_0, {}, 96_000, "CPU", 96) == 1
+
+  [decision] = [r.getMessage() for r in caplog.records if "n_workers" in r.getMessage()]
+  assert decision == (
+    "n_workers defaulted to 1 (batch size 96 holds 8 segments or more for each of "
+    "the 12 cores, which one worker runs on 12 threads): it needs about 727 MiB, "
+    "300 MiB available (host)."
+  )
+
+
+def test_the_record_of_one_worker_names_the_cores_of_the_machine(
+  monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+  _machine(monkeypatch, available_mib=32_768, model_mib=329.4, cores=4)
+
+  with caplog.at_level(logging.INFO, logger="birdnet"):
+    assert _default(AcousticOnnxBackendFP32V3_0, {}, 96_000, "CPU", 40) == 1
+
+  [decision] = [r.getMessage() for r in caplog.records if "n_workers" in r.getMessage()]
+  assert decision.startswith(
+    "n_workers defaulted to 1 (batch size 40 holds 8 segments or more for each of "
+    "the 4 cores, which one worker runs on 4 threads): it needs about "
+  )
+
+
+@pytest.mark.parametrize(
+  ("backend", "kwargs"),
+  [
+    (AcousticTFBackendFP32V2_4, {backends.TF_BACKEND_LIB_ARG: "tflite"}),
+    (AcousticPTBackendFP32V3_0, {}),
+    (AcousticPBBackendFP32V2_4, {}),
+  ],
+)
+def test_the_other_backends_keep_their_count_with_eight_rows_per_core(
+  monkeypatch: pytest.MonkeyPatch, backend: type, kwargs: dict
+) -> None:
+  _machine(monkeypatch, available_mib=10**6, model_mib=50.0)
+
+  assert _default(backend, kwargs, 96_000, "CPU", 96) == 12
+
+
+def test_onnx_on_a_gpu_keeps_its_count_with_eight_rows_per_core(
+  monkeypatch: pytest.MonkeyPatch,
+) -> None:
+  _machine(monkeypatch, available_mib=10**6, model_mib=329.4)
+
+  assert _default(AcousticOnnxBackendFP32V3_0, {}, 96_000, "GPU", 96) == 12
+
+
+def test_an_onnx_device_list_keeps_one_worker_for_each_entry(
+  monkeypatch: pytest.MonkeyPatch,
+) -> None:
+  _machine(monkeypatch, available_mib=10**6, model_mib=329.4)
+
+  n_workers = memory.default_n_workers(
+    backend_type=AcousticOnnxBackendFP32V3_0,
+    backend_kwargs={},
+    model_path=Path("model"),
+    n_producers=1,
+    batch_size=96,
+    prefetch_ratio=1,
+    segment_samples=96_000,
+    device=["CPU", "CPU", "CPU"],
+  )
+
+  assert n_workers == 3
+
+
+def test_one_core_is_not_called_one_worker_for_the_batch(
+  monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+  _machine(monkeypatch, available_mib=32_768, model_mib=329.4, cores=1)
+
+  with caplog.at_level(logging.INFO, logger="birdnet"):
+    assert _default(AcousticOnnxBackendFP32V3_0, {}, 96_000, "CPU") == 1
+
+  [decision] = [r.getMessage() for r in caplog.records if "n_workers" in r.getMessage()]
+  assert decision.startswith("n_workers defaulted to 1 (one per physical core): ")
