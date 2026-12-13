@@ -160,7 +160,7 @@ def test_a_foreign_message_is_rejected_not_stored() -> None:
 
   target = SimpleNamespace()
   with pytest.raises(RuntimeError, match="delivered something else's message"):
-    ProducerResources.store_unprocessed_inputs(target, [{"not", "ints"}, 42])  # type: ignore[arg-type]
+    ProducerResources.store_unprocessed_inputs(target, [({"not", "ints"}, {}), 42])  # type: ignore[arg-type]
   with pytest.raises(RuntimeError, match="delivered something else's message"):
     StatisticsResources.store_performance_result(target, object())  # type: ignore[arg-type]
   assert not isinstance(

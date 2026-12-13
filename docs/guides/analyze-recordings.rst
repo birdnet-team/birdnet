@@ -106,10 +106,22 @@ Handle short, empty and unreadable files
        (:ref:`results-unreadable`).
    * - A WAV file that ends before its header says
      - Analyzed up to where it ends.
+   * - An MP3 with less audio than its length says: one without a Xing header, whose
+       tags count as audio, or a copy that was cut short
+     - Analyzed up to where its audio ends, and ``input_durations`` holds the length
+       that was decoded. The session log names the file when it has fewer segments
+       than its length gives.
    * - A readable header, but audio that cannot be decoded
      - The whole run fails with a :exc:`RuntimeError` that does not name the file
        (:ref:`errors-unreadable-files`). :ref:`large-datasets-unreadable` shows how to
        find it.
+
+.. versionchanged:: next
+   An MP3 with less audio than its length says is analyzed up to where its audio
+   ends. Before, a segment past that end failed the whole run with
+   :extmsg:`ValueError: invalid number of data points (0) specified`, the segment
+   across the end was stretched to the length the file gave, and
+   ``input_durations`` held that length.
 
 .. _analyze-recordings-long:
 

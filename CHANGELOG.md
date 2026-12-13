@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The `repro` extra, which pinned the versions of the dependencies: the pins covered every package on Linux with Python 3.11 and 3.12 only, most dated from November 2025, and no test compared results under them. `pip install "birdnet[repro]"` now prints a warning and installs birdnet without pins; birdnet 1.7.0 and older keep the extra ([#88](https://github.com/birdnet-team/birdnet/issues/88), [#216](https://github.com/birdnet-team/birdnet/pull/216)).
 
+### Bugfixes
+
+- An MP3 with less audio than its length says no longer fails the run: libsndfile takes the length of an MP3 without a Xing header from the file size, tags included, so a segment could start past the end of the audio, read no samples and stop the analysis of every file with `ValueError: invalid number of data points (0) specified`, and the segment across the end was stretched to the announced length. Such a file, or a copy that was cut short, is now analyzed up to where its audio ends, and `input_durations` and the end times of its segments give the length that was decoded ([#215](https://github.com/birdnet-team/birdnet/issues/215), [#217](https://github.com/birdnet-team/birdnet/pull/217)).
+
 ## [1.7.0] - 2026-12-09
 
 ### Added
