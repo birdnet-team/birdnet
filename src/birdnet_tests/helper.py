@@ -13,6 +13,7 @@ from typing import IO, Generic, TypeVar
 
 import numpy as np
 import pytest
+import soundfile
 
 from birdnet.acoustic.inference.core.encoding.encoding_result import (
   AcousticEncodingResultBase,
@@ -698,3 +699,13 @@ def write_mp3(path: Path, n_frames: int, *, tag_bytes: int = 0) -> Path:
     )
   path.write_bytes(tag + frames)
   return path
+
+
+def decode_once(path: Path) -> tuple[np.ndarray, int]:
+  """The frames of a file from one read, and its sample rate.
+
+  Not `soundfile.read`: it seeks to the start first, which moves the samples of
+  an MP3 at 8, 16 and 22.05 kHz by up to 2e-9.
+  """
+  with soundfile.SoundFile(path) as audio_file:
+    return audio_file.read(dtype="float32"), audio_file.samplerate

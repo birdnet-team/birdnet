@@ -748,7 +748,7 @@ def get_file_segments_with_overlap(
   assert audio_path.is_file()
   assert audio_path.suffix.upper() in SF_FORMATS
 
-  with soundfile.SoundFile(audio_path) as audio_file:
+  with ContinuousSoundFile(audio_path) as audio_file:
     segments = get_segments_with_overlap(
       audio_n_samples,
       sample_rate,
@@ -763,11 +763,29 @@ def get_file_segments_with_overlap(
     yield from segments
 
 
+class ContinuousSoundFile(soundfile.SoundFile):
+  """A file opened for reading whose decoder runs on from one read to the next.
+
+  python-soundfile seeks to the position a read has reached after every read.
+  An MP3 decoder starts anew on a seek, without the frames before it that the
+  next ones build on: with small frames (8 kbit/s at 16 kHz) up to 0.3 s after
+  every read then decode wrong.
+  """
+
+  def seek(self, frames: int, whence: int = soundfile.SEEK_SET) -> int:
+    if whence == soundfile.SEEK_SET and frames == self.tell():
+      return frames
+    position: int = super().seek(frames, whence)
+    return position
+
+
 class SequentialFileReader:
   """Reads the ``[start, end)`` windows of one open file, front to back.
 
   Windows arrive in increasing order and may overlap earlier ones; the frames
-  still held are reused, so only new frames are decoded.
+  still held are reused, so only new frames are decoded. A window that starts
+  after them is reached by reading on, as a seek starts an MP3 decoder anew
+  (see `ContinuousSoundFile`).
   Reopening the file and seeking to every window instead costs an MP3 a scan
   from the start of the file (libsndfile has no seek index for it): 70 ms per
   3 s window of a 60 min file, i.e. quadratic in the file's duration.
@@ -784,7 +802,10 @@ class SequentialFileReader:
     assert 0 <= start_samples < end_samples
     frames_end = self._frames_start + len(self._frames)
     if not self._frames_start <= start_samples <= frames_end:
-      self._file.seek(start_samples)
+      if start_samples > frames_end:
+        self._read_on(start_samples - frames_end, end_samples - start_samples)
+      else:
+        self._file.seek(start_samples)
       self._frames = self._frames[:0]
       self._frames_start = start_samples
       frames_end = start_samples
@@ -800,6 +821,15 @@ class SequentialFileReader:
     mono = convert_to_mono(window)
     # The buffer is reused for the next window, so hand out a copy.
     return mono.copy() if mono is window else mono
+
+  def _read_on(self, n_frames: int, piece_frames: int) -> None:
+    """Decodes the next frames and drops them, a piece at a time."""
+    while n_frames > 0:
+      n_read = len(self._file.read(min(n_frames, piece_frames), dtype="float32"))
+      if n_read == 0:
+        # The file has ended.
+        return
+      n_frames -= n_read
 
 
 def get_data_segments_with_overlap(
@@ -874,7 +904,7 @@ def get_segments_with_overlap(
     )
   ):
     if n_decoded is not None and start_samples_scaled >= n_decoded:
-      # Not read: the reader would seek past the end of the file.
+      # Not read: the input has ended before this window.
       return
     audio = audio_read_fn(start_samples_scaled, end_samples_scaled)
     assert audio.dtype == np.float32

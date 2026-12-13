@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Bugfixes
 
+- An MP3 with a low bitrate, such as 32 kbit/s at 44.1 kHz or 16 kbit/s at 16 kHz, was decoded wrong for up to 290 ms after the start of every segment: python-soundfile seeks after each read, and the MP3 decoder then starts anew without the frames that small frames build on. A file is now decoded in one go, which moves the scores of such a recording by up to 0.19, with 2 s of overlap by up to 0.54 ([#219](https://github.com/birdnet-team/birdnet/pull/219)).
 - An MP3 with less audio than its length says no longer fails the run: libsndfile takes the length of an MP3 without a Xing header from the file size, tags included, so a segment could start past the end of the audio, read no samples and stop the analysis of every file with `ValueError: invalid number of data points (0) specified`, and the segment across the end was stretched to the announced length. Such a file, or a copy that was cut short, is now analyzed up to where its audio ends, and `input_durations` and the end times of its segments give the length that was decoded ([#215](https://github.com/birdnet-team/birdnet/issues/215), [#217](https://github.com/birdnet-team/birdnet/pull/217)).
 
 ## [1.7.0] - 2026-12-09
