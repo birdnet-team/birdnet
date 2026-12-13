@@ -70,7 +70,7 @@
                     }
                     target = target || "stable";
                     // A page the default version lacks may exist in dev, as a page
-                    // the README of main links before its release does.
+                    // added since the last release does.
                     return fetch(base + target + "/" + rest, { method: "HEAD" })
                         .then(function (r) {
                             if (r.ok || target === "dev") return r.ok;

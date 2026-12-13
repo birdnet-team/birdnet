@@ -2,8 +2,8 @@
 
 [![CI](https://github.com/birdnet-team/birdnet/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/birdnet-team/birdnet/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/github/birdnet-team/birdnet/branch/main/graph/badge.svg?token=DZ8LB2Q5I0)](https://codecov.io/github/birdnet-team/birdnet)
-[![PyPI](https://img.shields.io/pypi/v/birdnet.svg)](https://pypi.python.org/pypi/birdnet)
-![PyPI](https://img.shields.io/pypi/pyversions/birdnet.svg)
+[![PyPI](https://img.shields.io/pypi/v/birdnet.svg)](https://pypi.org/project/birdnet/)
+[![Python versions](https://img.shields.io/pypi/pyversions/birdnet.svg)](https://pypi.org/project/birdnet/)
 [![MIT](https://img.shields.io/github/license/birdnet-team/birdnet.svg)](https://github.com/birdnet-team/birdnet/blob/main/LICENSE.md)
 [![Support our work](https://img.shields.io/badge/Support%20our%20work-8A2BE2?logo=githubsponsors&logoColor=white)](https://birdnet.cornell.edu/donate)
 
@@ -52,7 +52,7 @@ pip install "birdnet[and-cuda]"  # TensorFlow, with CUDA on Linux
 pip install "birdnet[pt]"        # PyTorch
 ```
 
-[Installation](https://birdnet-team.github.io/birdnet/get-started/installation.html)
+[Installation](https://birdnet-team.github.io/birdnet/stable/get-started/installation.html)
 lists the runtimes per platform and Python version.
 
 ## Usage
@@ -107,24 +107,24 @@ The first `load` of a model downloads its files into birdnet's model cache. The 
 [example](https://github.com/birdnet-team/birdnet/tree/main/example) holds both analyses
 as scripts that write CSV files, and the files they wrote; run them from the root of the
 repository. The
-[Quickstart](https://birdnet-team.github.io/birdnet/get-started/quickstart.html)
+[Quickstart](https://birdnet-team.github.io/birdnet/stable/get-started/quickstart.html)
 continues from here.
 
 ## Documentation
 
-* [Get started](https://birdnet-team.github.io/birdnet/get-started.html): installation,
+* [Get started](https://birdnet-team.github.io/birdnet/stable/get-started.html): installation,
   quickstart, how birdnet works, choosing a model and backend, upgrading
-* [Guides](https://birdnet-team.github.io/birdnet/guides.html): recordings and large
+* [Guides](https://birdnet-team.github.io/birdnet/stable/guides.html): recordings and large
   datasets, results and scores, species lists, segments, embeddings, the geo model,
   custom classifiers, Perch v2
-* [Deployment](https://birdnet-team.github.io/birdnet/deployment.html): throughput and
+* [Deployment](https://birdnet-team.github.io/birdnet/stable/deployment.html): throughput and
   memory, benchmarks, GPUs, the model cache and offline use, clusters and small devices
-* [Build apps](https://birdnet-team.github.io/birdnet/apps.html): processes, sessions,
+* [Build apps](https://birdnet-team.github.io/birdnet/stable/apps.html): processes, sessions,
   progress and cancellation, downloads, error handling, logging
-* [Reference](https://birdnet-team.github.io/birdnet/reference.html): the API, models,
+* [Reference](https://birdnet-team.github.io/birdnet/stable/reference.html): the API, models,
   the support matrix, backends, result formats, environment variables, the
   `birdnet-benchmark` command, the changelog
-* [Help](https://birdnet-team.github.io/birdnet/help.html): troubleshooting, questions
+* [Help](https://birdnet-team.github.io/birdnet/stable/help.html): troubleshooting, questions
   and answers, reporting a problem
 
 ## License
@@ -142,7 +142,7 @@ continues from here.
   The BirdNET 2.4 models are licensed under the
   [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/).
   Perch v2, a model by Google, has its own license:
-  [Models](https://birdnet-team.github.io/birdnet/reference/models.html#models-licenses)
+  [Models](https://birdnet-team.github.io/birdnet/stable/reference/models.html#models-licenses)
   lists the source and license of every model.
 
 Review the license terms of each model before you use it. The BirdNET team considers

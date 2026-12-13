@@ -18,8 +18,9 @@ when reviewing PRs. Everything here can be verified from the diff text alone.
   `load_perch_v2` in `src/birdnet/model_loader.py`, it must also update
   `src/birdnet/model_loader.pyi`.
 - **Changelog.** User-facing bugfixes and features need a `CHANGELOG.md` entry
-  under `[Unreleased]`, written as a self-contained paragraph (cause and effect),
-  not just "fixed X".
+  under `[Unreleased]`: one or two sentences covering cause and effect, not just
+  "fixed X", citing the PR as a markdown link. Only a breaking change may run to a
+  paragraph.
 - **Timing tests.** Latency/duration assertions must test invariants — e.g. the
   minimum of several samples against a floor — never a mean or median, which
   flakes on loaded CI runners.

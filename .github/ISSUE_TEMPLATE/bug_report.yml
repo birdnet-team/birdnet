@@ -8,7 +8,7 @@ body:
       value: |
         Thanks for taking the time to file a report.
 
-        **Check the known causes first.** Search the [troubleshooting page](https://birdnet-team.github.io/birdnet/help/troubleshooting.html) for a distinctive part of the error message and, after an upgrade, read [Upgrading](https://birdnet-team.github.io/birdnet/get-started/upgrading.html). Then rule out the four things that look like bugs but usually are not:
+        **Check the known causes first.** Search the [troubleshooting page](https://birdnet-team.github.io/birdnet/stable/help/troubleshooting.html) for a distinctive part of the error message and, after an upgrade, read [Upgrading](https://birdnet-team.github.io/birdnet/stable/get-started/upgrading.html). Then rule out the four things that look like bugs but usually are not:
 
         - **A download that the network broke off.** Official models download on first use, about
           3 GB for the full set, from Zenodo, GitHub and tuc.cloud. birdnet retries a broken
@@ -48,7 +48,7 @@ body:
       label: What happened, and what did you expect?
       description: >
         Describe what happened and what you expected. Paste the full traceback, with both
-        [parts of the message](https://birdnet-team.github.io/birdnet/apps/errors.html#errors-failed-run)
+        [parts of the message](https://birdnet-team.github.io/birdnet/stable/apps/errors.html#errors-failed-run)
         of a failed analysis.
       placeholder: |
         I called load("acoustic", "3.0", "pt") and got ... . I expected ... .
@@ -88,7 +88,7 @@ body:
         `Ubuntu 24.04 x86_64`. Add your install command, such as `pip install "birdnet[tf]"`, the
         `BIRDNET_…` environment variables you set and, for a checkout of the repository, its commit.
         For a GPU problem, add the output of the script under "Check what the runtimes see" on
-        [GPUs](https://birdnet-team.github.io/birdnet/deployment/gpus.html#gpus-install-check).
+        [GPUs](https://birdnet-team.github.io/birdnet/stable/deployment/gpus.html#gpus-install-check).
       render: text
     validations:
       required: true
