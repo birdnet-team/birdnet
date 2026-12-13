@@ -1,4 +1,5 @@
 import shutil
+from itertools import pairwise
 from math import ceil
 from pathlib import Path
 from types import SimpleNamespace
@@ -12,6 +13,12 @@ from birdnet.acoustic.inference.core.producer import (
   get_audio_duration_from_sf,
   get_file_segments_with_overlap,
 )
+from birdnet.utils.segments import (
+  duration_as_samples,
+  get_hop_samples,
+  get_segment_start_samples,
+)
+from birdnet_tests.helper import decode_once
 from birdnet_tests.test_files import AUDIO_FORMATS_DIR, TEST_FILE_LONG
 
 pytestmark = pytest.mark.no_tf
@@ -33,6 +40,58 @@ def format_can_be_read(filename: str) -> bool:
   )
   result = len(res) == 40
   return result
+
+
+@pytest.mark.parametrize("overlap_s", [0.0, 2.0, 2.9])
+def test_an_mp3_of_small_frames_is_cut_from_one_decode(overlap_s: float) -> None:
+  """Wrong audio after each read would show from the second segment on."""
+  path = AUDIO_FORMATS_DIR / "soundscape_8kbps.mp3"
+  whole, sr = decode_once(path)
+  hop = round((3 - overlap_s) * sr)
+
+  segments = list(
+    get_file_segments_with_overlap(
+      path,
+      len(whole),
+      sr,
+      segment_duration_s=3,
+      overlap_duration_s=overlap_s,
+      target_sample_rate=sr,
+      speed=1,
+    )
+  )
+
+  assert len(segments) == ceil(len(whole) / hop) > 1
+  for index, segment in enumerate(segments):
+    expected = whole[index * hop : index * hop + 3 * sr]
+    np.testing.assert_array_equal(segment, expected)
+
+
+def test_segments_with_a_frame_between_them_are_cut_from_one_decode() -> None:
+  """A third of a second is 5333.33 frames: some segments start a frame after
+  the one before them ends, and a seek to that frame would decode it wrong."""
+  path = AUDIO_FORMATS_DIR / "soundscape_8kbps.mp3"
+  whole, sr = decode_once(path)
+  segment_s = 1 / 3
+  n_segment = duration_as_samples(segment_s, sr)
+  hop = get_hop_samples(segment_s, 0, sr)
+
+  segments = list(
+    get_file_segments_with_overlap(
+      path,
+      len(whole),
+      sr,
+      segment_duration_s=segment_s,
+      overlap_duration_s=0,
+      target_sample_rate=sr,
+      speed=1,
+    )
+  )
+
+  starts = [get_segment_start_samples(index, hop) for index in range(len(segments))]
+  assert sum(b - a > n_segment for a, b in pairwise(starts)) == 12
+  for start, segment in zip(starts, segments, strict=True):
+    np.testing.assert_array_equal(segment, whole[start : start + n_segment])
 
 
 def test_mono_can_be_read() -> None:

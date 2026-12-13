@@ -32,6 +32,7 @@ encode -i "$INFILE" -filter_complex "[0:a]pan=3c|c0=c0|c1=c0|c2=c0" "$OUTDIR/${B
 
 # verlustbehaftet (komprimiert)                                #
 encode -i "$INFILE" -c:a libmp3lame    -b:a 192k  "$OUTDIR/$BASENAME.mp3"   # MP3
+encode -i "$INFILE" -t 12 -ac 1 -ar 16000 -c:a libmp3lame -b:a 8k "$OUTDIR/${BASENAME}_8kbps.mp3"   # MP3, 12 s in frames of 36 bytes
 encode -i "$INFILE" -c:a aac           -b:a 192k  "$OUTDIR/$BASENAME.aac"   # AAC „roher“ Stream
 encode -i "$INFILE" -c:a aac           -b:a 192k  "$OUTDIR/$BASENAME.m4a"   # AAC im MP4-Container
 encode -i "$INFILE" -c:a libvorbis     -q:a 5     "$OUTDIR/$BASENAME.ogg"   # Ogg/Vorbis

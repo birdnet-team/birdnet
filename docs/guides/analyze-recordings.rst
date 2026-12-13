@@ -137,6 +137,12 @@ recordings in a run of their own (:ref:`performance-result`).
    Each file is read once. A producer used to reopen it for every segment, so reading
    an MP3 file slowed down with the square of its length.
 
+.. versionchanged:: next
+   An MP3 is decoded in one go from its first segment to its last. Before, the
+   decoder started anew at every segment, and in a file with a low bitrate, such as
+   32 kbit/s at 44.1 kHz or 16 kbit/s at 16 kHz, the 17 to 290 ms after each start
+   held wrong audio.
+
 Leave ``max_audio_duration_min`` at ``None``: a number saves almost no memory, and an
 input with more segments than it allows fails the run.
 

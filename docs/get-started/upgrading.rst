@@ -24,6 +24,10 @@ On the main branch and in no release yet (:ref:`changelog-unreleased`).
   a file get other scores than in 1.7.0, and their end time and
   ``input_durations`` give the length that was decoded
   (:ref:`analyze-recordings-unreadable`).
+* **MP3 recordings with a low bitrate**, such as 32 kbit/s at 44.1 kHz or
+  16 kbit/s at 16 kHz, score differently than with 1.7.0: the audio after the
+  start of every segment was decoded wrong, and no longer is
+  (:ref:`analyze-recordings-long`).
 
 .. _upgrading-1-7-0:
 .. _upgrading-1-7-0-speed:
