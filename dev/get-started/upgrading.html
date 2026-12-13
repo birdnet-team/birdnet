@@ -162,6 +162,10 @@ ends. Runs that stopped with an error finish; the segments across the end of suc
 a file get other scores than in 1.7.0, and their end time and
 <code class="docutils literal notranslate"><span class="pre">input_durations</span></code> give the length that was decoded
 (<a class="reference internal" href="../guides/analyze-recordings.html#analyze-recordings-unreadable"><span class="std std-ref">Handle short, empty and unreadable files</span></a>).</p></li>
+<li><p><strong>MP3 recordings with a low bitrate</strong>, such as 32 kbit/s at 44.1 kHz or
+16 kbit/s at 16 kHz, score differently than with 1.7.0: the audio after the
+start of every segment was decoded wrong, and no longer is
+(<a class="reference internal" href="../guides/analyze-recordings.html#analyze-recordings-long"><span class="std std-ref">Analyze long recordings</span></a>).</p></li>
 </ul>
 </section>
 <section id="birdnet-1-7-0">
