@@ -560,7 +560,9 @@ thread pools</p></td>
 </tbody>
 </table>
 <p>The share is <code class="docutils literal notranslate"><span class="pre">max(1,</span> <span class="pre">cores</span> <span class="pre">//</span> <span class="pre">n)</span></code>, where <code class="docutils literal notranslate"><span class="pre">n</span></code> is the number of workers whose device
-is a CPU: on 8 physical cores, 3 CPU workers get 2 threads each.
+is a CPU: on 8 physical cores, 3 CPU workers get 2 threads each, and 5 get one each
+and leave 3 cores idle, which the default worker count of <code class="docutils literal notranslate"><span class="pre">onnx</span></code> avoids
+(<a class="reference internal" href="../deployment/performance.html#performance-default-workers"><span class="std std-ref">Check the default worker count</span></a>).
 <code class="docutils literal notranslate"><span class="pre">cores</span></code> is <code class="docutils literal notranslate"><span class="bn-wrap"><span class="pre">psutil.cpu_count(logical=False)</span></span></code>, or 1 if psutil cannot tell,
 efficiency cores included. CPU affinity and container quotas are not read
 (<a class="reference internal" href="../deployment/clusters.html#clusters-size"><span class="std std-ref">Size the job</span></a>).</p>

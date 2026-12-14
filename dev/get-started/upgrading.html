@@ -153,6 +153,18 @@ newest first. Every other change is in the <a class="reference internal" href=".
 <span id="upgrading-next"></span><h2>Development version<a class="headerlink" href="#development-version" title="Link to this heading">#</a></h2>
 <p>On the main branch and in no release yet (<a class="reference internal" href="../reference/changelog.html#unreleased"><span class="std std-ref">Unreleased</span></a>).</p>
 <ul class="simple">
+<li><p><strong>A large batch starts one</strong> <code class="docutils literal notranslate"><span class="pre">onnx</span></code> <strong>worker on a CPU.</strong> With <code class="docutils literal notranslate"><span class="pre">n_workers=None</span></code>
+and a <code class="docutils literal notranslate"><span class="pre">batch_size</span></code> of eight segments per physical core or more, a session on up to
+12 cores starts one worker that runs a segment on each core, where it started the
+count that the memory held, up to one per core. It holds one copy of the model and
+ran from 3 % slower (4 cores) to 6 % faster (12 cores) than a worker per core.
+Pass <code class="docutils literal notranslate"><span class="pre">n_workers</span></code> to choose the count yourself
+(<a class="reference internal" href="../deployment/performance.html#performance-default-workers"><span class="std std-ref">Check the default worker count</span></a>).</p></li>
+<li><p><strong>The default worker count of</strong> <code class="docutils literal notranslate"><span class="pre">onnx</span></code> <strong>on a CPU can be lower.</strong> Where the memory
+holds more workers than half the number of cores but fewer than four fifths of it,
+a session with <code class="docutils literal notranslate"><span class="pre">n_workers=None</span></code> starts half the number of cores, with two threads
+per worker: on 12 cores 6 workers where 7, 8 or 9 fit. Pass <code class="docutils literal notranslate"><span class="pre">n_workers</span></code> to choose
+the count yourself (<a class="reference internal" href="../deployment/performance.html#performance-default-workers"><span class="std std-ref">Check the default worker count</span></a>).</p></li>
 <li><p><strong>The</strong> <code class="docutils literal notranslate"><span class="pre">repro</span></code> <strong>extra is removed.</strong> <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;birdnet[repro]&quot;</span></code> prints a
 warning and installs birdnet without pinned dependencies. To install the same
 versions again later, record them yourself, for example with <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">freeze</span></code>;

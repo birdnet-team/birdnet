@@ -167,6 +167,13 @@
 and this project adheres to <a class="reference external" href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
 <section id="unreleased">
 <h2><a class="reference external" href="https://github.com/birdnet-team/birdnet/compare/v1.7.0...HEAD">Unreleased</a><a class="headerlink" href="#unreleased" title="Link to this heading">#</a></h2>
+<section id="unreleased-changed">
+<h3>Changed<a class="headerlink" href="#unreleased-changed" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>With <code class="docutils literal notranslate"><span class="pre">n_workers</span></code> not given, the <code class="docutils literal notranslate"><span class="pre">onnx</span></code> backend on a CPU starts half the number of cores, with two threads per worker, where the memory holds more workers than that but fewer than four fifths of the cores: such a count gave every worker one thread and left the other cores idle. Pinned to 6 cores, 3 workers with two threads each ran the 3.0 model 24 % faster than 4 with one (<a class="reference external" href="https://github.com/birdnet-team/birdnet/pull/220">#220</a>).</p></li>
+<li><p>With <code class="docutils literal notranslate"><span class="pre">n_workers</span></code> not given and a <code class="docutils literal notranslate"><span class="pre">batch_size</span></code> of eight segments per physical core or more, the <code class="docutils literal notranslate"><span class="pre">onnx</span></code> backend on a CPU with up to 12 cores starts one worker, which runs a segment of the batch on each core on one copy of the model: on 12 cores the 3.0 model held 0.7 GiB where a worker per core held 6.1. It ran from 3 % slower (4 cores) to 6 % faster (12 cores) than a worker per core (<a class="reference external" href="https://github.com/birdnet-team/birdnet/pull/220">#220</a>).</p></li>
+</ul>
+</section>
 <section id="unreleased-removed">
 <h3>Removed<a class="headerlink" href="#unreleased-removed" title="Link to this heading">#</a></h3>
 <ul class="simple">
@@ -903,6 +910,7 @@ and this project adheres to <a class="reference external" href="https://semver.o
     <ul>
 <li><a class="reference internal" href="#">Changelog</a><ul>
 <li><a class="reference internal" href="#unreleased">Unreleased</a><ul>
+<li><a class="reference internal" href="#unreleased-changed">Changed</a></li>
 <li><a class="reference internal" href="#unreleased-removed">Removed</a></li>
 <li><a class="reference internal" href="#unreleased-bugfixes">Bugfixes</a></li>
 </ul>
