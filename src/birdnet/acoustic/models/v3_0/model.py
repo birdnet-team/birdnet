@@ -435,10 +435,15 @@ class AcousticModelV3_0(AcousticModelBase):
         shows nothing until a handler is added to it
         (:func:`birdnet.get_package_logger`). Pass a number to meet a scheduler or
         container limit, or for a GPU: every worker loads the model into its memory,
-        which the estimate does not know. To save memory with the ``onnx`` backend on a
-        CPU, pass ``n_workers=1`` and a ``batch_size`` of four times the core count or
-        more: that worker runs a row of the batch on every core, on one copy of the
-        model, and came within 4 % of a worker per core on the three machines measured.
+        which the estimate does not know. With the ``onnx`` backend on a CPU, ``None``
+        starts half the physical cores, with two threads per worker, where the memory
+        holds only a few workers more than that: with one thread each they would leave
+        cores idle. With a ``batch_size`` of 8 segments per physical core or more it
+        starts one worker on a machine with up to 12 cores: that worker runs a row of
+        the batch on every core, on one copy of the model, within 3 % of the speed of
+        a worker per core where it was measured. Pass ``n_workers=1`` to choose it
+        with a smaller batch, where it was up to 6 % slower, or on more cores, where
+        it was not measured.
         Any ``onnx`` worker with several threads runs rows this way from its first batch
         with a row for every thread until the session ends, and an input of a single
         segment then runs on one thread (84 ms against 26 ms on 12 cores).
@@ -641,10 +646,15 @@ class AcousticModelV3_0(AcousticModelBase):
         shows nothing until a handler is added to it
         (:func:`birdnet.get_package_logger`). Pass a number to meet a scheduler or
         container limit, or for a GPU: every worker loads the model into its memory,
-        which the estimate does not know. To save memory with the ``onnx`` backend on a
-        CPU, pass ``n_workers=1`` and a ``batch_size`` of four times the core count or
-        more: that worker runs a row of the batch on every core, on one copy of the
-        model, and came within 4 % of a worker per core on the three machines measured.
+        which the estimate does not know. With the ``onnx`` backend on a CPU, ``None``
+        starts half the physical cores, with two threads per worker, where the memory
+        holds only a few workers more than that: with one thread each they would leave
+        cores idle. With a ``batch_size`` of 8 segments per physical core or more it
+        starts one worker on a machine with up to 12 cores: that worker runs a row of
+        the batch on every core, on one copy of the model, within 3 % of the speed of
+        a worker per core where it was measured. Pass ``n_workers=1`` to choose it
+        with a smaller batch, where it was up to 6 % slower, or on more cores, where
+        it was not measured.
         Any ``onnx`` worker with several threads runs rows this way from its first batch
         with a row for every thread until the session ends, and an input of a single
         segment then runs on one thread (84 ms against 26 ms on 12 cores).
@@ -859,10 +869,15 @@ class AcousticModelV3_0(AcousticModelBase):
         shows nothing until a handler is added to it
         (:func:`birdnet.get_package_logger`). Pass a number to meet a scheduler or
         container limit, or for a GPU: every worker loads the model into its memory,
-        which the estimate does not know. To save memory with the ``onnx`` backend on a
-        CPU, pass ``n_workers=1`` and a ``batch_size`` of four times the core count or
-        more: that worker runs a row of the batch on every core, on one copy of the
-        model, and came within 4 % of a worker per core on the three machines measured.
+        which the estimate does not know. With the ``onnx`` backend on a CPU, ``None``
+        starts half the physical cores, with two threads per worker, where the memory
+        holds only a few workers more than that: with one thread each they would leave
+        cores idle. With a ``batch_size`` of 8 segments per physical core or more it
+        starts one worker on a machine with up to 12 cores: that worker runs a row of
+        the batch on every core, on one copy of the model, within 3 % of the speed of
+        a worker per core where it was measured. Pass ``n_workers=1`` to choose it
+        with a smaller batch, where it was up to 6 % slower, or on more cores, where
+        it was not measured.
         Fewer workers or a smaller ``batch_size`` lower the peak memory and so the
         chance that the operating system kills a worker, which the pipeline then reports
         as an error naming it, in the cases it guards against.
@@ -1031,10 +1046,15 @@ class AcousticModelV3_0(AcousticModelBase):
         shows nothing until a handler is added to it
         (:func:`birdnet.get_package_logger`). Pass a number to meet a scheduler or
         container limit, or for a GPU: every worker loads the model into its memory,
-        which the estimate does not know. To save memory with the ``onnx`` backend on a
-        CPU, pass ``n_workers=1`` and a ``batch_size`` of four times the core count or
-        more: that worker runs a row of the batch on every core, on one copy of the
-        model, and came within 4 % of a worker per core on the three machines measured.
+        which the estimate does not know. With the ``onnx`` backend on a CPU, ``None``
+        starts half the physical cores, with two threads per worker, where the memory
+        holds only a few workers more than that: with one thread each they would leave
+        cores idle. With a ``batch_size`` of 8 segments per physical core or more it
+        starts one worker on a machine with up to 12 cores: that worker runs a row of
+        the batch on every core, on one copy of the model, within 3 % of the speed of
+        a worker per core where it was measured. Pass ``n_workers=1`` to choose it
+        with a smaller batch, where it was up to 6 % slower, or on more cores, where
+        it was not measured.
         Fewer workers or a smaller ``batch_size`` lower the peak memory and so the
         chance that the operating system kills a worker, which the pipeline then reports
         as an error naming it, in the cases it guards against.
@@ -1214,10 +1234,15 @@ class AcousticModelV3_0(AcousticModelBase):
         shows nothing until a handler is added to it
         (:func:`birdnet.get_package_logger`). Pass a number to meet a scheduler or
         container limit, or for a GPU: every worker loads the model into its memory,
-        which the estimate does not know. To save memory with the ``onnx`` backend on a
-        CPU, pass ``n_workers=1`` and a ``batch_size`` of four times the core count or
-        more: that worker runs a row of the batch on every core, on one copy of the
-        model, and came within 4 % of a worker per core on the three machines measured.
+        which the estimate does not know. With the ``onnx`` backend on a CPU, ``None``
+        starts half the physical cores, with two threads per worker, where the memory
+        holds only a few workers more than that: with one thread each they would leave
+        cores idle. With a ``batch_size`` of 8 segments per physical core or more it
+        starts one worker on a machine with up to 12 cores: that worker runs a row of
+        the batch on every core, on one copy of the model, within 3 % of the speed of
+        a worker per core where it was measured. Pass ``n_workers=1`` to choose it
+        with a smaller batch, where it was up to 6 % slower, or on more cores, where
+        it was not measured.
         Fewer workers or a smaller ``batch_size`` lower the peak memory and so the
         chance that the operating system kills a worker, which the pipeline then reports
         as an error naming it, in the cases it guards against.
@@ -1442,10 +1467,15 @@ class AcousticModelV3_0(AcousticModelBase):
         shows nothing until a handler is added to it
         (:func:`birdnet.get_package_logger`). Pass a number to meet a scheduler or
         container limit, or for a GPU: every worker loads the model into its memory,
-        which the estimate does not know. To save memory with the ``onnx`` backend on a
-        CPU, pass ``n_workers=1`` and a ``batch_size`` of four times the core count or
-        more: that worker runs a row of the batch on every core, on one copy of the
-        model, and came within 4 % of a worker per core on the three machines measured.
+        which the estimate does not know. With the ``onnx`` backend on a CPU, ``None``
+        starts half the physical cores, with two threads per worker, where the memory
+        holds only a few workers more than that: with one thread each they would leave
+        cores idle. With a ``batch_size`` of 8 segments per physical core or more it
+        starts one worker on a machine with up to 12 cores: that worker runs a row of
+        the batch on every core, on one copy of the model, within 3 % of the speed of
+        a worker per core where it was measured. Pass ``n_workers=1`` to choose it
+        with a smaller batch, where it was up to 6 % slower, or on more cores, where
+        it was not measured.
         Fewer workers or a smaller ``batch_size`` lower the peak memory and so the
         chance that the operating system kills a worker, which the pipeline then reports
         as an error naming it, in the cases it guards against.

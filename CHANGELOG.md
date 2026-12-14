@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- With `n_workers` not given, the `onnx` backend on a CPU starts half the number of cores, with two threads per worker, where the memory holds more workers than that but fewer than four fifths of the cores: such a count gave every worker one thread and left the other cores idle. Pinned to 6 cores, 3 workers with two threads each ran the 3.0 model 24 % faster than 4 with one ([#220](https://github.com/birdnet-team/birdnet/pull/220)).
+- With `n_workers` not given and a `batch_size` of eight segments per physical core or more, the `onnx` backend on a CPU with up to 12 cores starts one worker, which runs a segment of the batch on each core on one copy of the model: on 12 cores the 3.0 model held 0.7 GiB where a worker per core held 6.1. It ran from 3 % slower (4 cores) to 6 % faster (12 cores) than a worker per core ([#220](https://github.com/birdnet-team/birdnet/pull/220)).
+
 ### Removed
 
 - The `repro` extra, which pinned the versions of the dependencies: the pins covered every package on Linux with Python 3.11 and 3.12 only, most dated from November 2025, and no test compared results under them. `pip install "birdnet[repro]"` now prints a warning and installs birdnet without pins; birdnet 1.7.0 and older keep the extra ([#88](https://github.com/birdnet-team/birdnet/issues/88), [#216](https://github.com/birdnet-team/birdnet/pull/216)).

@@ -81,12 +81,13 @@ GPU, so it needs TensorFlow and onnxruntime-gpu in one venv without PyTorch; its
      against a worker per core (`3.0-onnx-cpu-w<cores>-b1-p1`). Since #182
      that worker runs a row of the batch on every thread: 4 % faster on the
      Linux desktop, level on the M1, 3 to 4 % slower on the Windows laptop, in
-     a sixth to an eighth of the memory. That is a way to save memory, which
-     the caller asks for with `n_workers=1`, not a default. The trees measured
-     below chose it by themselves from four rows per core on, which is why
-     their `wauto-b64` legs ran one worker; on `main` such a leg starts as many
-     workers as the memory holds. One pair of legs does not resolve 3 %: run
-     both several times in alternating order.
+     a sixth to an eighth of the memory. With `n_workers=None` the library
+     starts it by itself from eight rows per core on, on up to 12 cores. The
+     trees measured below chose it from four rows per core on, which is why
+     their `wauto-b64` legs ran one worker; on `main` such a leg does so on up
+     to 8 cores and starts as many workers as the memory holds on more. One
+     pair of legs does not resolve 3 %: run both several times in alternating
+     order.
    - **startup s**: process start is cheap on Linux. On Windows (spawn, virus
      scanner) and macOS it decides how long a single short file takes.
    - **uss MiB** per worker against the estimates in
@@ -333,7 +334,9 @@ it. The tree measured here also started that one worker by itself from four
 rows per core on: 63 seg/s at batch 12, 68 at 24, 73 at 48, 74 at 64 and 75 at
 128, where a worker per core runs 71. #182 was merged without that rule, since
 neither laptop gained from it, so the rows for workers left to the library at
-batch size 64 no longer describe `main`. The two laptops' sections also led to
+batch size 64 no longer describe `main`, which starts the one worker from eight
+rows per core on ("one worker for a large batch" below). The two laptops'
+sections also led to
 #184 and #208, which correct the memory plan of the default worker count, and
 to #185 (no XNNPACK on Apple silicon), which was closed without a merge.
 Verified on Linux x86-64; the sections of the other machines hold what they
@@ -430,22 +433,180 @@ main, branch, branch, main; seg/s of both passes, MiB of the largest worker):
 Scores against main: up to 5.2e-6 on Windows and 7.3e-6 on the Mac, the top
 class the same in every segment.
 
+### `onnx` on a CPU, worker counts that leave cores idle
+
+Measured 2026-12-13 on 42a090b (the library code of 1.7.0), Python 3.13.13,
+onnxruntime 1.32.0, numpy 2.5.5. 3.0 `fp32`, batch size 1, the fastest of three
+passes of about 12 s; a second and third figure are repeats in alternating
+order. A worker gets `cores // workers` threads, so 7 to 11 workers have one
+thread each here and leave cores idle.
+
+| workers x threads | seg/s | memory GiB |
+|---|---|---|
+| 4 x 3 | 69.7 | 2.1 |
+| 5 x 2 | 71.5 | 2.6 |
+| 6 x 2 | 74.4, 74.8, 74.6 | 3.1 |
+| 7 x 1 | 67.4, 68.2, 68.8 | 3.5 |
+| 8 x 1 | 71.9, 74.3, 72.8 | 4.0 |
+| 9 x 1 | 72.6 | 4.5 |
+| 10 x 1 | 72.7 | 5.0 |
+| 11 x 1 | 73.2 | 5.5 |
+| 12 x 1 | 73.8, 74.2, 73.6 | 6.0 |
+
+The memory bandwidth caps every layout at about 75 seg/s on this machine, which
+hides most of what idle cores cost: it reads 30 GB/s from one core and 42 to
+45 GB/s from four cores on, and a segment moves about 0.6 GB. One-thread ONNX
+Runtime processes run 12.4 seg/s alone, 74.8 together on the eight performance
+cores and 74.5 with the four efficiency cores added; one of them beside 7
+processes that only read memory runs 6.9, beside 11 that only compute 11.4.
+With the pipeline pinned to fewer cores (`taskset`, and the library told that
+count), the cap is not reached:
+
+| cores | workers x threads | seg/s |
+|---|---|---|
+| 4 P | 4 x 1 | 44.8, 45.1 |
+| 4 P | 3 x 1 | 34.5 |
+| 4 P | 2 x 2 | 40.1 |
+| 6 P | 6 x 1 | 60.4, 60.5 |
+| 6 P | 5 x 1 | 55.3 |
+| 6 P | 4 x 1 | 44.6 |
+| 6 P | 3 x 2 | 55.5, 55.0 |
+| 6 P | 2 x 3 | 50.2 |
+| 4 P + 4 E | 8 x 1 | 54.2, 56.4 |
+| 4 P + 4 E | 6 x 1 | 52.6 |
+| 4 P + 4 E | 5 x 1 | 48.9 |
+| 4 P + 4 E | 4 x 2 | 50.9, 52.1 |
+| 4 P + 4 E | 2 x 4 | 41.3 |
+
+- **Half the cores' count with two threads each** against a one-thread count
+  above it: +24 % on 6 cores against 4 workers and level against 5, +16 % on 4
+  against 3, +4 to +7 % on 4 P + 4 E against 5 and -1 to -3 % against 6.
+  `n_workers=None` starts it for `onnx` on a CPU where the count that fits is
+  under four fifths of the cores (`_ONE_THREAD_SHARE` in `memory.py`). That
+  takes in the one loss measured, 6 of 8 on mixed cores, and leaves out 5 of 6.
+- **Two threads on a fast and a slow core** are why mixed cores lose: raw ONNX
+  Runtime runs 22.4 seg/s in one process with two threads on two P cores and
+  24.3 in two one-thread processes, but 15.3 against 17.4 on a P and an E core,
+  where every operator waits for the slower thread. The library cannot tell
+  the cores apart, and no share of the cores separates that loss (6 of 8) from
+  the gain on equal cores (3 of 4).
+- **Under a cgroup memory limit** the default started 8 x 1 at 5G and 9 x 1 at
+  6G with batch size 1, and 7 x 1 at 5G with batch size 16 or 64. It starts
+  6 x 2 in all four now, whose workers hold 3.0 to 3.1 GiB together where those held
+  3.7 to 4.5. At 5G and batch size 16, in alternating order with another job on
+  the machine: 7 x 1 ran 66.3 and 67.6 seg/s, the new default 69.6 and 69.4. On
+  the idle machine 7 x 1 ran 67.7 there, 6 x 2 without a limit 73.0; at batch
+  size 1, 8 x 1 and 9 x 1 ran 72.8 and 73.4 against 73.2 and 73.1 for 6 x 2
+  under the same limits.
+- **Counts of half the cores or fewer are left alone**: their workers have two
+  threads or more already, and 4 x 3 is slower than 5 x 2 here.
+- **More threads for the same count do not help**: with two threads each, 5
+  workers on 6 cores ran 42.4 seg/s against 55.3 with one, and 6 workers on
+  4 P + 4 E cores 42.0 against 52.6.
+- **Half the count when a worker per core fits is free only at the cap**: 7 to
+  11 % slower on the pinned machines (4 x 2, 3 x 2 and 2 x 2 against a worker per
+  core).
+- The other backends, single legs: `pt` does not lose at these counts (7 x 1
+  43.6, 8 x 1 45.0, 12 x 1 43.2, 6 x 2 40.8). 2.4 `pb` loses as `onnx` does
+  (7 x 1 22.1, 6 x 2 25.5, 12 x 1 29.8). A `tf` worker has one thread whatever
+  the count (3.0: 6 workers 51.7, 8 workers 56.9, 12 workers 54.9).
+- Every run on all cores sat at 100 °C with throttling, and so did the runs it
+  is compared with. The pinned machines are parts of one CPU with its memory,
+  not other machines.
+
+### `onnx` on a CPU, one worker for a large batch
+
+Measured 2026-12-13 on 42a090b, versions as in the section above. 3.0 `fp32`,
+the faster of two passes of 45 s. With a batch, 42a090b starts as many workers
+as the memory holds, each with one thread and its batch row by row; one worker
+has all 12 threads and runs a row on each.
+
+| batch size | `n_workers=None` | seg/s | memory GiB | one worker | seg/s | memory GiB |
+|---|---|---|---|---|---|---|
+| 16 | 12 x 1 | 73.1 | 6.0 | 1 x 12 | 69.3 | 0.8 |
+| 32 | | | | 1 x 12 | 71.9 | |
+| 48 | | | | 1 x 12 | 75.9 | |
+| 64 | 12 x 1 | 68.5 | 6.1 | 1 x 12 | 75.4 | 0.8 |
+| 128 | | | | 1 x 12 | 77.2 | 0.9 |
+
+- 12 one-thread workers at batch size 64 reach 72.4 seg/s in a pass of 150 s:
+  each works through 64 rows before it returns any, so a short pass ends
+  unevenly.
+- Under a cgroup limit of 5G, 42a090b starts 7 x 1 at batch size 64: 66.9 seg/s
+  with 3.8 GiB in its workers. One worker runs 76.2 with 0.7 GiB under 3G and
+  75.8 under 1500M.
+- `fp16` at batch size 64: one worker 75.2. `encode`: 77.1. Files of 15 s: 76.2,
+  since batches span files.
+- Raw ONNX Runtime: one process called from 12 threads 74.4 seg/s, 12
+  processes 74.5.
+
+Pinned to fewer cores, below the bandwidth cap, one worker against a worker per
+core at batch size 1:
+
+| cores | a worker per core, batch size 1 | one worker: rows per core | seg/s |
+|---|---|---|---|
+| 4 P | 44.8, 45.1 | 4 (batch size 16) | 42.6 |
+| 4 P | 44.8, 45.1 | 16 (batch size 64) | 44.2 |
+| 6 P | 60.4, 60.5 | 10.7 (batch size 64) | 59.9 |
+| 4 P + 4 E | 54.2, 56.4 | 4 (batch size 32) | 53.9 |
+| 4 P + 4 E | 54.2, 56.4 | 8 (batch size 64) | 56.0, 55.6 |
+
+A worker per core against one worker at the same batch size, in alternating
+order, one pass of 55 to 75 s each:
+
+| cores | batch size (rows per core) | a worker per core | one worker |
+|---|---|---|---|
+| 4 P | 16 (4) | 45.0 | 42.5 |
+| 4 P | 32 (8) | 44.9, 44.7 | 43.5, 43.5 |
+| 4 P + 4 E | 64 (8) | 55.3, 55.6 | 55.6, 55.8 |
+| 12 | 64 (5.3) | 71.9, 72.4 | 75.9, 76.1 |
+| 12 | 96 (8) | 71.7, 72.3 | 76.6, 76.5 |
+
+- **One worker waits at the end of every batch for its slowest row**, which
+  costs less the more rows a core has: on 4 equal cores it is 6 % behind at four
+  rows per core and 3 % at eight, and at sixteen 2 % behind a worker per core at
+  batch size 1. On 12 cores the bandwidth cap hides that wait and one worker is
+  ahead, with 0.7 GiB in place of 6.1 at batch size 96.
+- **`n_workers=None` starts the one worker** for `onnx` on a CPU from eight
+  rows per core on, on 2 to 12 cores (`_ONE_WORKER_ROWS_PER_CORE` and
+  `_ONE_WORKER_MAX_CORES` in `memory.py`): 1 x 12 at batch size 96, also under
+  a cgroup limit of 5G (75.9), and 12 x 1 at batch size 95 (70.8 with 6.2 GiB).
+  Four rows per core, the rule of the tree of #182, cost the Windows laptop 3
+  to 4 % at batch size 64 and 6 % on 4 cores here.
+- **Not with one ring slot** (`prefetch_ratio=0`): the producer fills a slot
+  only after a worker has freed it, so one worker and the producer take turns.
+  One worker at batch size 96 ran 73.3 and 73.1 seg/s with one slot and 76.3
+  twice with two. The default keeps the count that fits there: 12 x 1, 72.2.
+- The two laptops measured one worker at batch size 64 on the tree of #182
+  (their sections): the M1, at 8 rows per core, level with a worker per core
+  at batch size 1, the Windows laptop, at 5.3, 3 to 4 % behind. Neither ran a
+  worker per core at the same batch size, and the Windows laptop has not run
+  eight rows per core. Nothing was measured on more than 12 cores or with more
+  than two memory channels, which is why the rule stops at 12 cores.
+
 ### Not done, with the numbers that argue for it
 
 - **One process, many inference threads, for `onnx` on a CPU by default.** One
-  ONNX Runtime session called from 12 threads runs 79 to 81 seg/s in 0.7 GiB;
-  12 worker processes run 72 to 76 in 5.9 GiB and load the model 12 times.
-  `main` gets most of it when asked: `n_workers=1` with `batch_size=64` runs 73
-  to 74 seg/s in 0.9 GiB since #182, and loses a little at every batch
-  boundary, where the threads wait for the slowest row. Closing that gap means
-  a worker that takes several ring slots at a time, which touches the
-  pipeline's crash handling and was left alone. As a default it would also
-  cost the Windows laptop 3 to 4 %. An application can choose it for the 3.0
-  model from the release after 1.6.0 on.
+  ONNX Runtime session called from 12 threads ran 79 to 81 seg/s in 0.7 GiB
+  when #180 was measured and 74.4 on 2026-12-13, level with 12 processes
+  (74.5); 12 worker processes run 72 to 76 in 5.9 GiB and load the model 12
+  times. `main` gets most of it with a batch: one worker with `batch_size=64`
+  runs 73 to 74 seg/s in 0.9 GiB since #182, and `n_workers=None` starts that
+  worker by itself from eight rows per core on, on up to 12 cores. It loses a
+  little at every batch boundary, where the threads wait for the slowest row.
+  Closing
+  that gap means a worker that takes several ring slots at a time, which
+  touches the pipeline's crash handling and was left alone. With both
+  arguments left out nothing changed: that needs a default batch size, which
+  costs the Windows laptop 3 to 4 % at 64 rows and is not measured there with
+  more.
 - **The single `onnx` worker beyond 12 cores.** Its 12 threads on one session
   are measured; 32 or 64 are not, and neither is `n_workers=1` on a machine
   where 12 processes still scale. Compare `3.0-onnx-cpu-w1-b64-p1` (in
-  `cpu-batch`) with `3.0-onnx-cpu-w<cores>-b1-p1` (in `cpu-workers`).
+  `cpu-batch`) with `3.0-onnx-cpu-w<cores>-b1-p1` (in `cpu-workers`). The
+  default starts the one worker on up to 12 cores only for that reason
+  (`_ONE_WORKER_MAX_CORES` in `memory.py`); its one copy of the weights would
+  also lie in the memory of one NUMA node.
 - **A default worker count for a GPU.** A worker per CPU core runs out of device
   memory with a batch, and one worker is 2.5 to 4.4 times slower for the `pb`
   backends at batch size 1 (table in the GPU section). A good default needs the
@@ -453,8 +614,11 @@ class the same in every segment.
 - **XNNPACK for the 3.0 `fp16` TFLite files.** Excluded until someone measures
   on a CPU with half-precision arithmetic (Apple silicon): run
   `3.0-tf-fp16-*` legs with and without it and compare the digests.
-- **A smaller default worker count where memory bandwidth limits.** See the
-  worker table: 6 workers with 2 threads equal 12 with one for 3.0 ONNX here.
+- **Half the default worker count where a worker per core fits.** 6 workers
+  with 2 threads equal 12 with one for 3.0 ONNX here, in half the memory, because
+  the memory bandwidth limits both. Pinned to 4, 6 or 4 + 4 cores the same CPU
+  loses 7 to 11 % (section above), and the library cannot tell which machine it
+  is on without measuring.
 - **LiteRT as the default interpreter of the `tf` backend.** Faster with
   XNNPACK, less memory, no TensorFlow import. An application can already pass
   `library="litert"`.

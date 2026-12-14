@@ -291,7 +291,9 @@ Threads of a worker on the CPU; on a GPU, birdnet sets none:
        thread pools
 
 The share is ``max(1, cores // n)``, where ``n`` is the number of workers whose device
-is a CPU: on 8 physical cores, 3 CPU workers get 2 threads each.
+is a CPU: on 8 physical cores, 3 CPU workers get 2 threads each, and 5 get one each
+and leave 3 cores idle, which the default worker count of ``onnx`` avoids
+(:ref:`performance-default-workers`).
 ``cores`` is ``psutil.cpu_count(logical=False)``, or 1 if psutil cannot tell,
 efficiency cores included. CPU affinity and container quotas are not read
 (:ref:`clusters-size`).
