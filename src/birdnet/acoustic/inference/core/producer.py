@@ -23,6 +23,7 @@ import birdnet.acoustic.inference.core.logs as bn_logging
 from birdnet.acoustic.inference.core.shm import RingField
 from birdnet.acoustic.inference.core.sync import (
   ChildSideEvent,
+  ChildSideGate,
   ChildToParentQueue,
   CountedSemaphore,
   FailureSlot,
@@ -89,12 +90,14 @@ class Producer(bn_logging.LogableProcessBase):
     start_method: str,
     rows_written: ctypes.c_uint64,
     completion_queue: ChildToParentQueue | None = None,
+    input_gate: ChildSideGate | None = None,
     failure_slot: FailureSlot | None = None,
   ) -> None:
     super().__init__(
       session_id, __name__, logging_queue, logging_level, start_method, failure_slot
     )
     self._completion_queue = completion_queue
+    self._input_gate = input_gate
     self._rows_written = rows_written
     # Duration (s) of the file currently being segmented; reported alongside the
     # per-file completion marker so a single-file result can clamp end times.
@@ -429,6 +432,11 @@ class Producer(bn_logging.LogableProcessBase):
     batches = itertools_batched(buffer_input, self._batch_size)
 
     while True:
+      if self._input_gate is not None:
+        while not self._input_gate.wait(timeout=1.0):
+          if self._check_cancel_event():
+            return
+
       perf_c = time.perf_counter()
       while not self._sem_free_slots.acquire(timeout=1.0):
         if self._check_cancel_event():

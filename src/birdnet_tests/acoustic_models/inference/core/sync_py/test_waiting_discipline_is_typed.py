@@ -51,17 +51,19 @@ def wait(e: ChildSideEvent) -> bool:
   "allowed": """
 from birdnet.acoustic.inference.core.sync import (
   ChildSideEvent,
+  ChildSideGate,
   ChildToParentQueue,
   ThreadedQueueReader,
   readable,
 )
 
-def use(q: ChildToParentQueue, e: ChildSideEvent) -> None:
+def use(q: ChildToParentQueue, e: ChildSideEvent, gate: ChildSideGate) -> None:
   q.put(1)
   q.put_nowait(2)
   q.cancel_join_thread()
   if not e.is_set():
     e.set()
+  gate.wait(timeout=1.0)
   reader: ThreadedQueueReader = ThreadedQueueReader(q, "pump")
   reader.stop()
   readable(q).get_nowait()

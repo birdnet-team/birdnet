@@ -20,6 +20,10 @@ from typing import Self, final
 import numpy as np
 
 from birdnet.acoustic.inference.configs import InferenceConfig
+from birdnet.acoustic.inference.core.file_completion import (
+  HOLD_INPUT_BYTES,
+  DispatchQueue,
+)
 from birdnet.acoustic.inference.core.logs import add_session_queue_handler
 from birdnet.acoustic.inference.core.perf_tracker import (
   AcousticProgressStats,
@@ -719,6 +723,7 @@ class FileCompletionResources:
   callback_fn: Callable[[object], None] | None
   marker_queue: ChildToParentQueue | None
   dispatch_queue: queue.Queue | None
+  input_gate: FinishSignal | None
   start_signal: threading.Event | None
   finish_signal: threading.Event | None
 
@@ -731,14 +736,18 @@ class FileCompletionResources:
         callback_fn=None,
         marker_queue=None,
         dispatch_queue=None,
+        input_gate=None,
         start_signal=None,
         finish_signal=None,
       )
+    ctx = mp.get_context(conf.start_method)
+    input_gate = FinishSignal(ctx)
     return FileCompletionResources(
       enabled=True,
       callback_fn=conf.output_conf.file_completion_callback,
-      marker_queue=mp.get_context(conf.start_method).Queue(),
-      dispatch_queue=queue.Queue(),
+      marker_queue=ctx.Queue(),
+      dispatch_queue=DispatchQueue(input_gate, HOLD_INPUT_BYTES),
+      input_gate=input_gate,
       start_signal=threading.Event(),
       finish_signal=threading.Event(),
     )

@@ -21,6 +21,7 @@ from pathlib import Path
 
 import pytest
 
+from birdnet.acoustic.inference import resources
 from birdnet.acoustic.inference.session import AcousticSessionBase
 from birdnet_tests.fake_acoustic_backend import (
   WideFakeAcousticBackend,
@@ -159,6 +160,46 @@ def test_producer_killed_mid_run(tmp_path: Path) -> None:
     _kill_after(_producer(0), delay_s=_STALL_S / 2),
   )
   _assert_reported(outcome, "a producer mid-run")
+
+
+def test_producer_killed_while_a_slow_callback_holds_it(
+  tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+  """Killed in its wait at the input gate, which the parent then sets again.
+
+  With a bound of one byte the gate is cleared as soon as a file waits behind
+  the first call, which returns only after the kill. A worker frees a ring slot
+  every ``_STALL_S``, so two of them after the gate is cleared the producer has
+  written the batch it was waiting to write and is at the gate.
+  """
+  monkeypatch.setattr(resources, "HOLD_INPUT_BYTES", 1)
+  killed = threading.Event()
+
+  def kill_once_held(session: AcousticSessionBase) -> None:
+    gate = session._resources.file_completion_resources.input_gate
+    assert gate is not None
+
+    def later() -> None:
+      deadline = time.monotonic() + _DEADLINE_S
+      while gate.is_set() and time.monotonic() < deadline:
+        time.sleep(0.01)
+      time.sleep(2 * _STALL_S)
+      _producer(0)(session).kill()
+      killed.set()
+
+    threading.Thread(target=later, name="killer", daemon=True).start()
+
+  outcome = _run_in_thread(
+    lambda: fake_predict_session(
+      tmp_path,
+      n_workers=1,
+      seconds_per_batch=_STALL_S,
+      on_file_complete=lambda result: killed.wait(timeout=_DEADLINE_S),
+    ),
+    _corpus(tmp_path, n_files=12, n_segments=1),
+    kill_once_held,
+  )
+  _assert_reported(outcome, "a producer held at the input gate")
 
 
 def test_worker_killed_during_encoding(tmp_path: Path) -> None:
