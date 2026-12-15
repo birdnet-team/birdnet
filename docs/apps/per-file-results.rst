@@ -90,9 +90,16 @@ When and where it runs
 * **In the order the files finish**, not in the order of the inputs.
 * **Before the run returns.** ``run``, ``predict`` and ``encode`` return only after
   every call has returned, so a slow callback delays the return.
-* **Without holding up the run.** While the callback is slower than the files finish,
-  the results waiting for it pile up in your process, on top of the combined result
-  if the run keeps one (:ref:`performance-result`).
+* **Without holding up the run, until 256 MiB of results wait.** While the callback
+  is slower than the files finish, the results waiting for it pile up in your
+  process, on top of the combined result if the run keeps one
+  (:ref:`performance-result`). At 256 MiB the session reads no further audio until
+  the callback has brought them down to half of that; what it has read by then
+  still arrives.
+
+  .. versionchanged:: next
+     The waiting results have a bound; they grew for as long as the callback was
+     the slower one.
 
 Import pyarrow on the main thread before a callback writes Parquet or Arrow: a first
 import on a callback thread can crash the process later.

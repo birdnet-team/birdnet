@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- With `on_file_complete`, the results that wait for a slow callback are bounded at about 256 MiB: the session then reads no further audio until the callback has brought them down to half of that, where they piled up for as long as the callback was the slower one. With a stand-in model at 1,000 segments per second and a callback at 330, the calling process of an embeddings run over 150 one-hour recordings grew by 268 MiB in place of 591, and the run took the same 542 s ([#221](https://github.com/birdnet-team/birdnet/pull/221)).
 - With `n_workers` not given, the `onnx` backend on a CPU starts half the number of cores, with two threads per worker, where the memory holds more workers than that but fewer than four fifths of the cores: such a count gave every worker one thread and left the other cores idle. Pinned to 6 cores, 3 workers with two threads each ran the 3.0 model 24 % faster than 4 with one ([#220](https://github.com/birdnet-team/birdnet/pull/220)).
 - With `n_workers` not given and a `batch_size` of eight segments per physical core or more, the `onnx` backend on a CPU with up to 12 cores starts one worker, which runs a segment of the batch on each core on one copy of the model: on 12 cores the 3.0 model held 0.7 GiB where a worker per core held 6.1. It ran from 3 % slower (4 cores) to 6 % faster (12 cores) than a worker per core ([#220](https://github.com/birdnet-team/birdnet/pull/220)).
 

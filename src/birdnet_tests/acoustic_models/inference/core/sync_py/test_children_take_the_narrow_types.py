@@ -23,6 +23,7 @@ from birdnet.acoustic.inference.core.prediction.prediction_worker import (
 from birdnet.acoustic.inference.core.producer import Producer
 from birdnet.acoustic.inference.core.sync import (
   ChildSideEvent,
+  ChildSideGate,
   ChildToParentQueue,
   FinishSignal,
   SharedFlag,
@@ -70,6 +71,7 @@ def test_producer() -> None:
   assert hints["unprocessed_inputs_queue"] is ChildToParentQueue
   assert hints["prod_stats_queue"] == ChildToParentQueue | None
   assert hints["completion_queue"] == ChildToParentQueue | None
+  assert hints["input_gate"] == ChildSideGate | None
   for name in ("cancel_event", "all_finished", "end_event", "finish_signal"):
     assert hints[name] is ChildSideEvent, name
 
@@ -100,3 +102,4 @@ def test_resources() -> None:
   assert stats["perf_res_finish_signal"] == FinishSignal | None
   completion = _hints(FileCompletionResources, of_init=False)
   assert completion["marker_queue"] == ChildToParentQueue | None
+  assert completion["input_gate"] == FinishSignal | None
