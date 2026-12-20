@@ -279,7 +279,7 @@ find it.</p></td>
 </tbody>
 </table>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> An MP3 with less audio than its length says is analyzed up to where its audio
+<p><span class="versionmodified changed">Changed in version 1.8.0</span> An MP3 with less audio than its length says is analyzed up to where its audio
 ends. Before, a segment past that end failed the whole run with
 <code class="bn-extmsg docutils literal notranslate"><span class="pre">ValueError:</span> <span class="pre">invalid</span> <span class="pre">number</span> <span class="pre">of</span> <span class="pre">data</span> <span class="pre">points</span> <span class="pre">(0)</span> <span class="pre">specified</span></code>, the segment
 across the end was stretched to the length the file gave, and
@@ -297,7 +297,7 @@ recordings in a run of their own (<a class="reference internal" href="../deploym
 an MP3 file slowed down with the square of its length.</p>
 </div>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> An MP3 is decoded in one go from its first segment to its last. Before, the
+<p><span class="versionmodified changed">Changed in version 1.8.0</span> An MP3 is decoded in one go from its first segment to its last. Before, the
 decoder started anew at every segment, and in a file with a low bitrate, such as
 32 kbit/s at 44.1 kHz or 16 kbit/s at 16 kHz, the 17 to 290 ms after each start
 held wrong audio.</p>

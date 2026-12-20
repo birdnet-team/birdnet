@@ -85,7 +85,7 @@ which keeps it. For CUDA 12.8:
 support on Windows, and on Linux they are built for one CUDA version, which the driver
 must support.
 
-.. versionchanged:: next
+.. versionchanged:: 1.8.0
    birdnet needs PyTorch older than 2.16: PyTorch 2.16 has no ``torch.jit.load``.
    pip replaces a newer PyTorch with a build from PyPI.
 

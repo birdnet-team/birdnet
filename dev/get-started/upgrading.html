@@ -149,9 +149,8 @@
 <span id="upgrading-find"></span><h1>Upgrading<a class="headerlink" href="#upgrading" title="Link to this heading">#</a></h1>
 <p>The changes that can break code written for an earlier release, or change its results,
 newest first. Every other change is in the <a class="reference internal" href="../reference/changelog.html"><span class="doc">changelog</span></a>.</p>
-<section id="development-version">
-<span id="upgrading-next"></span><h2>Development version<a class="headerlink" href="#development-version" title="Link to this heading">#</a></h2>
-<p>On the main branch and in no release yet (<a class="reference internal" href="../reference/changelog.html#unreleased"><span class="std std-ref">Unreleased</span></a>).</p>
+<section id="birdnet-1-8-0">
+<span id="upgrading-1-8-0"></span><h2>birdnet 1.8.0<a class="headerlink" href="#birdnet-1-8-0" title="Link to this heading">#</a></h2>
 <ul class="simple">
 <li><p><strong>A large batch starts one</strong> <code class="docutils literal notranslate"><span class="pre">onnx</span></code> <strong>worker on a CPU.</strong> With <code class="docutils literal notranslate"><span class="pre">n_workers=None</span></code>
 and a <code class="docutils literal notranslate"><span class="pre">batch_size</span></code> of eight segments per physical core or more, a session on up to
@@ -169,6 +168,11 @@ the count yourself (<a class="reference internal" href="../deployment/performanc
 warning and installs birdnet without pinned dependencies. To install the same
 versions again later, record them yourself, for example with <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">freeze</span></code>;
 birdnet 1.7.0 and older keep the extra (<a class="reference internal" href="installation.html#installation-extras"><span class="std std-ref">Extras</span></a>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">birdnet[pt]</span></code> <strong>installs PyTorch older than 2.16</strong>: PyTorch 2.16 has no
+<code class="docutils literal notranslate"><span class="pre">torch.jit.load</span></code>, which the <code class="docutils literal notranslate"><span class="pre">pt</span></code> backend loads its models with. pip replaces a
+newer PyTorch with a build from PyPI, which has no CUDA support on Windows; to
+keep a GPU build, install <code class="docutils literal notranslate"><span class="pre">&quot;torch&lt;2.16&quot;</span></code> from PyTorch’s index first
+(<a class="reference internal" href="../deployment/gpus.html#gpus-install-pt"><span class="std std-ref">PyTorch for <code class="docutils literal notranslate"><span class="pre">pt</span></code></span></a>).</p></li>
 <li><p><strong>An MP3 with less audio than its length says</strong> is analyzed up to where its audio
 ends. Runs that stopped with an error finish; the segments across the end of such
 a file get other scores than in 1.7.0, and their end time and
@@ -357,7 +361,7 @@ so thresholds and species lists chosen for them carry over.</p></li>
     <p class="bn-toc-title">On this page</p>
     <ul>
 <li><a class="reference internal" href="#">Upgrading</a><ul>
-<li><a class="reference internal" href="#development-version">Development version</a></li>
+<li><a class="reference internal" href="#birdnet-1-8-0">birdnet 1.8.0</a></li>
 <li><a class="reference internal" href="#birdnet-1-7-0">birdnet 1.7.0</a></li>
 <li><a class="reference internal" href="#birdnet-1-6-0">birdnet 1.6.0</a></li>
 <li><a class="reference internal" href="#birdnet-1-5-1">birdnet 1.5.1</a></li>

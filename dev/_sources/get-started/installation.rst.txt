@@ -43,7 +43,7 @@ Extras
 ``birdnet[onnx]`` adds nothing: ONNX Runtime is part of the base install.
 :doc:`/deployment/gpus` has the install commands for the GPU builds of the runtimes.
 
-.. versionchanged:: next
+.. versionchanged:: 1.8.0
    ``birdnet[repro]``, which pinned the versions of most dependencies, is removed.
    pip and uv warn about the unknown extra and install birdnet without the pins.
 

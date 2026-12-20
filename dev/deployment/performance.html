@@ -233,11 +233,11 @@ start where 7, 8 or 9 fit. On a CPU with fast and slow cores, half the cores ran
 <p><span class="versionmodified changed">Changed in version 1.7.0</span> On a Mac, <code class="docutils literal notranslate"><span class="pre">device=&quot;GPU&quot;</span></code> starts one worker.</p>
 </div>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> <code class="docutils literal notranslate"><span class="pre">onnx</span></code> on a CPU starts half the number of cores in place of a count that leaves
+<p><span class="versionmodified changed">Changed in version 1.8.0</span> <code class="docutils literal notranslate"><span class="pre">onnx</span></code> on a CPU starts half the number of cores in place of a count that leaves
 more than a fifth of the cores idle.</p>
 </div>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> <code class="docutils literal notranslate"><span class="pre">onnx</span></code> on a CPU starts one worker for a large batch (step 3); it started the
+<p><span class="versionmodified changed">Changed in version 1.8.0</span> <code class="docutils literal notranslate"><span class="pre">onnx</span></code> on a CPU starts one worker for a large batch (step 3); it started the
 count that fitted.</p>
 </div>
 <p>The estimate takes the available memory, less
@@ -445,7 +445,7 @@ single segment runs on one thread once such a batch has run: 84 ms instead of 2
 <p><span class="versionmodified added">Added in version 1.7.0</span></p>
 </div>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> <code class="docutils literal notranslate"><span class="pre">n_workers=None</span></code> starts the one worker by itself.</p>
+<p><span class="versionmodified changed">Changed in version 1.8.0</span> <code class="docutils literal notranslate"><span class="pre">n_workers=None</span></code> starts the one worker by itself.</p>
 </div>
 </section>
 <section id="balance-producers-and-workers">

@@ -189,7 +189,7 @@ the <code class="docutils literal notranslate"><span class="pre">onnx</span></co
 <p><code class="docutils literal notranslate"><span class="pre">birdnet[onnx]</span></code> adds nothing: ONNX Runtime is part of the base install.
 <a class="reference internal" href="../deployment/gpus.html"><span class="doc">GPUs</span></a> has the install commands for the GPU builds of the runtimes.</p>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in the development version</span> <code class="docutils literal notranslate"><span class="pre">birdnet[repro]</span></code>, which pinned the versions of most dependencies, is removed.
+<p><span class="versionmodified changed">Changed in version 1.8.0</span> <code class="docutils literal notranslate"><span class="pre">birdnet[repro]</span></code>, which pinned the versions of most dependencies, is removed.
 pip and uv warn about the unknown extra and install birdnet without the pins.</p>
 <p><code class="docutils literal notranslate"><span class="pre">birdnet[pt]</span></code> installs PyTorch older than 2.16: PyTorch 2.16 has no
 <code class="docutils literal notranslate"><span class="pre">torch.jit.load</span></code>, which the <code class="docutils literal notranslate"><span class="pre">pt</span></code> backend loads its models with.</p>

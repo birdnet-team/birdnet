@@ -166,28 +166,31 @@
 <p>The format is based on <a class="reference external" href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>,
 and this project adheres to <a class="reference external" href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
 <section id="unreleased">
-<h2><a class="reference external" href="https://github.com/birdnet-team/birdnet/compare/v1.7.0...HEAD">Unreleased</a><a class="headerlink" href="#unreleased" title="Link to this heading">#</a></h2>
-<section id="unreleased-added">
-<h3>Added<a class="headerlink" href="#unreleased-added" title="Link to this heading">#</a></h3>
+<h2><a class="reference external" href="https://github.com/birdnet-team/birdnet/compare/v1.8.0...HEAD">Unreleased</a><a class="headerlink" href="#unreleased" title="Link to this heading">#</a></h2>
+</section>
+<section id="v1-8-0">
+<h2><a class="reference external" href="https://github.com/birdnet-team/birdnet/compare/v1.7.0...v1.8.0">1.8.0</a> - 2026-12-20<a class="headerlink" href="#v1-8-0" title="Link to this heading">#</a></h2>
+<section id="v1-8-0-added">
+<h3>Added<a class="headerlink" href="#v1-8-0-added" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="bn-wrap"><span class="pre">AcousticModelV3_0.species_list_for(prediction)</span></span></code> turns a geo 4.0 prediction into the BirdNET 3.0 labels to pass as <code class="docutils literal notranslate"><span class="pre">custom_species_list</span></code>, matched by scientific name in any language. It also keeps the 24 classes trained on a species that the geo model divides into several, where the geo model expects only one that BirdNET 3.0 has no class for: the label intersection that the location filter guide used dropped them, such as the Marsh Wren in Utah and the Willet in North Dakota (<a class="reference external" href="https://github.com/birdnet-team/birdnet/issues/222">#222</a>, <a class="reference external" href="https://github.com/birdnet-team/birdnet/pull/223">#223</a>).</p></li>
 </ul>
 </section>
-<section id="unreleased-changed">
-<h3>Changed<a class="headerlink" href="#unreleased-changed" title="Link to this heading">#</a></h3>
+<section id="v1-8-0-changed">
+<h3>Changed<a class="headerlink" href="#v1-8-0-changed" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>With <code class="docutils literal notranslate"><span class="pre">n_workers</span></code> not given, the <code class="docutils literal notranslate"><span class="pre">onnx</span></code> backend on a CPU starts half the number of cores, with two threads per worker, where the memory holds more workers than that but fewer than four fifths of the cores: such a count gave every worker one thread and left the other cores idle. Pinned to 6 cores, 3 workers with two threads each ran the 3.0 model 24 % faster than 4 with one (<a class="reference external" href="https://github.com/birdnet-team/birdnet/pull/220">#220</a>).</p></li>
 <li><p>With <code class="docutils literal notranslate"><span class="pre">n_workers</span></code> not given and a <code class="docutils literal notranslate"><span class="pre">batch_size</span></code> of eight segments per physical core or more, the <code class="docutils literal notranslate"><span class="pre">onnx</span></code> backend on a CPU with up to 12 cores starts one worker, which runs a segment of the batch on each core on one copy of the model: on 12 cores the 3.0 model held 0.7 GiB where a worker per core held 6.1. It ran from 3 % slower (4 cores) to 6 % faster (12 cores) than a worker per core (<a class="reference external" href="https://github.com/birdnet-team/birdnet/pull/220">#220</a>).</p></li>
 </ul>
 </section>
-<section id="unreleased-removed">
-<h3>Removed<a class="headerlink" href="#unreleased-removed" title="Link to this heading">#</a></h3>
+<section id="v1-8-0-removed">
+<h3>Removed<a class="headerlink" href="#v1-8-0-removed" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>The <code class="docutils literal notranslate"><span class="pre">repro</span></code> extra, which pinned the versions of the dependencies: the pins covered every package on Linux with Python 3.11 and 3.12 only, most dated from November 2025, and no test compared results under them. <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;birdnet[repro]&quot;</span></code> now prints a warning and installs birdnet without pins; birdnet 1.7.0 and older keep the extra (<a class="reference external" href="https://github.com/birdnet-team/birdnet/issues/88">#88</a>, <a class="reference external" href="https://github.com/birdnet-team/birdnet/pull/216">#216</a>).</p></li>
 </ul>
 </section>
-<section id="unreleased-bugfixes">
-<h3>Bugfixes<a class="headerlink" href="#unreleased-bugfixes" title="Link to this heading">#</a></h3>
+<section id="v1-8-0-bugfixes">
+<h3>Bugfixes<a class="headerlink" href="#v1-8-0-bugfixes" title="Link to this heading">#</a></h3>
 <ul class="simple">
 <li><p>With PyTorch 2.16 the <code class="docutils literal notranslate"><span class="pre">pt</span></code> backend loaded no model and raised <code class="docutils literal notranslate"><span class="pre">AttributeError:</span> <span class="pre">module</span> <span class="pre">'torch.jit'</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">attribute</span> <span class="pre">'load'</span></code>: PyTorch 2.16 has no <code class="docutils literal notranslate"><span class="pre">torch.jit.load</span></code>, with which the backend loads its TorchScript models. <code class="docutils literal notranslate"><span class="pre">birdnet[pt]</span></code> now installs PyTorch older than 2.16 (<a class="reference external" href="https://github.com/birdnet-team/birdnet/pull/223">#223</a>).</p></li>
 <li><p>An MP3 with a low bitrate, such as 32 kbit/s at 44.1 kHz or 16 kbit/s at 16 kHz, was decoded wrong for up to 290 ms after the start of every segment: python-soundfile seeks after each read, and the MP3 decoder then starts anew without the frames that small frames build on. A file is now decoded in one go, which moves the scores of such a recording by up to 0.19, with 2 s of overlap by up to 0.54 (<a class="reference external" href="https://github.com/birdnet-team/birdnet/pull/219">#219</a>).</p></li>
@@ -916,11 +919,12 @@ and this project adheres to <a class="reference external" href="https://semver.o
     <p class="bn-toc-title">On this page</p>
     <ul>
 <li><a class="reference internal" href="#">Changelog</a><ul>
-<li><a class="reference internal" href="#unreleased">Unreleased</a><ul>
-<li><a class="reference internal" href="#unreleased-added">Added</a></li>
-<li><a class="reference internal" href="#unreleased-changed">Changed</a></li>
-<li><a class="reference internal" href="#unreleased-removed">Removed</a></li>
-<li><a class="reference internal" href="#unreleased-bugfixes">Bugfixes</a></li>
+<li><a class="reference internal" href="#unreleased">Unreleased</a></li>
+<li><a class="reference internal" href="#v1-8-0">1.8.0 - 2026-12-20</a><ul>
+<li><a class="reference internal" href="#v1-8-0-added">Added</a></li>
+<li><a class="reference internal" href="#v1-8-0-changed">Changed</a></li>
+<li><a class="reference internal" href="#v1-8-0-removed">Removed</a></li>
+<li><a class="reference internal" href="#v1-8-0-bugfixes">Bugfixes</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#v1-7-0">1.7.0 - 2026-12-09</a><ul>
