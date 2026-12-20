@@ -29,9 +29,12 @@ from birdnet.acoustic.models.base import (
   validate_batch_size_for_backend,
   validate_segment_size_for_backend,
 )
+from birdnet.acoustic.models.v3_0.splits import SPLIT_FROM
+from birdnet.geo.inference.prediction_result import GeoPredictionResult
 from birdnet.globals import (
   ACOUSTIC_MODEL_VERSION_V3_0,
   ACOUSTIC_MODEL_VERSIONS,
+  GEO_MODEL_VERSION_V4_0,
   MODEL_BACKENDS,
   MODEL_PRECISIONS,
 )
@@ -389,6 +392,59 @@ class AcousticModelV3_0(AcousticModelBase):
     .. versionadded:: 1.4.0
     """
     return 11_725
+
+  def species_list_for(self, prediction: GeoPredictionResult, /) -> set[str]:
+    """Return the labels of this model's classes that a geo 4.0 prediction keeps.
+
+    The set to pass as ``custom_species_list``, to restrict an analysis to the species
+    expected at the place and week of a recording. A class is kept when the prediction
+    keeps its species, matched by the scientific name before the first ``_`` of a
+    label, so the two models can be loaded in different languages. Some classes were
+    trained on a species that the geo model divides into several, such as one split
+    since; such a class is also kept when the prediction keeps one of those that the
+    model has no class of its own for: in Utah the geo 4.0 model keeps
+    ``Cistothorus paludicola_Western Marsh Wren``, which BirdNET 3.0 hears as
+    ``Cistothorus palustris_Eastern Marsh Wren``, its only Marsh Wren class. A class
+    that the geo model has no species for is never kept: the 16 sound classes and 54 of
+    the 11,709 species of the official model.
+
+    The set is empty when the prediction keeps none of the model's species, and an
+    empty ``custom_species_list`` restricts nothing: the model then keeps every class,
+    so check for it before you pass the set. A custom classifier's labels are matched
+    the same way.
+
+    Args:
+      prediction: A result of the geo 4.0 model, from its ``predict`` or from
+        :meth:`birdnet.GeoPredictionSession.run`.
+
+    Returns:
+      set[str]: Labels of this model, from its ``species_list``.
+
+    Raises:
+      TypeError: ``prediction`` is not a :class:`birdnet.GeoPredictionResult`.
+      ValueError: ``prediction`` is not a result of the geo 4.0 model.
+
+    .. versionadded:: next
+    """
+    if not isinstance(prediction, GeoPredictionResult):
+      raise TypeError(
+        f"prediction must be a GeoPredictionResult, not {type(prediction).__name__}."
+      )
+    if prediction.model_version != GEO_MODEL_VERSION_V4_0:
+      raise ValueError(
+        "species_list_for takes a prediction of the geo 4.0 model, not of the geo "
+        f"{prediction.model_version} model."
+      )
+    by_name: dict[str, list[str]] = {}
+    for label in self.species_list:
+      by_name.setdefault(label.split("_", 1)[0], []).append(label)
+    kept: set[str] = set()
+    for label in prediction.species_list[~prediction.species_masked].tolist():
+      name = label.split("_", 1)[0]
+      if name not in by_name:
+        name = SPLIT_FROM.get(name, name)
+      kept.update(by_name.get(name, ()))
+    return kept
 
   def encode_session(
     self,

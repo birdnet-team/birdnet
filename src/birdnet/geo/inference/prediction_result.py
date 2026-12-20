@@ -337,7 +337,8 @@ class GeoPredictionResult(ResultBase):
     The acoustic model raises a :exc:`ValueError` for a label it does not have: the geo
     and acoustic 2.4 models share their labels when loaded in the same ``lang``, but
     the 3.0 models do not, so match the labels by scientific name first and by English
-    name for the rest.
+    name for the rest. For BirdNET 3.0 and the geo 4.0 model,
+    :meth:`birdnet.AcousticModelV3_0.species_list_for` returns the labels to pass.
     """
     structured = self.to_structured_array(sort_by=None)
     result = set(structured[VAR_SPECIES_NAME].tolist())

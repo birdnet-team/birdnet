@@ -62,8 +62,8 @@ def test_the_acoustic_v3_0_species_are_found_by_their_en_us_label() -> None:
 def test_a_shared_species_has_its_acoustic_v3_0_label_in_every_language(
   lang: str,
 ) -> None:
-  """What the location filter guide relies on: one intersection of the two lists
-  works in any language."""
+  """What `GeoModelV4_0` documents: a species the two models share has one label in
+  every language."""
   AcousticOnnxDownloaderV3_0.ensure_labels_available()
   acoustic_file = AcousticOnnxDownloaderV3_0.get_lang_file(lang)
   acoustic = {

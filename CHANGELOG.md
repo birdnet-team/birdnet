@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `AcousticModelV3_0.species_list_for(prediction)` turns a geo 4.0 prediction into the BirdNET 3.0 labels to pass as `custom_species_list`, matched by scientific name in any language. It also keeps the 24 classes trained on a species that the geo model divides into several, where the geo model expects only one that BirdNET 3.0 has no class for: the label intersection that the location filter guide used dropped them, such as the Marsh Wren in Utah and the Willet in North Dakota ([#222](https://github.com/birdnet-team/birdnet/issues/222), [#223](https://github.com/birdnet-team/birdnet/pull/223)).
+
 ### Changed
 
 - With `n_workers` not given, the `onnx` backend on a CPU starts half the number of cores, with two threads per worker, where the memory holds more workers than that but fewer than four fifths of the cores: such a count gave every worker one thread and left the other cores idle. Pinned to 6 cores, 3 workers with two threads each ran the 3.0 model 24 % faster than 4 with one ([#220](https://github.com/birdnet-team/birdnet/pull/220)).
