@@ -70,7 +70,10 @@ and-cuda = [
   "birdnet[tf]",
   "tensorflow[and-cuda] >= 2.8.0 ; sys_platform == 'linux' and python_version < '3.15'", # 2022/02/02
 ]
-pt = ["torch >= 2.0.0"]
+# PyTorch 2.16 has no torch.jit.load, which loads the TorchScript models. The
+# install pages docs/deployment/gpus.rst and docs/get-started/installation.rst
+# repeat the bound.
+pt = ["torch >= 2.0.0, < 2.16"]
 # onnxruntime is a base dependency; the extra stays so `birdnet[onnx]` keeps working.
 onnx = [
   "onnxruntime >= 1.18.0 ; (sys_platform != 'darwin' or platform_machine != 'x86_64' or python_version < '3.14') and python_version < '3.15'",
