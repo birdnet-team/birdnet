@@ -273,8 +273,10 @@ class GeoModelV4_0(GeoModelBase):
   The model has a class for 11,655 of the 11,709 species of the acoustic 3.0 model
   (:class:`birdnet.AcousticModelV3_0`), under the same label in every language, and
   none for that model's 16 sound classes. To restrict an acoustic analysis to the
-  species of a place, load both models with the same ``lang`` and keep the labels
-  the acoustic model has.
+  species of a place, pass its prediction to
+  :meth:`birdnet.AcousticModelV3_0.species_list_for`. It also keeps a class trained
+  on a species that this model divides into several, such as the Marsh Wren, where
+  this model keeps only one that BirdNET 3.0 has no class for.
 
   Get an instance from :func:`birdnet.load`, for example
   ``birdnet.load("geo", "4.0", "onnx")``, with the ``tf``, ``pb``, ``pt`` or ``onnx``

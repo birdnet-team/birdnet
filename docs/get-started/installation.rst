@@ -37,7 +37,7 @@ Extras
      - TensorFlow with CUDA, on Linux
      - The ``pb`` backend on an NVIDIA GPU
    * - ``birdnet[pt]``
-     - PyTorch
+     - PyTorch, older than 2.16
      - The ``pt`` backend
 
 ``birdnet[onnx]`` adds nothing: ONNX Runtime is part of the base install.
@@ -46,6 +46,9 @@ Extras
 .. versionchanged:: next
    ``birdnet[repro]``, which pinned the versions of most dependencies, is removed.
    pip and uv warn about the unknown extra and install birdnet without the pins.
+
+   ``birdnet[pt]`` installs PyTorch older than 2.16: PyTorch 2.16 has no
+   ``torch.jit.load``, which the ``pt`` backend loads its models with.
 
 .. _installation-runtimes:
 .. _installation-platforms:
