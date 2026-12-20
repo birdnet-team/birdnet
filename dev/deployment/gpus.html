@@ -209,14 +209,19 @@ Runtime builds.</p>
 <span id="gpus-install-pt"></span><h3>PyTorch for <code class="docutils literal notranslate"><span class="pre">pt</span></code><a class="headerlink" href="#pytorch-for-pt" title="Link to this heading">#</a></h3>
 <p>Install PyTorch first, with the command that
 <a class="reference external" href="https://pytorch.org/get-started/locally/">PyTorch’s install selector</a> gives for your
-system and CUDA version, then birdnet, which keeps it. For CUDA 12.8:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>torch<span class="w"> </span>--index-url<span class="w"> </span>https://download.pytorch.org/whl/cu128
+system and CUDA version and <code class="docutils literal notranslate"><span class="pre">&quot;torch&lt;2.16&quot;</span></code> in place of <code class="docutils literal notranslate"><span class="pre">torch</span></code>, then birdnet,
+which keeps it. For CUDA 12.8:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"torch&lt;2.16"</span><span class="w"> </span>--index-url<span class="w"> </span>https://download.pytorch.org/whl/cu128
 pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"birdnet[pt]"</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">birdnet[pt]</span></code> alone leaves the build to pip: the PyTorch wheels on PyPI have no CUDA
 support on Windows, and on Linux they are built for one CUDA version, which the driver
 must support.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in the development version</span> birdnet needs PyTorch older than 2.16: PyTorch 2.16 has no <code class="docutils literal notranslate"><span class="pre">torch.jit.load</span></code>.
+pip replaces a newer PyTorch with a build from PyPI.</p>
+</div>
 </section>
 <section id="check-what-the-runtimes-see">
 <span id="gpus-install-check"></span><h3>Check what the runtimes see<a class="headerlink" href="#check-what-the-runtimes-see" title="Link to this heading">#</a></h3>

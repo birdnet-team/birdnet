@@ -310,7 +310,7 @@ predictions (<a class="reference internal" href="#sessions">Sessions</a>). The t
 describes the models.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="birdnet.GeoModelV4_0">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">GeoModelV4_0</span></span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/models/v4_0/model.py#L261-L311"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV4_0" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">GeoModelV4_0</span></span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/models/v4_0/model.py#L261-L313"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV4_0" title="Link to this definition">#</a></dt>
 <dd><p>The geo model 4.0, published as BirdNET+ Geomodel V4.0.</p>
 <p>It predicts how likely each of its 17,612 species is to be encountered at a
 location in a week of the year, or over the whole year: birds, mammals,
@@ -323,8 +323,10 @@ checklists; <code class="docutils literal notranslate"><span class="pre">min_con
 <p>The model has a class for 11,655 of the 11,709 species of the acoustic 3.0 model
 (<a class="reference internal" href="acoustic-model-v3-0.html#birdnet.AcousticModelV3_0" title="birdnet.AcousticModelV3_0"><code class="xref py py-class docutils literal notranslate"><span class="pre">birdnet.AcousticModelV3_0</span></code></a>), under the same label in every language, and
 none for that model’s 16 sound classes. To restrict an acoustic analysis to the
-species of a place, load both models with the same <code class="docutils literal notranslate"><span class="pre">lang</span></code> and keep the labels
-the acoustic model has.</p>
+species of a place, pass its prediction to
+<a class="reference internal" href="acoustic-model-v3-0.html#birdnet.AcousticModelV3_0.species_list_for" title="birdnet.AcousticModelV3_0.species_list_for"><code class="xref py py-meth docutils literal notranslate"><span class="bn-wrap"><span class="pre">birdnet.AcousticModelV3_0.species_list_for()</span></span></code></a>. It also keeps a class trained
+on a species that this model divides into several, such as the Marsh Wren, where
+this model keeps only one that BirdNET 3.0 has no class for.</p>
 <p>Get an instance from <a class="reference internal" href="loading.html#birdnet.load" title="birdnet.load"><code class="xref py py-func docutils literal notranslate"><span class="pre">birdnet.load()</span></code></a>, for example
 <code class="docutils literal notranslate"><span class="pre">birdnet.load(&quot;geo&quot;,</span> <span class="pre">&quot;4.0&quot;,</span> <span class="pre">&quot;onnx&quot;)</span></code>, with the <code class="docutils literal notranslate"><span class="pre">tf</span></code>, <code class="docutils literal notranslate"><span class="pre">pb</span></code>, <code class="docutils literal notranslate"><span class="pre">pt</span></code> or <code class="docutils literal notranslate"><span class="pre">onnx</span></code>
 backend; a custom geo model trained for 4.0 loads into this class with
@@ -336,7 +338,7 @@ combines the 48 scores of each species.</p>
 </div>
 <dl class="py method">
 <dt class="sig sig-object py" id="birdnet.GeoModelV4_0.get_version">
-<em class="property"><span class="k"><span class="pre">final</span></span><span class="w"> </span><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">get_version</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/models/v4_0/model.py#L289-L296"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV4_0.get_version" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">final</span></span><span class="w"> </span><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">get_version</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/models/v4_0/model.py#L291-L298"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV4_0.get_version" title="Link to this definition">#</a></dt>
 <dd><p>Return <code class="docutils literal notranslate"><span class="pre">&quot;4.0&quot;</span></code>, the version of the geo model 4.0.</p>
 <p>The results of the model record it as <code class="docutils literal notranslate"><span class="pre">model_version</span></code>.</p>
 <dl class="field-list simple">
@@ -348,7 +350,7 @@ combines the 48 scores of each species.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="birdnet.GeoModelV4_0.get_model_type">
-<em class="property"><span class="k"><span class="pre">final</span></span><span class="w"> </span><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">get_model_type</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/models/v4_0/model.py#L298-L302"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV4_0.get_model_type" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">final</span></span><span class="w"> </span><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">get_model_type</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/models/v4_0/model.py#L300-L304"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV4_0.get_model_type" title="Link to this definition">#</a></dt>
 <dd><p>Return the model type, <code class="docutils literal notranslate"><span class="pre">&quot;geo&quot;</span></code>, as <a class="reference internal" href="loading.html#birdnet.load" title="birdnet.load"><code class="xref py py-func docutils literal notranslate"><span class="pre">birdnet.load()</span></code></a> takes it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
@@ -359,7 +361,7 @@ combines the 48 scores of each species.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="birdnet.GeoModelV4_0.get_n_classes">
-<em class="property"><span class="k"><span class="pre">final</span></span><span class="w"> </span><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">get_n_classes</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/models/v4_0/model.py#L304-L311"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV4_0.get_n_classes" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">final</span></span><span class="w"> </span><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">get_n_classes</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/models/v4_0/model.py#L306-L313"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoModelV4_0.get_n_classes" title="Link to this definition">#</a></dt>
 <dd><p>Return the number of classes of the official 4.0 output, 17,612.</p>
 <p>All of them species: birds, mammals, amphibians, insects, reptiles and fish.</p>
 <dl class="field-list simple">
@@ -1102,7 +1104,7 @@ double quotes.</p>
 </div>
 <dl class="py class">
 <dt class="sig sig-object py" id="birdnet.GeoPredictionResult">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">GeoPredictionResult</span></span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L30-L433"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">GeoPredictionResult</span></span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L30-L434"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult" title="Link to this definition">#</a></dt>
 <dd><p>The scores of a geo model for one location, in one week or over the whole year.</p>
 <p>Returned by the <code class="docutils literal notranslate"><span class="pre">predict</span></code> method of <a class="reference internal" href="#birdnet.GeoModelV2_4" title="birdnet.GeoModelV2_4"><code class="xref py py-class docutils literal notranslate"><span class="pre">birdnet.GeoModelV2_4</span></code></a>,
 <a class="reference internal" href="#birdnet.GeoModelV3_0" title="birdnet.GeoModelV3_0"><code class="xref py py-class docutils literal notranslate"><span class="pre">birdnet.GeoModelV3_0</span></code></a> and <a class="reference internal" href="#birdnet.GeoModelV4_0" title="birdnet.GeoModelV4_0"><code class="xref py py-class docutils literal notranslate"><span class="pre">birdnet.GeoModelV4_0</span></code></a> and by
@@ -1264,7 +1266,7 @@ highest first; <code class="docutils literal notranslate"><span class="pre">None
 
 <dl class="py method">
 <dt class="sig sig-object py" id="birdnet.GeoPredictionResult.to_set">
-<span class="sig-name descname"><span class="pre">to_set</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L330-L344"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.to_set" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">to_set</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L330-L345"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.to_set" title="Link to this definition">#</a></dt>
 <dd><p>Return the labels of the classes that are not masked.</p>
 <p>The form the <code class="docutils literal notranslate"><span class="pre">custom_species_list</span></code> of an acoustic model’s <code class="docutils literal notranslate"><span class="pre">predict</span></code> takes, to
 restrict its analysis to the species of the place and week. The set is empty when
@@ -1273,7 +1275,8 @@ acoustic model then keeps every class, so check for it before you pass the set.
 The acoustic model raises a <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">ValueError</span></code></a> for a label it does not have: the geo
 and acoustic 2.4 models share their labels when loaded in the same <code class="docutils literal notranslate"><span class="pre">lang</span></code>, but
 the 3.0 models do not, so match the labels by scientific name first and by English
-name for the rest.</p>
+name for the rest. For BirdNET 3.0 and the geo 4.0 model,
+<a class="reference internal" href="acoustic-model-v3-0.html#birdnet.AcousticModelV3_0.species_list_for" title="birdnet.AcousticModelV3_0.species_list_for"><code class="xref py py-meth docutils literal notranslate"><span class="bn-wrap"><span class="pre">birdnet.AcousticModelV3_0.species_list_for()</span></span></code></a> returns the labels to pass.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="bn-field-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#set" title="(in Python v3.15)"><em>set</em></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>]</span></p>
@@ -1291,7 +1294,7 @@ name for the rest.</p>
 <dd><em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'utf8'</span></span></em>,</dd>
 </dl>
 
-<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L346-L386"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.to_txt" title="Link to this definition">#</a></dt>
+<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L347-L387"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.to_txt" title="Link to this definition">#</a></dt>
 <dd><p>Write the labels of the classes that are not masked to a text file.</p>
 <p>One label per line, without its score, and a line break after the last one; a
 single empty line when every class is masked. Lines end in the platform’s line
@@ -1334,7 +1337,7 @@ highest first; <code class="docutils literal notranslate"><span class="pre">None
 <dd><em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'utf8'</span></span></em>,</dd>
 </dl>
 
-<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L388-L433"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.to_csv" title="Link to this definition">#</a></dt>
+<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/main/src/birdnet/geo/inference/prediction_result.py#L389-L434"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.GeoPredictionResult.to_csv" title="Link to this definition">#</a></dt>
 <dd><p>Write the classes that are not masked to a CSV file.</p>
 <p>The header line <code class="docutils literal notranslate"><span class="pre">species_name,confidence</span></code> comes first, then one row per class
 whose score reached <code class="docutils literal notranslate"><span class="pre">min_confidence</span></code>: its label, and its score written as

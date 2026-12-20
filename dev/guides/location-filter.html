@@ -174,17 +174,16 @@ it keeps as the acoustic model’s <code class="docutils literal notranslate"><s
 <section id="filter-a-birdnet-3-0-analysis-with-the-geo-4-0-model">
 <span id="location-filter-4-0"></span><h2>Filter a BirdNET 3.0 analysis with the geo 4.0 model<a class="headerlink" href="#filter-a-birdnet-3-0-analysis-with-the-geo-4-0-model" title="Link to this heading">#</a></h2>
 <p>The geo 4.0 model has a class for 11,655 of the 11,709 species of BirdNET 3.0, under the
-same label in every language, and no two of its classes share a name. Its labels
-restrict a BirdNET 3.0 analysis once those of species that BirdNET 3.0 lacks are
-dropped:</p>
+same label in every language. <a class="reference internal" href="../reference/api/acoustic-model-v3-0.html#birdnet.AcousticModelV3_0.species_list_for" title="birdnet.AcousticModelV3_0.species_list_for"><code class="xref py py-meth docutils literal notranslate"><span class="pre">species_list_for()</span></code></a> turns
+its prediction into the labels of BirdNET 3.0:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">birdnet</span>
 
 <span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
   <span class="n">geo</span> <span class="o">=</span> <span class="n">birdnet</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"geo"</span><span class="p">,</span> <span class="s2">"4.0"</span><span class="p">,</span> <span class="s2">"onnx"</span><span class="p">)</span>
   <span class="n">acoustic</span> <span class="o">=</span> <span class="n">birdnet</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"acoustic"</span><span class="p">,</span> <span class="s2">"3.0"</span><span class="p">,</span> <span class="s2">"onnx"</span><span class="p">)</span>
-  <span class="n">expected</span> <span class="o">=</span> <span class="n">geo</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="mf">42.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">76.45</span><span class="p">,</span> <span class="n">week</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">min_confidence</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span><span class="o">.</span><span class="n">to_set</span><span class="p">()</span>
-  <span class="n">species</span> <span class="o">=</span> <span class="n">expected</span> <span class="o">&amp;</span> <span class="nb">set</span><span class="p">(</span><span class="n">acoustic</span><span class="o">.</span><span class="n">species_list</span><span class="p">)</span>
-  <span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">expected</span><span class="p">),</span> <span class="s2">"expected,"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">species</span><span class="p">),</span> <span class="s2">"in BirdNET 3.0"</span><span class="p">)</span>
+  <span class="n">expected</span> <span class="o">=</span> <span class="n">geo</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="mf">42.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">76.45</span><span class="p">,</span> <span class="n">week</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">min_confidence</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+  <span class="n">species</span> <span class="o">=</span> <span class="n">acoustic</span><span class="o">.</span><span class="n">species_list_for</span><span class="p">(</span><span class="n">expected</span><span class="p">)</span>
+  <span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">expected</span><span class="o">.</span><span class="n">to_set</span><span class="p">()),</span> <span class="s2">"expected,"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">species</span><span class="p">),</span> <span class="s2">"in BirdNET 3.0"</span><span class="p">)</span>
   <span class="k">if</span> <span class="ow">not</span> <span class="n">species</span><span class="p">:</span>
     <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">"No species to keep: an empty list would keep every class."</span><span class="p">)</span>
   <span class="n">result</span> <span class="o">=</span> <span class="n">acoustic</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="s2">"soundscape.wav"</span><span class="p">,</span> <span class="n">custom_species_list</span><span class="o">=</span><span class="n">species</span><span class="p">)</span>
@@ -196,8 +195,19 @@ dropped:</p>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">min_confidence=0.1</span></code> is the threshold that the model’s authors recommend for a
-species list (<a class="reference internal" href="geo.html#geo-threshold"><span class="std std-ref">Set the threshold</span></a>). In another language, load both models with the
-same <code class="docutils literal notranslate"><span class="pre">lang</span></code> (<a class="reference internal" href="#use-another-language">Use another language</a>).</p>
+species list (<a class="reference internal" href="geo.html#geo-threshold"><span class="std std-ref">Set the threshold</span></a>). Keeping only the geo labels that BirdNET 3.0 also
+has would lose some classes where they occur: the geo 4.0 model divides a few of the
+species that BirdNET 3.0 was trained on into several, such as one split since, and
+BirdNET 3.0 has one class for all of them. In Utah (39, -113) in week 16 the geo model
+keeps <code class="docutils literal notranslate"><span class="pre">Cistothorus</span> <span class="pre">paludicola_Western</span> <span class="pre">Marsh</span> <span class="pre">Wren</span></code> and not
+<code class="docutils literal notranslate"><span class="pre">Cistothorus</span> <span class="pre">palustris_Eastern</span> <span class="pre">Marsh</span> <span class="pre">Wren</span></code>, which is BirdNET 3.0’s only Marsh Wren
+class. <code class="docutils literal notranslate"><span class="pre">species_list_for</span></code> keeps such a class. It never keeps the sound classes
+(<a class="reference internal" href="#keep-the-sound-classes">Keep the sound classes</a>) or the 54 species of BirdNET 3.0 that the geo model has no
+class for.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in the development version</span> The example uses <code class="docutils literal notranslate"><span class="pre">species_list_for</span></code>. It kept the geo labels that BirdNET 3.0 also
+has, which dropped the Marsh Wren in Utah and the Willet in North Dakota.</p>
+</div>
 </section>
 <section id="filter-a-birdnet-3-0-analysis">
 <span id="location-filter-3-0"></span><h2>Filter a BirdNET 3.0 analysis<a class="headerlink" href="#filter-a-birdnet-3-0-analysis" title="Link to this heading">#</a></h2>
@@ -318,8 +328,9 @@ the <code class="docutils literal notranslate"><span class="pre">_</span></code>
 <p>For BirdNET 2.4, load both models with the same <code class="docutils literal notranslate"><span class="pre">lang</span></code>. For BirdNET 3.0, match in
 <code class="docutils literal notranslate"><span class="pre">en_us</span></code>, since <code class="docutils literal notranslate"><span class="pre">match_labels</span></code> needs English names, and take the label at the same
 position from a model loaded in your language (<a class="reference internal" href="species-lists.html#species-lists-languages"><span class="std std-ref">Choose a language</span></a>). With the
-geo 4.0 model, load both models with the same <code class="docutils literal notranslate"><span class="pre">lang</span></code>: the script above keeps the same
-223 species in every language.</p>
+geo 4.0 model, load the acoustic model in your language:
+<a class="reference internal" href="../reference/api/acoustic-model-v3-0.html#birdnet.AcousticModelV3_0.species_list_for" title="birdnet.AcousticModelV3_0.species_list_for"><code class="xref py py-meth docutils literal notranslate"><span class="pre">species_list_for()</span></code></a> matches by scientific name, so the
+script above keeps the same 223 species whatever the <code class="docutils literal notranslate"><span class="pre">lang</span></code> of either model.</p>
 </section>
 <section id="analyze-recordings-from-many-weeks">
 <span id="location-filter-weeks"></span><h2>Analyze recordings from many weeks<a class="headerlink" href="#analyze-recordings-from-many-weeks" title="Link to this heading">#</a></h2>

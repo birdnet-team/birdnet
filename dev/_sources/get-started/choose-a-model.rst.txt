@@ -123,6 +123,8 @@ with the geo 2.4 model and BirdNET 3.0 with the geo 3.0 or 4.0 model, and prefer
 * The geo 2.4 model has the labels of BirdNET 2.4, so its species restrict a 2.4
   analysis as they are (:ref:`location-filter-2-4`).
 * The geo 4.0 model has the labels of BirdNET 3.0 for the species the two share, and
-  its scores follow how often a species is reported (:ref:`location-filter-4-0`).
+  its scores follow how often a species is reported;
+  :meth:`~birdnet.AcousticModelV3_0.species_list_for` turns its prediction into
+  BirdNET 3.0's labels (:ref:`location-filter-4-0`).
 * The geo 3.0 model names some classes differently than BirdNET 3.0, so match the
   labels first (:ref:`location-filter-3-0`).

@@ -181,7 +181,7 @@ the <code class="docutils literal notranslate"><span class="pre">onnx</span></co
 <td><p>The <code class="docutils literal notranslate"><span class="pre">pb</span></code> backend on an NVIDIA GPU</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">birdnet[pt]</span></code></p></td>
-<td><p>PyTorch</p></td>
+<td><p>PyTorch, older than 2.16</p></td>
 <td><p>The <code class="docutils literal notranslate"><span class="pre">pt</span></code> backend</p></td>
 </tr>
 </tbody>
@@ -191,6 +191,8 @@ the <code class="docutils literal notranslate"><span class="pre">onnx</span></co
 <div class="versionchanged">
 <p><span class="versionmodified changed">Changed in the development version</span> <code class="docutils literal notranslate"><span class="pre">birdnet[repro]</span></code>, which pinned the versions of most dependencies, is removed.
 pip and uv warn about the unknown extra and install birdnet without the pins.</p>
+<p><code class="docutils literal notranslate"><span class="pre">birdnet[pt]</span></code> installs PyTorch older than 2.16: PyTorch 2.16 has no
+<code class="docutils literal notranslate"><span class="pre">torch.jit.load</span></code>, which the <code class="docutils literal notranslate"><span class="pre">pt</span></code> backend loads its models with.</p>
 </div>
 </section>
 <section id="runtimes-per-platform-and-python-version">

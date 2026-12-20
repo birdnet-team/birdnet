@@ -11,9 +11,8 @@ Filter a BirdNET 3.0 analysis with the geo 4.0 model
 ----------------------------------------------------
 
 The geo 4.0 model has a class for 11,655 of the 11,709 species of BirdNET 3.0, under the
-same label in every language, and no two of its classes share a name. Its labels
-restrict a BirdNET 3.0 analysis once those of species that BirdNET 3.0 lacks are
-dropped:
+same label in every language. :meth:`~birdnet.AcousticModelV3_0.species_list_for` turns
+its prediction into the labels of BirdNET 3.0:
 
 .. code-block:: python
 
@@ -22,9 +21,9 @@ dropped:
    if __name__ == "__main__":
      geo = birdnet.load("geo", "4.0", "onnx")
      acoustic = birdnet.load("acoustic", "3.0", "onnx")
-     expected = geo.predict(42.5, -76.45, week=20, min_confidence=0.1).to_set()
-     species = expected & set(acoustic.species_list)
-     print(len(expected), "expected,", len(species), "in BirdNET 3.0")
+     expected = geo.predict(42.5, -76.45, week=20, min_confidence=0.1)
+     species = acoustic.species_list_for(expected)
+     print(len(expected.to_set()), "expected,", len(species), "in BirdNET 3.0")
      if not species:
        raise SystemExit("No species to keep: an empty list would keep every class.")
      result = acoustic.predict("soundscape.wav", custom_species_list=species)
@@ -36,8 +35,19 @@ dropped:
    84 detections
 
 ``min_confidence=0.1`` is the threshold that the model's authors recommend for a
-species list (:ref:`geo-threshold`). In another language, load both models with the
-same ``lang`` (`Use another language`_).
+species list (:ref:`geo-threshold`). Keeping only the geo labels that BirdNET 3.0 also
+has would lose some classes where they occur: the geo 4.0 model divides a few of the
+species that BirdNET 3.0 was trained on into several, such as one split since, and
+BirdNET 3.0 has one class for all of them. In Utah (39, -113) in week 16 the geo model
+keeps ``Cistothorus paludicola_Western Marsh Wren`` and not
+``Cistothorus palustris_Eastern Marsh Wren``, which is BirdNET 3.0's only Marsh Wren
+class. ``species_list_for`` keeps such a class. It never keeps the sound classes
+(`Keep the sound classes`_) or the 54 species of BirdNET 3.0 that the geo model has no
+class for.
+
+.. versionchanged:: next
+   The example uses ``species_list_for``. It kept the geo labels that BirdNET 3.0 also
+   has, which dropped the Marsh Wren in Utah and the Willet in North Dakota.
 
 .. _location-filter-3-0:
 
@@ -179,8 +189,9 @@ Use another language
 For BirdNET 2.4, load both models with the same ``lang``. For BirdNET 3.0, match in
 ``en_us``, since ``match_labels`` needs English names, and take the label at the same
 position from a model loaded in your language (:ref:`species-lists-languages`). With the
-geo 4.0 model, load both models with the same ``lang``: the script above keeps the same
-223 species in every language.
+geo 4.0 model, load the acoustic model in your language:
+:meth:`~birdnet.AcousticModelV3_0.species_list_for` matches by scientific name, so the
+script above keeps the same 223 species whatever the ``lang`` of either model.
 
 .. _location-filter-weeks:
 
