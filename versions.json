@@ -4,10 +4,14 @@
     "path": "dev"
   },
   {
-    "name": "v1.7.0 (stable)",
+    "name": "v1.8.0 (stable)",
     "path": "stable",
     "aliases": [
-      "v1.7.0"
+      "v1.8.0"
     ]
+  },
+  {
+    "name": "v1.7.0",
+    "path": "v1.7.0"
   }
 ]

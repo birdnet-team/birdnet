@@ -6,6 +6,42 @@ Upgrading
 The changes that can break code written for an earlier release, or change its results,
 newest first. Every other change is in the :doc:`changelog </reference/changelog>`.
 
+.. _upgrading-1-8-0:
+
+birdnet 1.8.0
+-------------
+
+* **A large batch starts one** ``onnx`` **worker on a CPU.** With ``n_workers=None``
+  and a ``batch_size`` of eight segments per physical core or more, a session on up to
+  12 cores starts one worker that runs a segment on each core, where it started the
+  count that the memory held, up to one per core. It holds one copy of the model and
+  ran from 3 % slower (4 cores) to 6 % faster (12 cores) than a worker per core.
+  Pass ``n_workers`` to choose the count yourself
+  (:ref:`performance-default-workers`).
+* **The default worker count of** ``onnx`` **on a CPU can be lower.** Where the memory
+  holds more workers than half the number of cores but fewer than four fifths of it,
+  a session with ``n_workers=None`` starts half the number of cores, with two threads
+  per worker: on 12 cores 6 workers where 7, 8 or 9 fit. Pass ``n_workers`` to choose
+  the count yourself (:ref:`performance-default-workers`).
+* **The** ``repro`` **extra is removed.** ``pip install "birdnet[repro]"`` prints a
+  warning and installs birdnet without pinned dependencies. To install the same
+  versions again later, record them yourself, for example with ``pip freeze``;
+  birdnet 1.7.0 and older keep the extra (:ref:`installation-extras`).
+* ``birdnet[pt]`` **installs PyTorch older than 2.16**: PyTorch 2.16 has no
+  ``torch.jit.load``, which the ``pt`` backend loads its models with. pip replaces a
+  newer PyTorch with a build from PyPI, which has no CUDA support on Windows; to
+  keep a GPU build, install ``"torch<2.16"`` from PyTorch's index first
+  (:ref:`gpus-install-pt`).
+* **An MP3 with less audio than its length says** is analyzed up to where its audio
+  ends. Runs that stopped with an error finish; the segments across the end of such
+  a file get other scores than in 1.7.0, and their end time and
+  ``input_durations`` give the length that was decoded
+  (:ref:`analyze-recordings-unreadable`).
+* **MP3 recordings with a low bitrate**, such as 32 kbit/s at 44.1 kHz or
+  16 kbit/s at 16 kHz, score differently than with 1.7.0: the audio after the
+  start of every segment was decoded wrong, and no longer is
+  (:ref:`analyze-recordings-long`).
+
 .. _upgrading-1-7-0:
 .. _upgrading-1-7-0-speed:
 

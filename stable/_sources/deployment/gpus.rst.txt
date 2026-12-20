@@ -73,16 +73,21 @@ PyTorch for ``pt``
 
 Install PyTorch first, with the command that
 `PyTorch's install selector <https://pytorch.org/get-started/locally/>`_ gives for your
-system and CUDA version, then birdnet, which keeps it. For CUDA 12.8:
+system and CUDA version and ``"torch<2.16"`` in place of ``torch``, then birdnet,
+which keeps it. For CUDA 12.8:
 
 .. code-block:: bash
 
-   pip install torch --index-url https://download.pytorch.org/whl/cu128
+   pip install "torch<2.16" --index-url https://download.pytorch.org/whl/cu128
    pip install "birdnet[pt]"
 
 ``birdnet[pt]`` alone leaves the build to pip: the PyTorch wheels on PyPI have no CUDA
 support on Windows, and on Linux they are built for one CUDA version, which the driver
 must support.
+
+.. versionchanged:: 1.8.0
+   birdnet needs PyTorch older than 2.16: PyTorch 2.16 has no ``torch.jit.load``.
+   pip replaces a newer PyTorch with a build from PyPI.
 
 .. _gpus-install-check:
 

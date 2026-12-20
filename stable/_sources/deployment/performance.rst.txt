@@ -34,8 +34,23 @@ With ``n_workers=None``, the session picks the count when it is created:
 1. A ``device`` list: one worker per entry.
 2. On a Mac, a ``device`` string that names a GPU: one worker
    (:doc:`/deployment/mac-gpu`).
-3. Otherwise the largest count whose estimated peak memory fits, at most the number of
+3. For ``onnx`` on a CPU with 2 to
+   :bn-const:`birdnet.acoustic.inference.memory._ONE_WORKER_MAX_CORES | int` physical
+   cores and a ``batch_size`` of
+   :bn-const:`birdnet.acoustic.inference.memory._ONE_WORKER_ROWS_PER_CORE | int`
+   segments per core or more: one worker, unless ``prefetch_ratio`` is 0. It has every
+   core as a thread and runs a segment of the batch on each, on one copy of the model
+   (:ref:`backends-batches`, :ref:`performance-batch-size`).
+4. Otherwise the largest count whose estimated peak memory fits, at most the number of
    physical CPU cores and at least one, even when one does not fit.
+5. For ``onnx`` on a CPU, half the number of cores in place of a count from step 4
+   that is larger than that but smaller than
+   :bn-const:`birdnet.acoustic.inference.memory._ONE_THREAD_SHARE` of the cores, if
+   half fits too. Such a count gives every worker one thread and leaves the other
+   cores idle (:ref:`backends-threads`): on 12 cores, 6 workers with 2 threads each
+   start where 7, 8 or 9 fit. On a CPU with fast and slow cores, half the cores ran
+   1 to 3 % slower than three quarters of them with one thread each; pass
+   ``n_workers`` to choose that count yourself.
 
 .. versionchanged:: 1.4.0
    The count fits the available memory; it was one worker per physical core.
@@ -45,6 +60,14 @@ With ``n_workers=None``, the session picks the count when it is created:
 
 .. versionchanged:: 1.7.0
    On a Mac, ``device="GPU"`` starts one worker.
+
+.. versionchanged:: 1.8.0
+   ``onnx`` on a CPU starts half the number of cores in place of a count that leaves
+   more than a fifth of the cores idle.
+
+.. versionchanged:: 1.8.0
+   ``onnx`` on a CPU starts one worker for a large batch (step 3); it started the
+   count that fitted.
 
 The estimate takes the available memory, less
 :bn-const:`birdnet.acoustic.inference.memory._PARENT_RESERVE_BYTES | MiB` for your
@@ -185,11 +208,23 @@ On the CPU a larger batch does not speed up a ``tf`` worker or a single-thread
 bytes per 3 s segment of BirdNET 3.0, and to every worker that has the whole batch in
 the model at once, so a larger batch can lower the default worker count.
 
-To save memory on ``onnx``, run one worker on all cores: ``n_workers=1`` with a
-``batch_size`` of four times the core count or more comes within 4 % of the speed of a
-worker per core, on one copy of the model (:ref:`backends-batches`).
+To save memory on ``onnx``, run one worker on all cores: it holds one copy of the
+model and runs a segment of the batch on every core (:ref:`backends-batches`). At the
+end of every batch it waits for its slowest segment, which costs less the larger the
+batch: against a worker per core it ran 6 % slower with a ``batch_size`` of four times
+the core count and 3 % slower with eight times, on 4 cores. From
+:bn-const:`birdnet.acoustic.inference.memory._ONE_WORKER_ROWS_PER_CORE | int` segments
+per core on, ``n_workers=None`` starts that one worker by itself on up to
+:bn-const:`birdnet.acoustic.inference.memory._ONE_WORKER_MAX_CORES | int` cores
+(:ref:`performance-default-workers`); with a smaller batch, or on more cores, where it
+was not measured, pass ``n_workers=1``. In a session that is reused, an input of a
+single segment runs on one thread once such a batch has run: 84 ms instead of 26 ms on
+12 cores.
 
 .. versionadded:: 1.7.0
+
+.. versionchanged:: 1.8.0
+   ``n_workers=None`` starts the one worker by itself.
 
 .. _performance-producers:
 

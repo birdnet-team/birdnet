@@ -10,7 +10,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/birdnet.css?v=0a2ff63b" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/birdnet-figures.css?v=c2117c36" />
-    <script src="../_static/documentation_options.js?v=030dc6f6"></script>
+    <script src="../_static/documentation_options.js?v=b51e6972"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
@@ -83,7 +83,7 @@
       <img src="../_static/img/birdnet-logo.png" alt="" width="32" height="32">
       <span>birdnet</span>
     </a>
-    <span class="bn-version-slot" title="Documentation version">1.7.0</span>
+    <span class="bn-version-slot" title="Documentation version">1.8.0</span>
     <nav class="bn-topnav" aria-label="Sections">
       <a class="bn-topnav-link" href="../get-started.html">Get started</a>
       <a class="bn-topnav-link" href="../guides.html">Guides</a>
@@ -106,7 +106,7 @@
         <svg class="bn-icon" aria-hidden="true"><use href="#bi-search"/></svg>
         <input type="search" name="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off">
       </form>
-      <p class="bn-drawer-version">Version <span class="bn-version-slot" title="Documentation version">1.7.0</span></p>
+      <p class="bn-drawer-version">Version <span class="bn-version-slot" title="Documentation version">1.8.0</span></p>
       <nav class="bn-drawer-sections" aria-label="Sections">
         <a href="../index.html">Home</a>
         <a class="" href="../get-started.html">Get started</a>
@@ -207,8 +207,9 @@ closes a completed run (<a class="reference internal" href="../reference/api/pro
 every input and a worker has finished a batch, <code class="docutils literal notranslate"><span class="pre">total_segments</span></code> and the estimates are
 <code class="docutils literal notranslate"><span class="pre">None</span></code> and <code class="docutils literal notranslate"><span class="pre">progress_pct</span></code> is 0.0.</p>
 <p>Close the display on <code class="docutils literal notranslate"><span class="pre">finished</span></code>, not on <code class="docutils literal notranslate"><span class="pre">progress_pct</span></code>: a run without segments sends
-a single update with <code class="docutils literal notranslate"><span class="pre">progress_pct</span></code> at 0.0. A cancelled or failed run raises without
-that update: close the display then too.</p>
+a single update with <code class="docutils literal notranslate"><span class="pre">progress_pct</span></code> at 0.0, and a run closes below 100 when a file
+has fewer segments than its length gives (<a class="reference internal" href="../guides/analyze-recordings.html#analyze-recordings-unreadable"><span class="std std-ref">Handle short, empty and unreadable files</span></a>). A
+cancelled or failed run raises without that update: close the display then too.</p>
 </section>
 <section id="pass-updates-to-an-interface">
 <span id="progress-threads"></span><h2>Pass updates to an interface<a class="headerlink" href="#pass-updates-to-an-interface" title="Link to this heading">#</a></h2>

@@ -10,7 +10,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/birdnet.css?v=0a2ff63b" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/birdnet-figures.css?v=c2117c36" />
-    <script src="../_static/documentation_options.js?v=030dc6f6"></script>
+    <script src="../_static/documentation_options.js?v=b51e6972"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
@@ -83,7 +83,7 @@
       <img src="../_static/img/birdnet-logo.png" alt="" width="32" height="32">
       <span>birdnet</span>
     </a>
-    <span class="bn-version-slot" title="Documentation version">1.7.0</span>
+    <span class="bn-version-slot" title="Documentation version">1.8.0</span>
     <nav class="bn-topnav" aria-label="Sections">
       <a class="bn-topnav-link" href="../get-started.html">Get started</a>
       <a class="bn-topnav-link" href="../guides.html">Guides</a>
@@ -106,7 +106,7 @@
         <svg class="bn-icon" aria-hidden="true"><use href="#bi-search"/></svg>
         <input type="search" name="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off">
       </form>
-      <p class="bn-drawer-version">Version <span class="bn-version-slot" title="Documentation version">1.7.0</span></p>
+      <p class="bn-drawer-version">Version <span class="bn-version-slot" title="Documentation version">1.8.0</span></p>
       <nav class="bn-drawer-sections" aria-label="Sections">
         <a href="../index.html">Home</a>
         <a class="" href="../get-started.html">Get started</a>
@@ -209,14 +209,19 @@ Runtime builds.</p>
 <span id="gpus-install-pt"></span><h3>PyTorch for <code class="docutils literal notranslate"><span class="pre">pt</span></code><a class="headerlink" href="#pytorch-for-pt" title="Link to this heading">#</a></h3>
 <p>Install PyTorch first, with the command that
 <a class="reference external" href="https://pytorch.org/get-started/locally/">PyTorch’s install selector</a> gives for your
-system and CUDA version, then birdnet, which keeps it. For CUDA 12.8:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>torch<span class="w"> </span>--index-url<span class="w"> </span>https://download.pytorch.org/whl/cu128
+system and CUDA version and <code class="docutils literal notranslate"><span class="pre">&quot;torch&lt;2.16&quot;</span></code> in place of <code class="docutils literal notranslate"><span class="pre">torch</span></code>, then birdnet,
+which keeps it. For CUDA 12.8:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"torch&lt;2.16"</span><span class="w"> </span>--index-url<span class="w"> </span>https://download.pytorch.org/whl/cu128
 pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"birdnet[pt]"</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">birdnet[pt]</span></code> alone leaves the build to pip: the PyTorch wheels on PyPI have no CUDA
 support on Windows, and on Linux they are built for one CUDA version, which the driver
 must support.</p>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 1.8.0</span> birdnet needs PyTorch older than 2.16: PyTorch 2.16 has no <code class="docutils literal notranslate"><span class="pre">torch.jit.load</span></code>.
+pip replaces a newer PyTorch with a build from PyPI.</p>
+</div>
 </section>
 <section id="check-what-the-runtimes-see">
 <span id="gpus-install-check"></span><h3>Check what the runtimes see<a class="headerlink" href="#check-what-the-runtimes-see" title="Link to this heading">#</a></h3>

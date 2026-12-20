@@ -10,7 +10,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/birdnet.css?v=0a2ff63b" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/birdnet-figures.css?v=c2117c36" />
-    <script src="../_static/documentation_options.js?v=030dc6f6"></script>
+    <script src="../_static/documentation_options.js?v=b51e6972"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
@@ -83,7 +83,7 @@
       <img src="../_static/img/birdnet-logo.png" alt="" width="32" height="32">
       <span>birdnet</span>
     </a>
-    <span class="bn-version-slot" title="Documentation version">1.7.0</span>
+    <span class="bn-version-slot" title="Documentation version">1.8.0</span>
     <nav class="bn-topnav" aria-label="Sections">
       <a class="bn-topnav-link active" href="../get-started.html" aria-current="true">Get started</a>
       <a class="bn-topnav-link" href="../guides.html">Guides</a>
@@ -106,7 +106,7 @@
         <svg class="bn-icon" aria-hidden="true"><use href="#bi-search"/></svg>
         <input type="search" name="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off">
       </form>
-      <p class="bn-drawer-version">Version <span class="bn-version-slot" title="Documentation version">1.7.0</span></p>
+      <p class="bn-drawer-version">Version <span class="bn-version-slot" title="Documentation version">1.8.0</span></p>
       <nav class="bn-drawer-sections" aria-label="Sections">
         <a href="../index.html">Home</a>
         <a class="active" href="../get-started.html">Get started</a>
@@ -301,7 +301,9 @@ with the geo 2.4 model and BirdNET 3.0 with the geo 3.0 or 4.0 model, and prefer
 <li><p>The geo 2.4 model has the labels of BirdNET 2.4, so its species restrict a 2.4
 analysis as they are (<a class="reference internal" href="../guides/location-filter.html#location-filter-2-4"><span class="std std-ref">Filter a BirdNET 2.4 analysis</span></a>).</p></li>
 <li><p>The geo 4.0 model has the labels of BirdNET 3.0 for the species the two share, and
-its scores follow how often a species is reported (<a class="reference internal" href="../guides/location-filter.html#location-filter-4-0"><span class="std std-ref">Filter a BirdNET 3.0 analysis with the geo 4.0 model</span></a>).</p></li>
+its scores follow how often a species is reported;
+<a class="reference internal" href="../reference/api/acoustic-model-v3-0.html#birdnet.AcousticModelV3_0.species_list_for" title="birdnet.AcousticModelV3_0.species_list_for"><code class="xref py py-meth docutils literal notranslate"><span class="pre">species_list_for()</span></code></a> turns its prediction into
+BirdNET 3.0’s labels (<a class="reference internal" href="../guides/location-filter.html#location-filter-4-0"><span class="std std-ref">Filter a BirdNET 3.0 analysis with the geo 4.0 model</span></a>).</p></li>
 <li><p>The geo 3.0 model names some classes differently than BirdNET 3.0, so match the
 labels first (<a class="reference internal" href="../guides/location-filter.html#location-filter-3-0"><span class="std std-ref">Filter a BirdNET 3.0 analysis</span></a>).</p></li>
 </ul>

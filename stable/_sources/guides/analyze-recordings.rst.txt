@@ -106,10 +106,22 @@ Handle short, empty and unreadable files
        (:ref:`results-unreadable`).
    * - A WAV file that ends before its header says
      - Analyzed up to where it ends.
+   * - An MP3 with less audio than its length says: one without a Xing header, whose
+       tags count as audio, or a copy that was cut short
+     - Analyzed up to where its audio ends, and ``input_durations`` holds the length
+       that was decoded. The session log names the file when it has fewer segments
+       than its length gives.
    * - A readable header, but audio that cannot be decoded
      - The whole run fails with a :exc:`RuntimeError` that does not name the file
        (:ref:`errors-unreadable-files`). :ref:`large-datasets-unreadable` shows how to
        find it.
+
+.. versionchanged:: 1.8.0
+   An MP3 with less audio than its length says is analyzed up to where its audio
+   ends. Before, a segment past that end failed the whole run with
+   :extmsg:`ValueError: invalid number of data points (0) specified`, the segment
+   across the end was stretched to the length the file gave, and
+   ``input_durations`` held that length.
 
 .. _analyze-recordings-long:
 
@@ -124,6 +136,12 @@ recordings in a run of their own (:ref:`performance-result`).
 .. versionchanged:: 1.3.1
    Each file is read once. A producer used to reopen it for every segment, so reading
    an MP3 file slowed down with the square of its length.
+
+.. versionchanged:: 1.8.0
+   An MP3 is decoded in one go from its first segment to its last. Before, the
+   decoder started anew at every segment, and in a file with a low bitrate, such as
+   32 kbit/s at 44.1 kHz or 16 kbit/s at 16 kHz, the 17 to 290 ms after each start
+   held wrong audio.
 
 Leave ``max_audio_duration_min`` at ``None``: a number saves almost no memory, and an
 input with more segments than it allows fails the run.

@@ -10,7 +10,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/birdnet.css?v=0a2ff63b" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/birdnet-figures.css?v=c2117c36" />
-    <script src="../_static/documentation_options.js?v=030dc6f6"></script>
+    <script src="../_static/documentation_options.js?v=b51e6972"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
@@ -83,7 +83,7 @@
       <img src="../_static/img/birdnet-logo.png" alt="" width="32" height="32">
       <span>birdnet</span>
     </a>
-    <span class="bn-version-slot" title="Documentation version">1.7.0</span>
+    <span class="bn-version-slot" title="Documentation version">1.8.0</span>
     <nav class="bn-topnav" aria-label="Sections">
       <a class="bn-topnav-link active" href="../get-started.html" aria-current="true">Get started</a>
       <a class="bn-topnav-link" href="../guides.html">Guides</a>
@@ -106,7 +106,7 @@
         <svg class="bn-icon" aria-hidden="true"><use href="#bi-search"/></svg>
         <input type="search" name="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off">
       </form>
-      <p class="bn-drawer-version">Version <span class="bn-version-slot" title="Documentation version">1.7.0</span></p>
+      <p class="bn-drawer-version">Version <span class="bn-version-slot" title="Documentation version">1.8.0</span></p>
       <nav class="bn-drawer-sections" aria-label="Sections">
         <a href="../index.html">Home</a>
         <a class="active" href="../get-started.html">Get started</a>
@@ -149,6 +149,41 @@
 <span id="upgrading-find"></span><h1>Upgrading<a class="headerlink" href="#upgrading" title="Link to this heading">#</a></h1>
 <p>The changes that can break code written for an earlier release, or change its results,
 newest first. Every other change is in the <a class="reference internal" href="../reference/changelog.html"><span class="doc">changelog</span></a>.</p>
+<section id="birdnet-1-8-0">
+<span id="upgrading-1-8-0"></span><h2>birdnet 1.8.0<a class="headerlink" href="#birdnet-1-8-0" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>A large batch starts one</strong> <code class="docutils literal notranslate"><span class="pre">onnx</span></code> <strong>worker on a CPU.</strong> With <code class="docutils literal notranslate"><span class="pre">n_workers=None</span></code>
+and a <code class="docutils literal notranslate"><span class="pre">batch_size</span></code> of eight segments per physical core or more, a session on up to
+12 cores starts one worker that runs a segment on each core, where it started the
+count that the memory held, up to one per core. It holds one copy of the model and
+ran from 3 % slower (4 cores) to 6 % faster (12 cores) than a worker per core.
+Pass <code class="docutils literal notranslate"><span class="pre">n_workers</span></code> to choose the count yourself
+(<a class="reference internal" href="../deployment/performance.html#performance-default-workers"><span class="std std-ref">Check the default worker count</span></a>).</p></li>
+<li><p><strong>The default worker count of</strong> <code class="docutils literal notranslate"><span class="pre">onnx</span></code> <strong>on a CPU can be lower.</strong> Where the memory
+holds more workers than half the number of cores but fewer than four fifths of it,
+a session with <code class="docutils literal notranslate"><span class="pre">n_workers=None</span></code> starts half the number of cores, with two threads
+per worker: on 12 cores 6 workers where 7, 8 or 9 fit. Pass <code class="docutils literal notranslate"><span class="pre">n_workers</span></code> to choose
+the count yourself (<a class="reference internal" href="../deployment/performance.html#performance-default-workers"><span class="std std-ref">Check the default worker count</span></a>).</p></li>
+<li><p><strong>The</strong> <code class="docutils literal notranslate"><span class="pre">repro</span></code> <strong>extra is removed.</strong> <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;birdnet[repro]&quot;</span></code> prints a
+warning and installs birdnet without pinned dependencies. To install the same
+versions again later, record them yourself, for example with <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">freeze</span></code>;
+birdnet 1.7.0 and older keep the extra (<a class="reference internal" href="installation.html#installation-extras"><span class="std std-ref">Extras</span></a>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">birdnet[pt]</span></code> <strong>installs PyTorch older than 2.16</strong>: PyTorch 2.16 has no
+<code class="docutils literal notranslate"><span class="pre">torch.jit.load</span></code>, which the <code class="docutils literal notranslate"><span class="pre">pt</span></code> backend loads its models with. pip replaces a
+newer PyTorch with a build from PyPI, which has no CUDA support on Windows; to
+keep a GPU build, install <code class="docutils literal notranslate"><span class="pre">&quot;torch&lt;2.16&quot;</span></code> from PyTorch’s index first
+(<a class="reference internal" href="../deployment/gpus.html#gpus-install-pt"><span class="std std-ref">PyTorch for <code class="docutils literal notranslate"><span class="pre">pt</span></code></span></a>).</p></li>
+<li><p><strong>An MP3 with less audio than its length says</strong> is analyzed up to where its audio
+ends. Runs that stopped with an error finish; the segments across the end of such
+a file get other scores than in 1.7.0, and their end time and
+<code class="docutils literal notranslate"><span class="pre">input_durations</span></code> give the length that was decoded
+(<a class="reference internal" href="../guides/analyze-recordings.html#analyze-recordings-unreadable"><span class="std std-ref">Handle short, empty and unreadable files</span></a>).</p></li>
+<li><p><strong>MP3 recordings with a low bitrate</strong>, such as 32 kbit/s at 44.1 kHz or
+16 kbit/s at 16 kHz, score differently than with 1.7.0: the audio after the
+start of every segment was decoded wrong, and no longer is
+(<a class="reference internal" href="../guides/analyze-recordings.html#analyze-recordings-long"><span class="std std-ref">Analyze long recordings</span></a>).</p></li>
+</ul>
+</section>
 <section id="birdnet-1-7-0">
 <span id="upgrading-1-7-0-speed"></span><span id="upgrading-1-7-0"></span><h2>birdnet 1.7.0<a class="headerlink" href="#birdnet-1-7-0" title="Link to this heading">#</a></h2>
 <ul class="simple">
@@ -326,6 +361,7 @@ so thresholds and species lists chosen for them carry over.</p></li>
     <p class="bn-toc-title">On this page</p>
     <ul>
 <li><a class="reference internal" href="#">Upgrading</a><ul>
+<li><a class="reference internal" href="#birdnet-1-8-0">birdnet 1.8.0</a></li>
 <li><a class="reference internal" href="#birdnet-1-7-0">birdnet 1.7.0</a></li>
 <li><a class="reference internal" href="#birdnet-1-6-0">birdnet 1.6.0</a></li>
 <li><a class="reference internal" href="#birdnet-1-5-1">birdnet 1.5.1</a></li>

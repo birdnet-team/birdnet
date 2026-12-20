@@ -10,7 +10,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/birdnet.css?v=0a2ff63b" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/birdnet-figures.css?v=c2117c36" />
-    <script src="../_static/documentation_options.js?v=030dc6f6"></script>
+    <script src="../_static/documentation_options.js?v=b51e6972"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
@@ -83,7 +83,7 @@
       <img src="../_static/img/birdnet-logo.png" alt="" width="32" height="32">
       <span>birdnet</span>
     </a>
-    <span class="bn-version-slot" title="Documentation version">1.7.0</span>
+    <span class="bn-version-slot" title="Documentation version">1.8.0</span>
     <nav class="bn-topnav" aria-label="Sections">
       <a class="bn-topnav-link" href="../get-started.html">Get started</a>
       <a class="bn-topnav-link active" href="../guides.html" aria-current="true">Guides</a>
@@ -106,7 +106,7 @@
         <svg class="bn-icon" aria-hidden="true"><use href="#bi-search"/></svg>
         <input type="search" name="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off">
       </form>
-      <p class="bn-drawer-version">Version <span class="bn-version-slot" title="Documentation version">1.7.0</span></p>
+      <p class="bn-drawer-version">Version <span class="bn-version-slot" title="Documentation version">1.8.0</span></p>
       <nav class="bn-drawer-sections" aria-label="Sections">
         <a href="../index.html">Home</a>
         <a class="" href="../get-started.html">Get started</a>
@@ -265,13 +265,26 @@ recordings/site-a.wav is row 0 with 86 detections
 <tr class="row-odd"><td><p>A WAV file that ends before its header says</p></td>
 <td><p>Analyzed up to where it ends.</p></td>
 </tr>
-<tr class="row-even"><td><p>A readable header, but audio that cannot be decoded</p></td>
+<tr class="row-even"><td><p>An MP3 with less audio than its length says: one without a Xing header, whose
+tags count as audio, or a copy that was cut short</p></td>
+<td><p>Analyzed up to where its audio ends, and <code class="docutils literal notranslate"><span class="pre">input_durations</span></code> holds the length
+that was decoded. The session log names the file when it has fewer segments
+than its length gives.</p></td>
+</tr>
+<tr class="row-odd"><td><p>A readable header, but audio that cannot be decoded</p></td>
 <td><p>The whole run fails with a <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><code class="xref py py-exc docutils literal notranslate"><span class="pre">RuntimeError</span></code></a> that does not name the file
 (<a class="reference internal" href="../apps/errors.html#errors-unreadable-files"><span class="std std-ref">Find files that could not be read</span></a>). <a class="reference internal" href="large-datasets.html#large-datasets-unreadable"><span class="std std-ref">Set aside files that cannot be read</span></a> shows how to
 find it.</p></td>
 </tr>
 </tbody>
 </table>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 1.8.0</span> An MP3 with less audio than its length says is analyzed up to where its audio
+ends. Before, a segment past that end failed the whole run with
+<code class="bn-extmsg docutils literal notranslate"><span class="pre">ValueError:</span> <span class="pre">invalid</span> <span class="pre">number</span> <span class="pre">of</span> <span class="pre">data</span> <span class="pre">points</span> <span class="pre">(0)</span> <span class="pre">specified</span></code>, the segment
+across the end was stretched to the length the file gave, and
+<code class="docutils literal notranslate"><span class="pre">input_durations</span></code> held that length.</p>
+</div>
 </section>
 <section id="analyze-long-recordings">
 <span id="analyze-recordings-long"></span><h2>Analyze long recordings<a class="headerlink" href="#analyze-long-recordings" title="Link to this heading">#</a></h2>
@@ -282,6 +295,12 @@ recordings in a run of their own (<a class="reference internal" href="../deploym
 <div class="versionchanged">
 <p><span class="versionmodified changed">Changed in version 1.3.1</span> Each file is read once. A producer used to reopen it for every segment, so reading
 an MP3 file slowed down with the square of its length.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 1.8.0</span> An MP3 is decoded in one go from its first segment to its last. Before, the
+decoder started anew at every segment, and in a file with a low bitrate, such as
+32 kbit/s at 44.1 kHz or 16 kbit/s at 16 kHz, the 17 to 290 ms after each start
+held wrong audio.</p>
 </div>
 <p>Leave <code class="docutils literal notranslate"><span class="pre">max_audio_duration_min</span></code> at <code class="docutils literal notranslate"><span class="pre">None</span></code>: a number saves almost no memory, and an
 input with more segments than it allows fails the run.</p>

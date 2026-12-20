@@ -10,7 +10,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/birdnet.css?v=0a2ff63b" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../_static/birdnet-figures.css?v=c2117c36" />
-    <script src="../../_static/documentation_options.js?v=030dc6f6"></script>
+    <script src="../../_static/documentation_options.js?v=b51e6972"></script>
     <script src="../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -83,7 +83,7 @@
       <img src="../../_static/img/birdnet-logo.png" alt="" width="32" height="32">
       <span>birdnet</span>
     </a>
-    <span class="bn-version-slot" title="Documentation version">1.7.0</span>
+    <span class="bn-version-slot" title="Documentation version">1.8.0</span>
     <nav class="bn-topnav" aria-label="Sections">
       <a class="bn-topnav-link" href="../../get-started.html">Get started</a>
       <a class="bn-topnav-link" href="../../guides.html">Guides</a>
@@ -106,7 +106,7 @@
         <svg class="bn-icon" aria-hidden="true"><use href="#bi-search"/></svg>
         <input type="search" name="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off">
       </form>
-      <p class="bn-drawer-version">Version <span class="bn-version-slot" title="Documentation version">1.7.0</span></p>
+      <p class="bn-drawer-version">Version <span class="bn-version-slot" title="Documentation version">1.8.0</span></p>
       <nav class="bn-drawer-sections" aria-label="Sections">
         <a href="../../index.html">Home</a>
         <a class="" href="../../get-started.html">Get started</a>
@@ -204,7 +204,7 @@ shows how to drive a progress bar with it and how to cancel a run. Each update i
 object that birdnet does not change afterwards, so the callback may keep it.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="birdnet.AcousticProgressStats">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">AcousticProgressStats</span></span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.7.0/src/birdnet/acoustic/inference/core/perf_tracker.py#L784-L875"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticProgressStats" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">AcousticProgressStats</span></span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.8.0/src/birdnet/acoustic/inference/core/perf_tracker.py#L784-L875"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticProgressStats" title="Link to this definition">#</a></dt>
 <dd><p>A progress update of a run, passed to a session’s <code class="docutils literal notranslate"><span class="pre">progress_callback</span></code>.</p>
 <p>The session calls the callback on a background thread of the calling process:
 about once a second during a run, starting when a worker has finished its first
@@ -328,7 +328,7 @@ while <code class="docutils literal notranslate"><span class="pre">total_segment
 
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.AcousticProgressStats.est_remaining_time_hhmmss">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">est_remaining_time_hhmmss</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.7.0/src/birdnet/acoustic/inference/core/perf_tracker.py#L855-L865"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticProgressStats.est_remaining_time_hhmmss" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">est_remaining_time_hhmmss</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.8.0/src/birdnet/acoustic/inference/core/perf_tracker.py#L855-L865"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.AcousticProgressStats.est_remaining_time_hhmmss" title="Link to this definition">#</a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">est_remaining_time_s</span></code> rounded up to whole seconds, as text.</p>
 <p>In the form <code class="docutils literal notranslate"><span class="pre">H:MM:SS</span></code>, such as <code class="docutils literal notranslate"><span class="pre">0:02:05</span></code>, and from 24 hours on with the
 days in front, such as <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">day,</span> <span class="pre">1:01:01</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code> while the estimate is
@@ -385,7 +385,7 @@ attributes, but do not import them. <a class="reference internal" href="../pipel
 the slots and the workers.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="birdnet.acoustic.inference.core.perf_tracker.ProducerStats">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">ProducerStats</span></span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.7.0/src/birdnet/acoustic/inference/core/perf_tracker.py#L727-L753"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.acoustic.inference.core.perf_tracker.ProducerStats" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">ProducerStats</span></span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.8.0/src/birdnet/acoustic/inference/core/perf_tracker.py#L727-L753"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.acoustic.inference.core.perf_tracker.ProducerStats" title="Link to this definition">#</a></dt>
 <dd><p>The producers’ part of an <a class="reference internal" href="#birdnet.AcousticProgressStats" title="birdnet.AcousticProgressStats"><code class="xref py py-class docutils literal notranslate"><span class="pre">AcousticProgressStats</span></code></a>.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="birdnet.acoustic.inference.core.perf_tracker.ProducerStats.speed_xrt">
@@ -430,7 +430,7 @@ the last ten batches, as every <code class="docutils literal notranslate"><span 
 
 <dl class="py class">
 <dt class="sig sig-object py" id="birdnet.acoustic.inference.core.perf_tracker.BufferStats">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">BufferStats</span></span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.7.0/src/birdnet/acoustic/inference/core/perf_tracker.py#L756-L781"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.acoustic.inference.core.perf_tracker.BufferStats" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">BufferStats</span></span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.8.0/src/birdnet/acoustic/inference/core/perf_tracker.py#L756-L781"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.acoustic.inference.core.perf_tracker.BufferStats" title="Link to this definition">#</a></dt>
 <dd><p>The slots’ part of an <a class="reference internal" href="#birdnet.AcousticProgressStats" title="birdnet.AcousticProgressStats"><code class="xref py py-class docutils literal notranslate"><span class="pre">AcousticProgressStats</span></code></a>.</p>
 <p>The slots carry batches from the producers to the workers. The three medians
 are taken over the last five samples.</p>
@@ -460,7 +460,7 @@ are taken over the last five samples.</p>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.acoustic.inference.core.perf_tracker.BufferStats.filled_slots">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">filled_slots</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.7.0/src/birdnet/acoustic/inference/core/perf_tracker.py#L778-L781"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.acoustic.inference.core.perf_tracker.BufferStats.filled_slots" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">filled_slots</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.8.0/src/birdnet/acoustic/inference/core/perf_tracker.py#L778-L781"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.acoustic.inference.core.perf_tracker.BufferStats.filled_slots" title="Link to this definition">#</a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">slots</span></code> minus <code class="docutils literal notranslate"><span class="pre">free_slots</span></code>.</p>
 </dd></dl>
 
@@ -468,7 +468,7 @@ are taken over the last five samples.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="birdnet.acoustic.inference.core.perf_tracker.WorkerStats">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">WorkerStats</span></span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.7.0/src/birdnet/acoustic/inference/core/perf_tracker.py#L687-L724"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.acoustic.inference.core.perf_tracker.WorkerStats" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">WorkerStats</span></span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.8.0/src/birdnet/acoustic/inference/core/perf_tracker.py#L687-L724"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.acoustic.inference.core.perf_tracker.WorkerStats" title="Link to this definition">#</a></dt>
 <dd><p>The workers’ part of an <a class="reference internal" href="#birdnet.AcousticProgressStats" title="birdnet.AcousticProgressStats"><code class="xref py py-class docutils literal notranslate"><span class="pre">AcousticProgressStats</span></code></a>.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="birdnet.acoustic.inference.core.perf_tracker.WorkerStats.speed_xrt">
@@ -547,7 +547,7 @@ bar. <a class="reference internal" href="../../apps/downloads.html"><span class=
 <a class="reference internal" href="../cache.html#cache-downloads"><span class="std std-ref">Download behavior</span></a> states the retries and the checksum check.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="birdnet.set_download_progress_callback">
-<span class="sig-name descname"><span class="pre">set_download_progress_callback</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">callback</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.7.0/src/birdnet/utils/download_progress.py#L101-L131"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.set_download_progress_callback" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">set_download_progress_callback</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">callback</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.8.0/src/birdnet/utils/download_progress.py#L101-L131"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.set_download_progress_callback" title="Link to this definition">#</a></dt>
 <dd><p>Register a process-wide download progress callback; return the previous one.</p>
 <p>The callback receives a <a class="reference internal" href="#birdnet.DownloadProgress" title="birdnet.DownloadProgress"><code class="xref py py-class docutils literal notranslate"><span class="pre">birdnet.DownloadProgress</span></code></a> for each event of
 each file that <a class="reference internal" href="loading.html#birdnet.load" title="birdnet.load"><code class="xref py py-func docutils literal notranslate"><span class="pre">birdnet.load()</span></code></a> or <a class="reference internal" href="loading.html#birdnet.load_perch_v2" title="birdnet.load_perch_v2"><code class="xref py py-func docutils literal notranslate"><span class="pre">birdnet.load_perch_v2()</span></code></a>
@@ -575,7 +575,7 @@ download’s own error propagates.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="birdnet.download_progress_callback">
-<span class="sig-name descname"><span class="pre">download_progress_callback</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">callback</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.7.0/src/birdnet/utils/download_progress.py#L147-L171"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.download_progress_callback" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">download_progress_callback</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">callback</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.8.0/src/birdnet/utils/download_progress.py#L147-L171"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.download_progress_callback" title="Link to this definition">#</a></dt>
 <dd><p>Register a download progress callback for the duration of a <code class="docutils literal notranslate"><span class="pre">with</span></code> block.</p>
 <p>Registers <code class="docutils literal notranslate"><span class="pre">callback</span></code> as <a class="reference internal" href="#birdnet.set_download_progress_callback" title="birdnet.set_download_progress_callback"><code class="xref py py-func docutils literal notranslate"><span class="bn-wrap"><span class="pre">birdnet.set_download_progress_callback()</span></span></code></a> does
 and restores the callback registered before, or <code class="docutils literal notranslate"><span class="pre">None</span></code>, when the block
@@ -597,7 +597,7 @@ statement; it binds nothing to <code class="docutils literal notranslate"><span 
 
 <dl class="py function">
 <dt class="sig sig-object py" id="birdnet.get_download_progress_callback">
-<span class="sig-name descname"><span class="pre">get_download_progress_callback</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.7.0/src/birdnet/utils/download_progress.py#L134-L144"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.get_download_progress_callback" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">get_download_progress_callback</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.8.0/src/birdnet/utils/download_progress.py#L134-L144"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.get_download_progress_callback" title="Link to this definition">#</a></dt>
 <dd><p>Return the registered download progress callback, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
 <div class="bn-version-bare versionadded">
 <p><span class="versionmodified added">Added in version 1.1.0</span></p>
@@ -620,7 +620,7 @@ statement; it binds nothing to <code class="docutils literal notranslate"><span 
 
 <dl class="py class">
 <dt class="sig sig-object py" id="birdnet.DownloadProgress">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">DownloadProgress</span></span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.7.0/src/birdnet/utils/download_progress.py#L20-L83"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.DownloadProgress" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">DownloadProgress</span></span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.8.0/src/birdnet/utils/download_progress.py#L20-L83"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.DownloadProgress" title="Link to this definition">#</a></dt>
 <dd><p>One event of a model, label or taxonomy download.</p>
 <p>The callback registered with <a class="reference internal" href="#birdnet.set_download_progress_callback" title="birdnet.set_download_progress_callback"><code class="xref py py-func docutils literal notranslate"><span class="bn-wrap"><span class="pre">birdnet.set_download_progress_callback()</span></span></code></a>
 receives these events for each file that <a class="reference internal" href="loading.html#birdnet.load" title="birdnet.load"><code class="xref py py-func docutils literal notranslate"><span class="pre">birdnet.load()</span></code></a> or
@@ -705,13 +705,13 @@ download that <code class="docutils literal notranslate"><span class="pre">BIRDN
 
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.DownloadProgress.fraction">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">fraction</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.7.0/src/birdnet/utils/download_progress.py#L73-L78"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.DownloadProgress.fraction" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">fraction</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.8.0/src/birdnet/utils/download_progress.py#L73-L78"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.DownloadProgress.fraction" title="Link to this definition">#</a></dt>
 <dd><p>Progress in [0, 1], or <code class="docutils literal notranslate"><span class="pre">None</span></code> while the total size is unknown.</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="birdnet.DownloadProgress.is_terminal">
-<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">is_terminal</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.7.0/src/birdnet/utils/download_progress.py#L80-L83"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.DownloadProgress.is_terminal" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">is_terminal</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></em><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.8.0/src/birdnet/utils/download_progress.py#L80-L83"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.DownloadProgress.is_terminal" title="Link to this definition">#</a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">True</span></code> for the last event of a file, <code class="docutils literal notranslate"><span class="pre">&quot;finished&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;failed&quot;</span></code>.</p>
 </dd></dl>
 
@@ -733,7 +733,7 @@ logging in an application, and <a class="reference internal" href="../pipeline.h
 acoustic session.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="birdnet.get_package_logger">
-<span class="sig-name descname"><span class="pre">get_package_logger</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.7.0/src/birdnet/utils/logging_utils.py#L14-L38"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.get_package_logger" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">get_package_logger</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.8.0/src/birdnet/utils/logging_utils.py#L14-L38"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.get_package_logger" title="Link to this definition">#</a></dt>
 <dd><p>Return the <code class="docutils literal notranslate"><span class="pre">birdnet</span></code> logger, the parent of the loggers of birdnet’s modules.</p>
 <p>Importing birdnet sets its level to <code class="docutils literal notranslate"><span class="pre">INFO</span></code> and its <code class="docutils literal notranslate"><span class="pre">propagate</span></code> to <code class="docutils literal notranslate"><span class="pre">False</span></code>
 and attaches no handler. Its records therefore never reach the root logger, so

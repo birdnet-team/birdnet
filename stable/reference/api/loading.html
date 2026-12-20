@@ -10,7 +10,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/birdnet.css?v=0a2ff63b" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../_static/birdnet-figures.css?v=c2117c36" />
-    <script src="../../_static/documentation_options.js?v=030dc6f6"></script>
+    <script src="../../_static/documentation_options.js?v=b51e6972"></script>
     <script src="../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
@@ -83,7 +83,7 @@
       <img src="../../_static/img/birdnet-logo.png" alt="" width="32" height="32">
       <span>birdnet</span>
     </a>
-    <span class="bn-version-slot" title="Documentation version">1.7.0</span>
+    <span class="bn-version-slot" title="Documentation version">1.8.0</span>
     <nav class="bn-topnav" aria-label="Sections">
       <a class="bn-topnav-link" href="../../get-started.html">Get started</a>
       <a class="bn-topnav-link" href="../../guides.html">Guides</a>
@@ -106,7 +106,7 @@
         <svg class="bn-icon" aria-hidden="true"><use href="#bi-search"/></svg>
         <input type="search" name="q" placeholder="Search" aria-label="Search the documentation" autocomplete="off">
       </form>
-      <p class="bn-drawer-version">Version <span class="bn-version-slot" title="Documentation version">1.7.0</span></p>
+      <p class="bn-drawer-version">Version <span class="bn-version-slot" title="Documentation version">1.8.0</span></p>
       <nav class="bn-drawer-sections" aria-label="Sections">
         <a href="../../index.html">Home</a>
         <a class="" href="../../get-started.html">Get started</a>
@@ -329,7 +329,7 @@ arguments (<a class="reference internal" href="../../apps/typing.html#typing-loa
 <dd><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">model_kwargs</span></span></em>,</dd>
 </dl>
 
-<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.7.0/src/birdnet/model_loader.py#L760-L850"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.load" title="Link to this definition">#</a></dt>
+<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.8.0/src/birdnet/model_loader.py#L760-L850"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.load" title="Link to this definition">#</a></dt>
 <dd><p>Load an official BirdNET model, downloading it on first use.</p>
 <p>Checks the arguments and that the runtime the backend needs is installed,
 downloads the files that are missing from the model cache, reads the species
@@ -545,7 +545,7 @@ keyword arguments differ between these combinations
 <dd><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">model_kwargs</span></span></em>,</dd>
 </dl>
 
-<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.7.0/src/birdnet/model_loader.py#L1203-L1355"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.load_custom" title="Link to this definition">#</a></dt>
+<span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.8.0/src/birdnet/model_loader.py#L1203-L1355"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.load_custom" title="Link to this definition">#</a></dt>
 <dd><p>Load a model from your own files, such as a custom classifier.</p>
 <p>The model and its labels come from <code class="docutils literal notranslate"><span class="pre">model</span></code> and <code class="docutils literal notranslate"><span class="pre">species_list</span></code>, for example
 a classifier trained with BirdNET-Analyzer; nothing is downloaded.</p>
@@ -669,7 +669,7 @@ with <code class="docutils literal notranslate"><span class="pre">is_custom_mode
 <p>Perch v2 has a loader of its own, without <code class="docutils literal notranslate"><span class="pre">lang</span></code> (<a class="reference internal" href="../../guides/perch.html"><span class="doc">Perch v2</span></a>).</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="birdnet.load_perch_v2">
-<span class="sig-name descname"><span class="pre">load_perch_v2</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'CPU'</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.7.0/src/birdnet/model_loader.py#L681-L757"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.load_perch_v2" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">load_perch_v2</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'CPU'</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.8.0/src/birdnet/model_loader.py#L681-L757"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.load_perch_v2" title="Link to this definition">#</a></dt>
 <dd><p>Load Google’s Perch v2 model, downloading it on first use.</p>
 <p>Perch v2 is a TensorFlow SavedModel: it needs TensorFlow 2.20 or newer, which
 this function imports into the calling process to read its version, and it
@@ -729,7 +729,7 @@ many lines its labels file must have. <code class="docutils literal notranslate"
 <code class="docutils literal notranslate"><span class="pre">version=&quot;auto&quot;</span></code> and <code class="docutils literal notranslate"><span class="pre">check_validity</span></code>.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="birdnet.inspect_custom_tflite">
-<span class="sig-name descname"><span class="pre">inspect_custom_tflite</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">library</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'tflite'</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.7.0/src/birdnet/model_loader.py#L1092-L1143"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.inspect_custom_tflite" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">inspect_custom_tflite</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="positional-only-separator o"><abbr title="Positional-only parameter separator (PEP 570)"><span class="pre">/</span></abbr></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">library</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'tflite'</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.8.0/src/birdnet/model_loader.py#L1092-L1143"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.inspect_custom_tflite" title="Link to this definition">#</a></dt>
 <dd><p>Describe a custom TFLite classifier exported by BirdNET-Analyzer.</p>
 <p>Reports the BirdNET version the classifier was trained on, whether it replaces
 the official classes or appends to them, its number of output classes, whether
@@ -778,7 +778,7 @@ needs no TensorFlow).</span></p></li>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="birdnet.CustomTFLiteInfo">
-<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">CustomTFLiteInfo</span></span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.7.0/src/birdnet/acoustic/models/custom_tflite.py#L64-L104"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.CustomTFLiteInfo" title="Link to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">CustomTFLiteInfo</span></span><a class="reference external" href="https://github.com/birdnet-team/birdnet/blob/v1.8.0/src/birdnet/acoustic/models/custom_tflite.py#L64-L104"><span class="viewcode-link"><span class="pre">Source</span></span></a><a class="headerlink" href="#birdnet.CustomTFLiteInfo" title="Link to this definition">#</a></dt>
 <dd><p>What <a class="reference internal" href="#birdnet.inspect_custom_tflite" title="birdnet.inspect_custom_tflite"><code class="xref py py-func docutils literal notranslate"><span class="bn-wrap"><span class="pre">birdnet.inspect_custom_tflite()</span></span></code></a> reports about a classifier file.</p>
 <div class="bn-version-bare versionadded">
 <p><span class="versionmodified added">Added in version 1.2.0</span></p>

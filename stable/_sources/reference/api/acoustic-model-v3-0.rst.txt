@@ -80,4 +80,4 @@ Members
    :members: encode, encode_arrays, encode_session, get_embeddings_dim, get_n_classes,
       get_sample_rate, get_segment_size_s, get_segment_size_samples, get_sig_fmax,
       get_sig_fmin, get_version, is_custom_model, model_path, n_species, predict,
-      predict_arrays, predict_session, species_list
+      predict_arrays, predict_session, species_list, species_list_for
