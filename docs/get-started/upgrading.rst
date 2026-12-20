@@ -6,14 +6,10 @@ Upgrading
 The changes that can break code written for an earlier release, or change its results,
 newest first. Every other change is in the :doc:`changelog </reference/changelog>`.
 
-.. the heading is renamed at a release
+.. _upgrading-1-8-0:
 
-.. _upgrading-next:
-
-Development version
--------------------
-
-On the main branch and in no release yet (:ref:`changelog-unreleased`).
+birdnet 1.8.0
+-------------
 
 * **A large batch starts one** ``onnx`` **worker on a CPU.** With ``n_workers=None``
   and a ``batch_size`` of eight segments per physical core or more, a session on up to
@@ -31,6 +27,11 @@ On the main branch and in no release yet (:ref:`changelog-unreleased`).
   warning and installs birdnet without pinned dependencies. To install the same
   versions again later, record them yourself, for example with ``pip freeze``;
   birdnet 1.7.0 and older keep the extra (:ref:`installation-extras`).
+* ``birdnet[pt]`` **installs PyTorch older than 2.16**: PyTorch 2.16 has no
+  ``torch.jit.load``, which the ``pt`` backend loads its models with. pip replaces a
+  newer PyTorch with a build from PyPI, which has no CUDA support on Windows; to
+  keep a GPU build, install ``"torch<2.16"`` from PyTorch's index first
+  (:ref:`gpus-install-pt`).
 * **An MP3 with less audio than its length says** is analyzed up to where its audio
   ends. Runs that stopped with an error finish; the segments across the end of such
   a file get other scores than in 1.7.0, and their end time and

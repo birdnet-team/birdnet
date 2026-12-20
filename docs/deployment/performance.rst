@@ -61,11 +61,11 @@ With ``n_workers=None``, the session picks the count when it is created:
 .. versionchanged:: 1.7.0
    On a Mac, ``device="GPU"`` starts one worker.
 
-.. versionchanged:: next
+.. versionchanged:: 1.8.0
    ``onnx`` on a CPU starts half the number of cores in place of a count that leaves
    more than a fifth of the cores idle.
 
-.. versionchanged:: next
+.. versionchanged:: 1.8.0
    ``onnx`` on a CPU starts one worker for a large batch (step 3); it started the
    count that fitted.
 
@@ -223,7 +223,7 @@ single segment runs on one thread once such a batch has run: 84 ms instead of 26
 
 .. versionadded:: 1.7.0
 
-.. versionchanged:: next
+.. versionchanged:: 1.8.0
    ``n_workers=None`` starts the one worker by itself.
 
 .. _performance-producers:

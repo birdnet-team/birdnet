@@ -424,7 +424,7 @@ class AcousticModelV3_0(AcousticModelBase):
       TypeError: ``prediction`` is not a :class:`birdnet.GeoPredictionResult`.
       ValueError: ``prediction`` is not a result of the geo 4.0 model.
 
-    .. versionadded:: next
+    .. versionadded:: 1.8.0
     """
     if not isinstance(prediction, GeoPredictionResult):
       raise TypeError(

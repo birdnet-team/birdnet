@@ -45,7 +45,7 @@ class. ``species_list_for`` keeps such a class. It never keeps the sound classes
 (`Keep the sound classes`_) or the 54 species of BirdNET 3.0 that the geo model has no
 class for.
 
-.. versionchanged:: next
+.. versionchanged:: 1.8.0
    The example uses ``species_list_for``. It kept the geo labels that BirdNET 3.0 also
    has, which dropped the Marsh Wren in Utah and the Willet in North Dakota.
 

@@ -116,7 +116,7 @@ Handle short, empty and unreadable files
        (:ref:`errors-unreadable-files`). :ref:`large-datasets-unreadable` shows how to
        find it.
 
-.. versionchanged:: next
+.. versionchanged:: 1.8.0
    An MP3 with less audio than its length says is analyzed up to where its audio
    ends. Before, a segment past that end failed the whole run with
    :extmsg:`ValueError: invalid number of data points (0) specified`, the segment
@@ -137,7 +137,7 @@ recordings in a run of their own (:ref:`performance-result`).
    Each file is read once. A producer used to reopen it for every segment, so reading
    an MP3 file slowed down with the square of its length.
 
-.. versionchanged:: next
+.. versionchanged:: 1.8.0
    An MP3 is decoded in one go from its first segment to its last. Before, the
    decoder started anew at every segment, and in a file with a low bitrate, such as
    32 kbit/s at 44.1 kHz or 16 kbit/s at 16 kHz, the 17 to 290 ms after each start

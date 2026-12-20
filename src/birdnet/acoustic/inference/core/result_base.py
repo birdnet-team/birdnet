@@ -182,7 +182,7 @@ class AcousticResultBase(ResultBase):
        A run stores float32 at least; it stored float16 when no input was longer
        than 2048 s.
 
-    .. versionchanged:: next
+    .. versionchanged:: 1.8.0
        A file that holds less audio than its length says has the length that was
        decoded, where it had the length the file gave.
     """
