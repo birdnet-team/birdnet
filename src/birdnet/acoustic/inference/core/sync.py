@@ -97,7 +97,8 @@ class ChildSideEvent(Protocol):
   What a child waits on, the parent must be able to release without blocking,
   whoever died inside the wait: the start signals are semaphores for that.
   The other signals a child is handed, ``SharedFlag`` and ``FinishSignal``,
-  are typed as this so that a new child-side wait is a type error. A
+  are typed as this so that a new child-side wait is a type error; the one
+  ``FinishSignal`` a child does wait at is typed ``ChildSideGate``. A
   ``threading.Event`` or a ``multiprocessing`` one satisfies this protocol
   too, so the type cannot catch either handed to a child: pickling catches
   the first under spawn and forkserver, and
@@ -107,6 +108,16 @@ class ChildSideEvent(Protocol):
   def is_set(self) -> bool: ...
 
   def set(self) -> None: ...
+
+
+class ChildSideGate(Protocol):
+  """A ``FinishSignal`` the parent sets and clears and a child waits at.
+
+  Neither blocks the parent, whoever died inside the wait: ``set()`` stores and
+  releases, ``clear()`` takes only the permits that are there.
+  """
+
+  def wait(self, timeout: float) -> bool: ...
 
 
 class SharedFlag:
@@ -145,6 +156,8 @@ class SharedFlag:
 class FinishSignal:
   """A child's end of a run: set by the child, polled and waited on by the parent.
 
+  The producers' input gate is one the other way round (``ChildSideGate``).
+
   A ``SharedFlag`` plus a semaphore. ``set()`` stores the flag, then releases,
   and a release never blocks, so a child whose parent died inside ``wait()``
   still gets past it; ``Event.set()`` waits for every registered waiter to
@@ -178,7 +191,7 @@ class FinishSignal:
     return self._flag.is_set()
 
   def clear(self) -> None:
-    """For ``reset()``, between runs.
+    """For ``reset()``, between runs, and for the parent to shut the input gate.
 
     Drained before the flag is cleared, so a ``set()`` overlapping it leaves at
     worst a wake without the flag.

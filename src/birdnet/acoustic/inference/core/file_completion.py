@@ -8,12 +8,65 @@ from collections.abc import Callable
 import numpy as np
 
 import birdnet.acoustic.inference.core.logs as bn_logging
-from birdnet.acoustic.inference.core.sync import SharedFlag
+from birdnet.acoustic.inference.core.sync import FinishSignal, SharedFlag
 
 # (file_path, tensor_slice_arrays, is_invalid, duration_s)
 # ``tensor_slice_arrays`` is a strategy-specific tuple of copied per-file arrays
 # (e.g. species ids/probs/masked for predictions, embeddings/mask for encodings).
 BuildResultFn = Callable[[object, tuple[np.ndarray, ...], bool, float], object]
+
+# What a waiting file takes besides its arrays. Measured 1.1 KiB a file for
+# predictions and 2.1 KiB for embeddings (Windows 11, Python 3.13, numpy 2.4).
+_WAITING_FILE_BYTES = 2 * 1024
+# Half of it is 21,000 embeddings of 1,280 values, 70 s of work for a callback that
+# stores 300 a second.
+HOLD_INPUT_BYTES = 256 * 1024**2
+
+
+class DispatchQueue(queue.Queue):
+  """The finished files that wait for the callback, bounded by holding the input.
+
+  At ``hold_bytes`` of waiting results the gate is cleared, and the producers
+  start no further batch until the callback has brought them down to half. The
+  consumer never waits: stalled, it would leave the workers' blocks to pile up in
+  their processes instead. What is in the pipeline when the gate is cleared still
+  arrives, so the bound is overshot by that much.
+
+  ``queue.Queue`` calls ``_put`` and ``_get`` under its mutex, so the gate always
+  shows the latest count. A cleared gate means waiting results, which is why
+  taking them is all that sets it again.
+  """
+
+  def __init__(self, gate: FinishSignal, hold_bytes: int) -> None:
+    super().__init__()
+    self._gate = gate
+    self._hold_bytes = hold_bytes
+    self._waiting_bytes = 0
+    self._holding = False
+    gate.set()
+
+  @staticmethod
+  def _bytes_of(item: object) -> int:
+    if item is None:
+      return 0
+    assert isinstance(item, tuple)
+    arrays: tuple[np.ndarray, ...] = item[1]
+    return _WAITING_FILE_BYTES + sum(array.nbytes for array in arrays)
+
+  def _put(self, item: object) -> None:
+    super()._put(item)
+    self._waiting_bytes += self._bytes_of(item)
+    if not self._holding and self._waiting_bytes >= self._hold_bytes:
+      self._holding = True
+      self._gate.clear()
+
+  def _get(self) -> object:
+    item = super()._get()
+    self._waiting_bytes -= self._bytes_of(item)
+    if self._holding and self._waiting_bytes <= self._hold_bytes // 2:
+      self._holding = False
+      self._gate.set()
+    return item
 
 
 class FileCompletionDispatcher:

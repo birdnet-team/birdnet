@@ -393,6 +393,7 @@ class ProcessManager:
           start_method=self._cfg.start_method,
           rows_written=self._res.producer_resources.rows_written[i],
           completion_queue=self._res.file_completion_resources.marker_queue,
+          input_gate=self._res.file_completion_resources.input_gate,
           failure_slot=self._res.producer_resources.failure_slots[i],
         ),
         name=f"{self._session_hash}-Producer-{i}",
